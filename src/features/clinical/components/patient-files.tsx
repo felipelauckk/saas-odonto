@@ -261,7 +261,7 @@ export function PatientFiles({ patientId, files, folders, canWrite }: Props) {
                     <div className="flex aspect-square items-center justify-center overflow-hidden bg-muted/40">
                       {isImage(f) && f.url ? (
                         // eslint-disable-next-line @next/next/no-img-element -- URL assinada temporária do Storage
-                        <img src={f.url} alt={f.description ?? fileKindLabels[f.kind]} className="size-full object-cover transition-transform group-hover:scale-105" loading="lazy" />
+                        <img src={f.url} alt={f.description ?? fileKindLabels[f.kind]} width={320} height={320} className="size-full object-cover transition-transform group-hover:scale-105" loading="lazy" />
                       ) : (
                         <FileText className="size-10 text-muted-foreground" aria-hidden />
                       )}
@@ -296,7 +296,7 @@ export function PatientFiles({ patientId, files, folders, canWrite }: Props) {
               {compare.map((f, i) => (
                 <figure key={f.id} className="space-y-1.5">
                   {/* eslint-disable-next-line @next/next/no-img-element -- URL assinada temporária do Storage */}
-                  <img src={f.url ?? undefined} alt={f.description ?? "Foto"} className="max-h-[70vh] w-full rounded-xl border bg-muted/40 object-contain" />
+                  <img src={f.url ?? undefined} alt={f.description ?? "Foto"} width={800} height={600} className="aspect-[4/3] h-auto max-h-[70vh] w-full rounded-xl border bg-muted/40 object-contain" />
                   <figcaption className="text-sm">
                     <span className="font-semibold">{i === 0 ? "Antes" : "Depois"}</span>
                     <span className="text-muted-foreground"> · {formatDate(f.created_at)}{f.description ? ` · ${f.description}` : ""}</span>

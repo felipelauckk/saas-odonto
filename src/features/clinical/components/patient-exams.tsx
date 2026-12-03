@@ -90,7 +90,7 @@ export function PatientExams({ patientId, exams, canWrite }: { patientId: string
                   <a href={e.url ?? undefined} target="_blank" rel="noreferrer" className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
                     {img && e.url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- URL assinada temporária do Storage
-                      <img src={e.url} alt="" className="size-full object-cover" loading="lazy" />
+                      <img src={e.url} alt="" width={56} height={56} className="size-full object-cover" loading="lazy" />
                     ) : (
                       <FileText className="size-6 text-muted-foreground" aria-hidden />
                     )}

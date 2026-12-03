@@ -44,7 +44,7 @@ export function PatientHeader({ patient, canExport = false, canPortal = false, p
         <div className="flex min-w-0 items-center gap-4">
           {photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- URL assinada temporária do Storage
-            <img src={photoUrl} alt="" className="size-14 shrink-0 rounded-avatar object-cover sm:size-[4.5rem]" />
+            <img src={photoUrl} alt="" width={72} height={72} className="size-14 shrink-0 rounded-avatar object-cover sm:size-[4.5rem]" />
           ) : (
             <span
               aria-hidden

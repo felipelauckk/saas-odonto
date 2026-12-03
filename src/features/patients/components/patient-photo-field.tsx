@@ -52,7 +52,7 @@ export function PatientPhotoField({ patientId, clinicId, initialPath, name }: { 
     <div className="flex items-center gap-4">
       <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-accent text-xl font-extrabold text-accent-foreground">
         {/* eslint-disable-next-line @next/next/no-img-element -- URL assinada e temporária do Storage */}
-        {url ? <img src={url} alt={`Foto de ${name}`} className="size-full object-cover" /> : <span aria-hidden>{initials}</span>}
+        {url ? <img src={url} alt={`Foto de ${name}`} width={80} height={80} className="size-full object-cover" /> : <span aria-hidden>{initials}</span>}
       </span>
       <div className="space-y-2">
         <input
