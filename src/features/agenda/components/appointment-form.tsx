@@ -352,8 +352,8 @@ export function AppointmentForm({
                 durationMin={values.durationMin}
                 excludeId={values.id ?? null}
                 value={values.time}
-                onChange={(t) => {
-                  set("time", t);
+                onChange={(t, duration) => {
+                  setValues((v) => ({ ...v, time: t, durationMin: duration }));
                   setTimeError(undefined);
                 }}
                 error={timeError}

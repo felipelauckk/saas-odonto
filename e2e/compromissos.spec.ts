@@ -30,7 +30,9 @@ async function newCommitment(page: Page, day = DAY) {
   return dialog;
 }
 
-const slot = (dialog: Locator, time: string) => dialog.getByRole("radiogroup", { name: "Horário" }).getByRole("radio", { name: time, exact: true });
+/** Horário livre (ou escolhido) na grade da "Nova consulta"; ocupado tem o nome "HH:MM, ocupado". */
+const slot = (dialog: Locator, time: string) => dialog.getByRole("group", { name: /^Horário/ }).getByRole("button", { name: new RegExp(`^${time}(, (início|fim))?$`) });
+const busySlot = (dialog: Locator, time: string) => dialog.getByRole("group", { name: /^Horário/ }).getByRole("button", { name: `${time}, ocupado` });
 
 const blocksOf = async () => {
   const { data } = await admin().from("schedule_blocks").select("id, title, series_id, starts_at, kind, all_day, professional_id").eq("clinic_id", user.clinicId).order("starts_at");
@@ -60,7 +62,7 @@ test("almoço de seg a sex por 4 semanas: 20 ocorrências e a grade da consulta 
   await page.getByRole("button", { name: "Nova consulta" }).click();
   const appt = page.getByRole("dialog");
   await expect(slot(appt, "11:30")).toBeVisible();
-  for (const t of ["11:45", "12:00", "12:30"]) await expect(slot(appt, t)).toHaveCount(0);
+  for (const t of ["12:00", "12:30"]) await expect(busySlot(appt, t)).toBeDisabled();
   await expect(slot(appt, "13:00")).toBeVisible();
 });
 
@@ -76,7 +78,7 @@ test("feriado de dia inteiro para a clínica toda: faixa no topo e nenhum horár
   expect(row).toMatchObject({ all_day: true, professional_id: null, kind: "block" });
 
   await page.getByRole("button", { name: "Nova consulta" }).click();
-  await expect(page.getByRole("dialog").getByText("Nenhum horário livre neste dia com essa duração.")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Nenhum horário livre neste dia.")).toBeVisible();
 });
 
 test("evento não bloqueia: a consulta continua podendo ser marcada no horário", async ({ page }) => {

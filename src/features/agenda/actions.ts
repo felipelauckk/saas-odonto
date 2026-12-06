@@ -149,7 +149,13 @@ export async function saveAppointment(input: z.input<typeof appointmentSchema>):
 
 // Grade de horários livres ----------------------------------------------------------------
 
-export type SlotsResult = { groups: SlotGroup[]; hasSchedule: boolean; error?: string };
+export type SlotsResult = {
+  groups: SlotGroup[];
+  hasSchedule: boolean;
+  /** Faixa mostrada na grade (expediente do dia ou 6h–22h), em minutos. */
+  window?: { startMin: number; endMin: number };
+  error?: string;
+};
 
 /** Horários livres do profissional no dia (a cada 15 min), lidos com a sessão do usuário. */
 export async function loadFreeSlots(input: z.input<typeof slotsQuerySchema>): Promise<SlotsResult> {
@@ -197,7 +203,12 @@ export async function loadFreeSlots(input: z.input<typeof slotsQuerySchema>): Pr
     // Hoje: o que já passou não é oferecido.
     earliestMin: now.date === date ? now.minutes : now.date > date ? Infinity : undefined,
   });
-  return { groups: groupByPeriod(starts), hasSchedule: working.length > 0 };
+  const windows = outsideHours || !working.length ? [OUTSIDE_HOURS] : working;
+  return {
+    groups: groupByPeriod(starts),
+    hasSchedule: working.length > 0,
+    window: { startMin: Math.min(...windows.map((w) => w.startMin)), endMin: Math.max(...windows.map((w) => w.endMin)) },
+  };
 }
 
 // Dados do paciente para a consulta ----------------------------------------------------------
