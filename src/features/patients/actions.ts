@@ -12,6 +12,7 @@ import { getSessionContext } from "@/features/tenancy/queries";
 import { getPatient, getPatientSources, type Patient } from "./queries";
 import type { PatientSourceOption } from "./sources";
 import { patientSchema, type PatientInput } from "./schemas";
+import { UPCOMING_STATUSES, type UpcomingSummary } from "./upcoming";
 
 function toRow(data: PatientInput) {
   const { cep, street, number, complement, district, city, state } = data;
@@ -242,4 +243,21 @@ export async function setPatientArchived(id: string, archived: boolean): Promise
   // O cabeçalho (com o selo "Arquivado") fica no layout da ficha: recarrega o layout inteiro.
   revalidatePath(`/pacientes/${id}`, "layout");
   return {};
+}
+
+/** Consultas do paciente que ainda vão acontecer: quantas são e a próxima (aviso ao inativar). */
+export async function loadUpcomingAppointments(patientId: string): Promise<UpcomingSummary | null> {
+  if (!z.uuid().safeParse(patientId).success) return null;
+  const supabase = await createClient();
+  const { data, count, error } = await supabase
+    .from("appointments")
+    .select("starts_at, professionals(name)", { count: "exact" })
+    .eq("patient_id", patientId)
+    .in("status", [...UPCOMING_STATUSES])
+    .gte("starts_at", new Date().toISOString())
+    .order("starts_at")
+    .limit(1);
+  if (error) return null;
+  const first = data[0];
+  return { count: count ?? 0, next: first ? { startsAt: first.starts_at, professional: first.professionals?.name ?? null } : null };
 }

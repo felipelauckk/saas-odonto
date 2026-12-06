@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Info } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-import { setPatientArchived } from "../actions";
+import { loadUpcomingAppointments, setPatientArchived } from "../actions";
+import { upcomingNotice } from "../upcoming";
 
 type Props = { patientId: string; archived: boolean; name: string; open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -15,6 +17,21 @@ export function ArchiveDialog({ patientId, archived, name, open, onOpenChange }:
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  // Ao inativar: avisa (sem impedir) se ainda há consulta marcada.
+  const [notice, setNotice] = useState<{ patientId: string; text: string | null } | null>(null);
+
+  useEffect(() => {
+    if (!open || archived) return;
+    let alive = true;
+    loadUpcomingAppointments(patientId).then((summary) => {
+      if (alive) setNotice({ patientId, text: summary ? upcomingNotice(summary) : null });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [open, archived, patientId]);
+
+  const noticeText = !archived && notice?.patientId === patientId ? notice.text : null;
 
   function run() {
     setError(null);
@@ -40,6 +57,12 @@ export function ArchiveDialog({ patientId, archived, name, open, onOpenChange }:
               : "O paciente sai da lista de ativos, mas nada é apagado: ficha, prontuário e financeiro continuam guardados. Dá para reativar a qualquer momento."}
           </DialogDescription>
         </DialogHeader>
+        {noticeText ? (
+          <p role="status" className="flex gap-2.5 rounded-xl bg-muted px-3.5 py-3 text-[0.8125rem] text-muted-foreground">
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {noticeText}
+          </p>
+        ) : null}
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>Cancelar</DialogClose>

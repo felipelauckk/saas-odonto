@@ -52,8 +52,12 @@ test("marca consulta clicando num horário livre", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Paciente").fill("Paciente Ag");
   await dialog.getByRole("button", { name: /Paciente Agenda/ }).click();
-  // O horário clicado na grade já vem escolhido.
+  // O horário clicado na agenda já vem como início; sem o fim, não dá para marcar.
   await expect(slot(dialog, "09:00")).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByText("Início às 09:00. Clique no horário do fim.")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Marcar consulta" })).toBeDisabled();
+  await slot(dialog, "09:15").click();
+  await expect(dialog.getByText("Das 09:00 às 09:30 · 30 min")).toBeVisible();
   await dialog.getByRole("button", { name: "Marcar consulta" }).click();
   await expect(dialog).toBeHidden();
 
@@ -73,12 +77,38 @@ test("a grade mostra o horário da consulta como ocupado e marca início e fim",
     await expect(busySlot(dialog, t)).toBeDisabled();
   }
   await expect(slot(dialog, "11:00")).toBeVisible();
-  // Como no compromisso: clique no início e depois no fim; a duração acompanha.
+  // Sem campo de duração: clique no início e depois no fim.
+  await expect(dialog.getByLabel("Duração", { exact: true })).toHaveCount(0);
   await slot(dialog, "08:30").click();
   await slot(dialog, "09:15").click();
   await expect(slot(dialog, "08:30")).toHaveAttribute("aria-pressed", "true");
   await expect(slot(dialog, "09:15")).toHaveAttribute("aria-pressed", "true");
-  await expect(dialog.getByLabel("Duração", { exact: true })).toContainText("1h");
+  await expect(dialog.getByText("Das 08:30 às 09:30 · 1h")).toBeVisible();
+});
+
+test("horas livres da semana batem com a grade", async ({ page }) => {
+  await insertAppointment("10:00", "11:00");
+  await page.goto(`/agenda?data=${DAY}`);
+  await page.getByRole("button", { name: "Nova consulta" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Data").fill(DAY);
+  const week = dialog.getByRole("group", { name: /^Tempo livre/ });
+  // Expediente de segunda a sexta, das 08:00 às 18:00; a consulta das 10:00 às 11:00 ocupa 1h.
+  await expect(week.getByRole("button", { name: "Seg 4, 9h livres" })).toHaveAttribute("aria-pressed", "true");
+  await expect(week.getByRole("button", { name: "Ter 5, 10h livres" })).toBeVisible();
+  await expect(week.getByRole("button", { name: "Sáb 9, sem expediente" })).toBeDisabled();
+  await expect(week.getByRole("button")).toHaveCount(6);
+  // A grade do dia tem os mesmos 9h livres (36 quartos de hora).
+  const grid = dialog.getByRole("group", { name: /^Horário/ });
+  await expect(grid.getByRole("button", { name: /^\d\d:\d\d$/ })).toHaveCount(36);
+
+  // Clicar num dia troca a data; as setas andam de semana.
+  await week.getByRole("button", { name: "Ter 5, 10h livres" }).click();
+  await expect(dialog.getByLabel("Data")).toHaveValue("2030-03-05");
+  await dialog.getByRole("button", { name: "Próxima semana" }).click();
+  await expect(week.getByRole("button", { name: "Seg 11, 10h livres" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Semana anterior" }).click();
+  await expect(week.getByRole("button", { name: "Ter 5, 10h livres" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("muda status com um clique e a falta aparece no relatório", async ({ page }) => {
@@ -143,7 +173,10 @@ test("remarca pela janela de edição", async ({ page }) => {
   await page.getByRole("button", { name: /Paciente Agenda, 09:00/ }).click();
   await page.getByRole("button", { name: "Remarcar" }).click();
   const dialog = page.getByRole("dialog");
+  // A grade abre com o início e o fim da consulta.
+  await expect(dialog.getByText("Das 09:00 às 09:30 · 30 min")).toBeVisible();
   await slot(dialog, "15:30").click();
+  await slot(dialog, "15:45").click();
   await dialog.getByRole("button", { name: "Salvar alterações" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("button", { name: /Paciente Agenda, 15:30 a 16:00/ })).toBeVisible();
@@ -220,8 +253,9 @@ test("marca consulta com 3 procedimentos, um do plano, e um item do plano escrit
   // Item do plano escrito à mão: entra sem duração (não muda a soma).
   await dialog.getByRole("button", { name: "Adicionar procedimento" }).click();
   await dialog.getByRole("button", { name: "Incluir do plano: Ajuste oclusal P1" }).click();
-  // 40 + 30 + 20 min.
-  await expect(dialog.getByLabel("Duração", { exact: true })).toContainText("1h30");
+  // A soma dos procedimentos (40 + 30 + 20 min) não mexe no horário: o fim vem da grade.
+  await expect(dialog.getByText("Início às 09:00. Clique no horário do fim.")).toBeVisible();
+  await slot(dialog, "10:15").click();
   await expect(slot(dialog, "09:00")).toHaveAttribute("aria-pressed", "true");
   await expect(dialog.getByText("Seg, 04/03 · 09:00–10:30 · Dra. Ana")).toBeVisible();
   await dialog.getByRole("radio", { name: "Não enviar" }).last().click();

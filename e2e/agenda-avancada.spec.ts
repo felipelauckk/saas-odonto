@@ -39,6 +39,7 @@ test("consultas em série avisam a data que conflita e marcam as outras", async 
   await dialog.getByRole("button", { name: /Paciente Agenda/ }).click();
   await dialog.getByRole("radio", { name: "Toda semana" }).click();
   await dialog.getByLabel("Quantas vezes").fill("3");
+  await dialog.getByRole("group", { name: /^Horário/ }).getByRole("button", { name: "09:15", exact: true }).click();
   await dialog.getByRole("button", { name: "Marcar consulta" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/2 consultas marcadas\. Não deu para marcar: 11\/03\/2030/)).toBeVisible();

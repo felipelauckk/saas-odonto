@@ -7,31 +7,32 @@ import { minutesToTime, timeToMinutes } from "@/lib/timezone";
 
 import { loadFreeSlots, type SlotsResult } from "../actions";
 
+import { durationLabel } from "./appointment-procedures";
+
 const STEP = 15;
 
 type Props = {
   professionalId: string;
   professionalName: string;
   date: string;
-  durationMin: number;
+  /** Duração escolhida (fim − início); null enquanto só o início está marcado. */
+  durationMin: number | null;
   /** Consulta sendo editada (o horário dela conta como livre). */
   excludeId: string | null;
   /** Início escolhido ("HH:MM"). */
   value: string | null;
-  /** Início e duração escolhidos na grade. */
-  onChange: (time: string, durationMin: number) => void;
+  /** Início e duração escolhidos na grade (duração null = falta o fim). */
+  onChange: (time: string, durationMin: number | null) => void;
   error?: string;
 };
 
 /**
- * Grade de horários do dia, de 15 em 15 min, igual à do compromisso: clique no
- * início e depois no fim. Horário ocupado (consulta, bloqueio ou já passou)
- * aparece desabilitado. Um clique só marca o início e mantém a duração atual.
+ * Grade de horários do dia, de 15 em 15 min, igual à do compromisso: o 1º clique
+ * marca o início e o 2º (igual ou depois) marca o fim; não há duração pronta.
+ * Horário ocupado (consulta, bloqueio ou já passou) aparece desabilitado.
  */
 export function SlotPicker({ professionalId, professionalName, date, durationMin, excludeId, value, onChange, error }: Props) {
   const [outside, setOutside] = useState(false);
-  // Depois de clicar no início, o próximo clique (igual ou depois) marca o fim.
-  const [awaitingEnd, setAwaitingEnd] = useState(false);
   const queryKey = `${professionalId}|${date}|${excludeId}|${outside}`;
   const [loaded, setLoaded] = useState<{ key: string; result: SlotsResult } | null>(null);
 
@@ -50,7 +51,9 @@ export function SlotPicker({ professionalId, professionalName, date, durationMin
   const result = loaded?.key === queryKey ? loaded.result : null;
   const free = new Set((result?.groups.flatMap((g) => g.times) ?? []).map(timeToMinutes));
   const startMin = value ? timeToMinutes(value) : null;
-  const endMark = startMin !== null && !awaitingEnd ? startMin + durationMin - STEP : null;
+  // Só o início marcado: o próximo clique (igual ou depois) marca o fim.
+  const awaitingEnd = startMin !== null && durationMin === null;
+  const endMark = startMin !== null && durationMin !== null ? startMin + durationMin - STEP : null;
 
   // Faixa da grade: o dia do resultado, esticada para mostrar o que já está escolhido.
   let from = result?.window?.startMin ?? 8 * 60;
@@ -66,13 +69,9 @@ export function SlotPicker({ professionalId, professionalName, date, durationMin
   const busyInside = startMin !== null && endMark !== null && marks.some((m) => m >= startMin && m <= endMark && !free.has(m));
 
   function click(m: number) {
-    if (startMin !== null && awaitingEnd && m >= startMin) {
-      setAwaitingEnd(false);
-      onChange(minutesToTime(startMin), m + STEP - startMin);
-      return;
-    }
-    setAwaitingEnd(true);
-    onChange(minutesToTime(m), durationMin);
+    if (startMin !== null && awaitingEnd && m >= startMin) onChange(minutesToTime(startMin), m + STEP - startMin);
+    // Antes do início, ou com o intervalo já completo: recomeça a escolha.
+    else onChange(minutesToTime(m), null);
   }
 
   const noSchedule = result && !result.error && !outside && !result.hasSchedule;
@@ -144,9 +143,13 @@ export function SlotPicker({ professionalId, professionalName, date, durationMin
         </div>
       )}
 
-      {result && awaitingEnd && startMin !== null ? (
+      {startMin !== null && durationMin !== null ? (
+        <p role="status" className="inline-flex min-h-9 items-center rounded-full bg-accent px-3.5 text-[0.8125rem] font-semibold text-accent-foreground">
+          Das {value} às {minutesToTime(Math.min(startMin + durationMin, 24 * 60 - 1))} · {durationLabel(durationMin)}
+        </p>
+      ) : awaitingEnd ? (
         <p role="status" className="text-[0.8125rem] text-muted-foreground">
-          Início às {value}. Clique no horário do fim (ou deixe {durationMin} min).
+          Início às {value}. Clique no horário do fim.
         </p>
       ) : null}
       {result && startMin !== null && !free.has(startMin) && !busyInside ? (

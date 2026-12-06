@@ -121,4 +121,11 @@ export const slotsQuerySchema = z.object({
   outsideHours: z.boolean().default(false),
 });
 
+/** Semana de horas livres na Nova consulta. */
+export const weekFreeQuerySchema = z.object({
+  professionalId: z.uuid(),
+  date: isoDate,
+  excludeId: z.uuid().nullable().default(null),
+});
+
 export type AppointmentProcedureInput = z.input<typeof appointmentProcedureSchema>;

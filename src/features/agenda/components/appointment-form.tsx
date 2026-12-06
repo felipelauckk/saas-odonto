@@ -18,14 +18,14 @@ import type { Patient } from "@/features/patients/queries";
 
 import { loadAppointmentPatient, saveAppointment, type AppointmentPatientInfo, type PatientOption } from "../actions";
 import { repeatLabels, type Repeat } from "../advanced";
-import { DURATION_OPTIONS } from "../labels";
 import type { AgendaData } from "../queries";
 import type { ConfirmationMode, ReminderMode } from "../schemas";
 
-import { AppointmentProcedures, durationLabel, type FormProcedure } from "./appointment-procedures";
+import { AppointmentProcedures, type FormProcedure } from "./appointment-procedures";
 import { PatientPicker } from "./patient-picker";
 import { Choice, EntryFooter, EntryHeader, Section, shortDate, type EntryTab } from "./entry-parts";
 import { SlotPicker } from "./slot-picker";
+import { WeekFreeStrip } from "./week-free-strip";
 
 export type AppointmentFormValues = {
   id?: string;
@@ -36,7 +36,8 @@ export type AppointmentFormValues = {
   date: string;
   /** Escolhido na grade; null até escolher. */
   time: string | null;
-  durationMin: number;
+  /** Fim − início, marcado na grade; null até marcar o fim. */
+  durationMin: number | null;
   type: string;
   notes: string;
   tagIds: string[];
@@ -51,7 +52,7 @@ export function newAppointmentValues(v: Pick<AppointmentFormValues, "professiona
     chairId: null,
     procedures: [],
     time: null,
-    durationMin: 30,
+    durationMin: null,
     type: "",
     notes: "",
     tagIds: [],
@@ -137,22 +138,12 @@ export function AppointmentForm({
   const labConflicts = labOrders.patientId === patientId ? labOrders.list.filter((o) => values.date < o.expectedReturnOn) : [];
   const set = <K extends keyof AppointmentFormValues>(key: K, value: AppointmentFormValues[K]) => setValues((v) => ({ ...v, [key]: value }));
 
-  const durations = [...new Set([...DURATION_OPTIONS, values.durationMin])].sort((a, b) => a - b);
   const professionalName = professionals.find((p) => p.id === values.professionalId)?.name ?? "Profissional";
   const isToday = values.date === today;
   const reminderMode: ReminderMode = isToday ? "auto" : values.reminderMode;
 
-  function setProcedures(next: FormProcedure[]) {
-    setValues((v) => {
-      // A soma das durações dos procedimentos sugere a duração (lista vazia mantém a escolhida).
-      const sum = next.reduce((s, p) => s + p.durationMin, 0);
-      return {
-        ...v,
-        procedures: next,
-        durationMin: next.length && sum > 0 ? Math.min(sum, 720) : v.durationMin,
-      };
-    });
-  }
+  // Os procedimentos não mexem no horário: início e fim vêm só da grade.
+  const setProcedures = (next: FormProcedure[]) => set("procedures", next);
 
   async function openEdit() {
     if (!patientId) return;
@@ -185,8 +176,8 @@ export function AppointmentForm({
       setPatientError("Escolha o paciente.");
       invalid = true;
     }
-    if (!values.time) {
-      setTimeError("Escolha o horário na grade.");
+    if (!values.time || !values.durationMin) {
+      setTimeError(values.time ? "Clique no horário do fim na grade." : "Escolha o horário na grade.");
       invalid = true;
     }
     if (invalid) return;
@@ -207,7 +198,7 @@ export function AppointmentForm({
         })),
         date: values.date,
         time: values.time!,
-        durationMin: values.durationMin,
+        durationMin: values.durationMin!,
         type: values.type,
         notes: values.notes,
         tagIds: values.tagIds,
@@ -228,8 +219,9 @@ export function AppointmentForm({
     });
   }
 
-  const end = values.time ? minutesToTime(Math.min(timeToMinutes(values.time) + values.durationMin, 24 * 60 - 1)) : null;
-  const summary = [shortDate(values.date), values.time ? `${values.time}–${end}` : "escolha o horário", professionalName].join(" · ");
+  const end = values.time && values.durationMin ? minutesToTime(Math.min(timeToMinutes(values.time) + values.durationMin, 24 * 60 - 1)) : null;
+  const when = !values.time ? "escolha o horário" : end ? `${values.time}–${end}` : `${values.time}, falta o fim`;
+  const summary = [shortDate(values.date), when, professionalName].join(" · ");
 
   return (
     <>
@@ -315,8 +307,8 @@ export function AppointmentForm({
           <Section title="Procedimentos e horário">
             <AppointmentProcedures value={values.procedures} onChange={setProcedures} catalog={procedures} planItems={patientInfo?.planItems ?? []} />
 
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <div className="col-span-2 sm:col-span-1">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
                 <SimpleSelect
                   id="appt-professional"
                   label="Profissional"
@@ -332,17 +324,15 @@ export function AppointmentForm({
                 <Label htmlFor="appt-date">Data</Label>
                 <Input id="appt-date" type="date" required value={values.date} onChange={(e) => e.target.value && set("date", e.target.value)} />
               </div>
-              <SimpleSelect
-                id="appt-duration"
-                label="Duração"
-                value={String(values.durationMin)}
-                onChange={(v) => set("durationMin", Number(v))}
-                options={durations.map((d) => ({
-                  value: String(d),
-                  label: durationLabel(d),
-                }))}
-              />
             </div>
+
+            <WeekFreeStrip
+              professionalId={values.professionalId}
+              professionalName={professionalName}
+              date={values.date}
+              excludeId={values.id ?? null}
+              onPick={(d) => set("date", d)}
+            />
 
             <div ref={slotsRef} className="scroll-mt-4">
               <SlotPicker
@@ -475,7 +465,7 @@ export function AppointmentForm({
           <Button type="button" variant="outline" onClick={onCancel} className="flex-1 sm:flex-none">
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending} className="flex-1 sm:flex-none">
+          <Button type="submit" disabled={pending || !values.time || !values.durationMin} className="flex-1 sm:flex-none">
             {pending ? "Salvando..." : values.id ? "Salvar alterações" : "Marcar consulta"}
           </Button>
         </EntryFooter>

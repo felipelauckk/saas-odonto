@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { createTestUser, hasSupabase, seedAgenda, signIn, type TestUser } from "./support/test-user";
+import { admin, createTestUser, hasSupabase, seedAgenda, signIn, type TestUser } from "./support/test-user";
 
 test.skip(!hasSupabase, "Precisa do Supabase configurado no .env.local");
 
@@ -197,6 +197,55 @@ test("outros telefones e redes sociais aparecem na aba Dados", async ({ page }) 
   await expect(page.getByText("(11) 3333-4444")).toBeVisible();
   await expect(page.getByText("@lia.contatos")).toBeVisible();
   await expect(page.getByText("Não tem e-mail")).toBeVisible();
+});
+
+test("inativar avisa da consulta marcada, sem impedir", async ({ page }) => {
+  const seed = await seedAgenda(user);
+  const appt = (start: string, end: string, status?: "canceled" | "done") =>
+    admin()
+      .from("appointments")
+      .insert({
+        clinic_id: user.clinicId,
+        unit_id: seed.unitId,
+        patient_id: seed.patientId,
+        professional_id: seed.professionalId,
+        starts_at: start,
+        ends_at: end,
+        ...(status ? { status } : {}),
+      })
+      .throwOnError();
+  // Cancelada e concluída não contam.
+  await appt("2030-03-04T09:00:00-03:00", "2030-03-04T09:30:00-03:00", "canceled");
+  await appt("2030-03-05T09:00:00-03:00", "2030-03-05T09:30:00-03:00", "done");
+
+  const openDialog = async () => {
+    await page.goto(`/pacientes/${seed.patientId}`);
+    await page.getByRole("button", { name: "Mais" }).click();
+    await page.getByRole("menuitem", { name: "Inativar" }).click();
+    return page.getByRole("dialog");
+  };
+  let dialog = await openDialog();
+  await expect(dialog.getByRole("heading", { name: "Inativar Paciente Agenda?" })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(dialog.getByText(/consulta(s)? marcada/)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  await appt("2030-03-06T14:00:00-03:00", "2030-03-06T14:30:00-03:00");
+  dialog = await openDialog();
+  await expect(dialog.getByText("Tem 1 consulta marcada: 06/03 às 14:00 com Dra. Ana. Confira a agenda antes de inativar.")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await appt("2030-03-07T08:00:00-03:00", "2030-03-07T08:30:00-03:00");
+  dialog = await openDialog();
+  await expect(dialog.getByText("Tem 2 consultas marcadas; a próxima é 06/03 às 14:00 com Dra. Ana.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Inativar" }).click();
+  await expect(page.getByText("Inativo", { exact: true })).toBeVisible();
+
+  // Reativar não mostra aviso.
+  await page.getByRole("button", { name: "Mais" }).click();
+  await page.getByRole("menuitem", { name: "Reativar" }).click();
+  await page.waitForTimeout(1000);
+  await expect(page.getByRole("dialog").getByText(/consulta(s)? marcada/)).toHaveCount(0);
 });
 
 test("cadastro rápido pela Nova consulta: cadastra e já seleciona o paciente", async ({ page }) => {

@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { subscriptionErrorMessage } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, timeToMinutes, weekdayOf, zonedToUtc } from "@/lib/timezone";
+import { addDays, startOfWeek, timeToMinutes, weekdayOf, zonedToUtc } from "@/lib/timezone";
 import { addMonths } from "@/lib/installments";
 import { randomUUID } from "node:crypto";
 
@@ -17,9 +17,9 @@ import { getSessionContext } from "@/features/tenancy/queries";
 import { sendAppointmentReminder } from "@/features/messaging/service";
 import { financialStatus, type PatientFinancialStatus } from "@/features/finance/patient-status";
 
-import { clipToDay, groupByPeriod, OUTSIDE_HOURS, slotStarts, type Range, type SlotGroup } from "./free-slots";
+import { clipToDay, freeMinutesByDay, groupByPeriod, OUTSIDE_HOURS, slotStarts, weekDays, type DayFree, type Range, type SlotGroup } from "./free-slots";
 import { commitmentDates } from "./commitments";
-import { appointmentSchema, commitmentSchema, commitmentScopes, moveAppointmentSchema, slotsQuerySchema, statusSchema, type CommitmentScope } from "./schemas";
+import { appointmentSchema, commitmentSchema, commitmentScopes, moveAppointmentSchema, slotsQuerySchema, statusSchema, weekFreeQuerySchema, type CommitmentScope } from "./schemas";
 
 type Result = { error?: string; id?: string };
 
@@ -209,6 +209,54 @@ export async function loadFreeSlots(input: z.input<typeof slotsQuerySchema>): Pr
     hasSchedule: working.length > 0,
     window: { startMin: Math.min(...windows.map((w) => w.startMin)), endMin: Math.max(...windows.map((w) => w.endMin)) },
   };
+}
+
+export type WeekFreeResult = { days: DayFree[]; error?: string };
+
+/** Tempo livre do profissional em cada dia da semana da data (uma consulta por tabela). */
+export async function loadWeekFree(input: z.input<typeof weekFreeQuerySchema>): Promise<WeekFreeResult> {
+  const parsed = weekFreeQuerySchema.safeParse(input);
+  if (!parsed.success) return { days: [], error: "Dados inválidos." };
+  const ctx = await activeContext();
+  if (!ctx) return { days: [], error: "Sessão expirada. Entre novamente." };
+  const { professionalId, date, excludeId } = parsed.data;
+
+  const monday = startOfWeek(date);
+  const from = zonedToUtc(monday, "00:00").toISOString();
+  const to = zonedToUtc(addDays(monday, 7), "00:00").toISOString();
+  let apptQuery = ctx.supabase
+    .from("appointments")
+    .select("id, starts_at, ends_at, status")
+    .eq("professional_id", professionalId)
+    .not("status", "in", "(canceled,no_show)")
+    .lt("starts_at", to)
+    .gt("ends_at", from);
+  if (excludeId) apptQuery = apptQuery.neq("id", excludeId);
+  const [schedulesRes, apptRes, blocksRes] = await Promise.all([
+    ctx.supabase.from("professional_schedules").select("weekday, start_time, end_time").eq("unit_id", ctx.unitId).eq("professional_id", professionalId),
+    apptQuery,
+    ctx.supabase
+      .from("schedule_blocks")
+      .select("starts_at, ends_at, kind")
+      .eq("unit_id", ctx.unitId)
+      .eq("kind", "block")
+      .or(`professional_id.is.null,professional_id.eq.${professionalId}`)
+      .lt("starts_at", to)
+      .gt("ends_at", from),
+  ]);
+  if (schedulesRes.error || apptRes.error || blocksRes.error) return { days: [], error: "Não foi possível carregar a semana." };
+
+  const schedules = (schedulesRes.data ?? []).map((s) => ({
+    weekday: s.weekday,
+    startMin: timeToMinutes(s.start_time.slice(0, 5)),
+    endMin: timeToMinutes(s.end_time.slice(0, 5)),
+  }));
+  const busy = [
+    ...(apptRes.data ?? []).map((a) => ({ startsAt: a.starts_at, endsAt: a.ends_at, status: a.status })),
+    ...(blocksRes.data ?? []).map((b) => ({ startsAt: b.starts_at, endsAt: b.ends_at, kind: b.kind })),
+  ];
+  const now = utcToZoned(new Date());
+  return { days: freeMinutesByDay({ days: weekDays(date, schedules), schedules, busy, now }) };
 }
 
 // Dados do paciente para a consulta ----------------------------------------------------------
