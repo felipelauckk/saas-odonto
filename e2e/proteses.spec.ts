@@ -63,5 +63,5 @@ test("agenda avisa quando o trabalho ainda está no laboratório", async ({ page
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Paciente").fill("Paciente Ag");
   await dialog.getByRole("button", { name: /Paciente Agenda/ }).click();
-  await expect(dialog.getByRole("status")).toContainText("Ponte fixa só volta do laboratório em 10/03/2030");
+  await expect(dialog.getByRole("status").filter({ hasText: "laboratório" })).toContainText("Ponte fixa só volta do laboratório em 10/03/2030");
 });

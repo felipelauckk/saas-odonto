@@ -97,7 +97,7 @@ export function ProstheticsBoard({ orders, options, today, canManage }: Props) {
                         </span>
                       ) : null}
                       {aligner ? (
-                        <span className={cn("block text-xs", aligner.needsDelivery ? "font-medium text-amber-700 dark:text-amber-500" : "text-muted-foreground")}>
+                        <span className={cn("block text-xs", aligner.needsDelivery ? "font-medium text-warning" : "text-muted-foreground")}>
                           {aligner.finished ? `Todas as ${o.alignerTotal} placas entregues` : `${o.alignersDelivered}/${o.alignerTotal} placas · acabam em ${br(aligner.runsOutOn)}`}
                         </span>
                       ) : null}
@@ -159,7 +159,7 @@ function OrderDetails({ order: o, today, canManage, pending, onEdit, run }: { or
       {aligner || o.kind === "aligner" ? (
         <div className="space-y-2 rounded-lg border p-3 text-sm">
           <p className="font-medium">Alinhadores: {o.alignersDelivered} de {o.alignerTotal} placas entregues · troca a cada {o.alignerChangeDays} dias</p>
-          {aligner ? <p className={aligner.needsDelivery ? "text-amber-700 dark:text-amber-500" : "text-muted-foreground"}>{aligner.finished ? `Tratamento previsto até ${br(aligner.endsOn)}.` : `Placas entregues duram até ${br(aligner.runsOutOn)} (placa ${aligner.currentAligner} hoje).`}</p> : null}
+          {aligner ? <p className={aligner.needsDelivery ? "text-warning" : "text-muted-foreground"}>{aligner.finished ? `Tratamento previsto até ${br(aligner.endsOn)}.` : `Placas entregues duram até ${br(aligner.runsOutOn)} (placa ${aligner.currentAligner} hoje).`}</p> : null}
           {o.alignersDelivered < (o.alignerTotal ?? 0) ? (
             <div className="flex items-end gap-2">
               <Input aria-label="Placas entregues agora" inputMode="numeric" className="w-20" value={count} onChange={(e) => setCount(e.target.value)} />

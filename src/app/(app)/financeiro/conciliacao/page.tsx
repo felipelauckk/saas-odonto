@@ -36,7 +36,7 @@ export default async function Page() {
                     {t.account_label ? ` · ${t.account_label}` : ""}
                   </p>
                 </div>
-                <span className={`w-28 text-right text-sm font-medium tabular-nums ${t.amount_cents < 0 ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"}`}>
+                <span className={`w-28 text-right text-sm font-medium tabular-nums ${t.amount_cents < 0 ? "text-destructive" : "text-success"}`}>
                   {formatCurrency(t.amount_cents)}
                 </span>
                 {t.status === "unmatched" ? (

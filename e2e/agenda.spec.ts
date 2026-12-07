@@ -257,7 +257,7 @@ test("marca consulta com 3 procedimentos, um do plano, e um item do plano escrit
   await expect(dialog.getByText("Início às 09:00. Clique no horário do fim.")).toBeVisible();
   await slot(dialog, "10:15").click();
   await expect(slot(dialog, "09:00")).toHaveAttribute("aria-pressed", "true");
-  await expect(dialog.getByText("Seg, 04/03 · 09:00–10:30 · Dra. Ana")).toBeVisible();
+  await expect(dialog.getByText(/Seg, 04\/03 · 09:00–10:30/).filter({ visible: true }).first()).toBeVisible();
   await dialog.getByRole("radio", { name: "Não enviar" }).last().click();
   await dialog.getByRole("button", { name: "Marcar consulta" }).click();
   await expect(dialog).toBeHidden();

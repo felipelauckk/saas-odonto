@@ -35,7 +35,7 @@ export default async function Page() {
     <div className="space-y-8">
       <SubpageHeader title="Inteligência artificial" description="Recursos com a IA do Claude: cada um é ligado à parte e todo uso fica registrado com o custo." backHref="/configuracoes" backLabel="Configurações" />
       {!isAiConfigured() ? (
-        <p className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+        <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning">
           A chave da API do Claude (ANTHROPIC_API_KEY) ainda não foi configurada no servidor: os recursos ficam indisponíveis até lá.
         </p>
       ) : null}

@@ -45,10 +45,12 @@ prontuário, orçamento, financeiro, CRM). Este arquivo descreve o **Redesign
 3.0**, aprovado pelo dono do produto em dezembro de 2026. Ele vale para tudo o
 que for desenhado ou mexido daqui pra frente.
 
-> **Situação do código:** até a etapa R3.1 terminar, o código ainda está no
-> visual do Redesign 2.0 (Montserrat, verde-azulado `#17707F`, cartão com borda).
-> Onde o código e este arquivo divergem, este arquivo manda e a tela é ajustada
-> na etapa correspondente de `docs/design/REDESIGN-3.md`.
+> **Situação do código (dez/2026):** as etapas R3.0 a R3.11 foram aplicadas. Os
+> tokens estão em `src/app/globals.css`; o mapa de situação da consulta em
+> `src/features/agenda/status-style.ts`; a paleta do profissional em
+> `src/lib/professional-colors.ts`; a moldura (menu flutuante e recolhido) em
+> `src/components/layout/sidebar.tsx`. O que a prévia mostra e o sistema não tem
+> está em `docs/PROGRESS.md` > "Visto na prévia, fora do escopo".
 
 Fontes, em ordem:
 
@@ -134,8 +136,10 @@ marcadas.
 
 ### Situação da consulta (um mapa só)
 
-Centralizado num lugar só (`status-badge.tsx` ou um `appointment-status.ts`) e
-usado por agenda, etiquetas e listas.
+Centralizado em `src/features/agenda/status-style.ts` (`APPOINTMENT_STATUS_STYLE`
+e `BLOCK_STYLE`) e usado pela agenda (blocos e chips de situação), pela etiqueta
+`AppointmentStatusBadge` e pelas listas do painel e da sala de espera. Na agenda,
+a barra fina à esquerda do bloco é a cor do profissional (identidade).
 
 | Situação | Fundo | Texto | Borda |
 |---|---|---|---|
@@ -218,7 +222,7 @@ desenho de cada peça está nas prévias `docs/design/v3/`.
 - **Indicador:** cartão com brilho suave da cor no topo, ícone num quadrado
   branco de 46px, rótulo, número de 32px e linha de apoio, centralizados;
   variação numa pílula no canto.
-- **Janela** (`Dialog`, `form-dialog.tsx`): fundo escurecido, janela branca de
+- **Janela** (`Dialog`, `form-dialog.tsx`; janelas grandes da agenda em `EntryShell`): fundo escurecido, janela branca de
   raio 28px com sombra grande; cabeçalho com título de 21px, uma linha de
   explicação e fechar redondo; rodapé com Cancelar (sem borda), ação secundária
   (contorno) e principal (verde), com Ctrl+Enter onde já existe. Janelas grandes
@@ -230,7 +234,7 @@ desenho de cada peça está nas prévias `docs/design/v3/`.
   acontece em uma frase, aviso cinza quando houver (ex.: consulta marcada ao
   inativar) e dois botões; apagar de vez em vermelho, ação reversível
   (inativar) em preto.
-- **Grade de horários** (Nova consulta e Novo compromisso): 15 em 15 min, Manhã
+- **Grade de horários** (`time-grid.tsx`, Nova consulta e Novo compromisso): 15 em 15 min, Manhã
   e Tarde em 8 colunas; livre com borda, ocupado apagado e riscado, início e fim
   em verde cheio, o meio em verde claro; embaixo "Das 09:00 às 10:15 · 1h15" e
   "Mostrar fora do expediente". Na Nova consulta, acima da grade, a semana com o
@@ -318,7 +322,7 @@ chave.
 | Tela | Estrutura dominante | Por quê |
 |---|---|---|
 | Painel | indicadores + sala de espera ao vivo e próximas de hoje | a recepção abre o dia querendo saber quem chega e o que pede ação |
-| Agenda | grade por profissional (dia), um profissional por vez (semana), clínica inteira (mês); painel lateral de 300px | a recepção trabalha em cima do horário |
+| Agenda | grade por profissional (dia), um profissional por vez (semana), clínica inteira (mês, `month-grid.tsx`); chips de dentista e de situação no topo; painel lateral de 300px | a recepção trabalha em cima do horário |
 | Atendimentos | fila por situação com ações na linha | quem está esperando e o próximo passo de cada um |
 | Pacientes | grupos em pílula, tabela e ficha rápida à direita | achar uma pessoa rápido |
 | Ficha do paciente | painel único com abas, 4 números, odontograma, plano e coluna lateral (próxima consulta em `bg-hero`) | o paciente é o centro |

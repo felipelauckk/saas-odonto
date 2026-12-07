@@ -34,7 +34,7 @@ export function SubscriptionBanner({ accessState, subscriptionStatus, trialEndsA
 
   if (accessState === "grace") {
     return (
-      <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-amber-300/60 bg-amber-50 px-4 py-2.5 text-sm text-amber-950 sm:px-8 dark:bg-amber-500/10 dark:text-amber-100">
+      <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-warning-soft px-4 py-2.5 text-sm text-warning sm:px-8">
         <CircleAlert className="size-4" aria-hidden />
         <span>Pagamento da assinatura em atraso. Após 7 dias, o sistema entra em modo somente leitura.</span>
         {link}

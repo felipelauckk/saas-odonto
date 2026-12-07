@@ -31,7 +31,7 @@ export function PublicSigningForm({ token, purpose, questions }: Props) {
   if (done) {
     return (
       <div role="status" className="flex flex-col items-center gap-3 rounded-xl border p-8 text-center">
-        <CheckCircle2 className="size-10 text-emerald-600" aria-hidden />
+        <CheckCircle2 className="size-10 text-success" aria-hidden />
         <p className="text-lg font-medium">{purpose === "document" ? "Documento assinado" : "Anamnese enviada"}</p>
         <p className="text-sm text-muted-foreground">Pronto! A clínica já recebeu. Você pode fechar esta página.</p>
       </div>

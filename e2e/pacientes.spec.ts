@@ -260,7 +260,7 @@ test("cadastro rápido pela Nova consulta: cadastra e já seleciona o paciente",
   await sheet.getByLabel("Celular", { exact: true }).fill("(11) 96666-5555");
   await sheet.getByRole("button", { name: "Cadastrar paciente" }).click();
   await expect(sheet).toBeHidden();
-  await expect(page.getByRole("dialog").getByText("Nina Rápida")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Nina Rápida").first()).toBeVisible();
   await expect(page.getByRole("dialog").getByText("WhatsApp (11) 96666-5555")).toBeVisible();
 });
 

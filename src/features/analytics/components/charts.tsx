@@ -65,7 +65,7 @@ export function GoalTile({ label, actual, target, format }: { label: string; act
       {ratio !== null ? (
         <>
           <div className="h-2 rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(ratio * 100)} aria-label={`${label}: ${Math.round(ratio * 100)}% da meta`}>
-            <div className={cn("h-full rounded-full", ratio >= 1 ? "bg-emerald-600" : "bg-primary")} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
+            <div className={cn("h-full rounded-full", ratio >= 1 ? "bg-success" : "bg-primary")} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
           </div>
           <p className="text-xs text-muted-foreground">
             {Math.round(ratio * 100)}% da meta de {format(target!)}

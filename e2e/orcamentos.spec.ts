@@ -63,8 +63,8 @@ test("monta, aprova em parte, gera parcelas, realiza e baixa o PDF", async ({ pa
   await expect(dialog).toBeHidden();
 
   await expect(page.getByText("Aprovado em parte")).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "1/2" })).toContainText("R$ 125,00");
-  await expect(page.getByRole("listitem").filter({ hasText: "2/2" })).toContainText("R$ 125,00");
+  await expect(page.getByRole("listitem").filter({ hasText: /^1\/2 ·/ })).toContainText("R$ 125,00");
+  await expect(page.getByRole("listitem").filter({ hasText: /^2\/2 ·/ })).toContainText("R$ 125,00");
 
   // Realizar o item aprovado conclui o orçamento
   await page.getByRole("checkbox", { name: "Restauração em resina - 1 face: realizado" }).click();

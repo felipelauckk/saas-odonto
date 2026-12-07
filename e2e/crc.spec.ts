@@ -50,7 +50,7 @@ test("agendar pela CRC abre a nova consulta com o paciente", async ({ page }) =>
   await page.goto("/crc?fila=first_visit_no_shows");
   await page.getByRole("link", { name: "Agendar" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("Paciente Agenda")).toBeVisible();
+  await expect(dialog.getByText("Paciente Agenda").first()).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Marcar consulta" })).toBeVisible();
 });
 

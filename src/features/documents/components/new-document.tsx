@@ -244,7 +244,7 @@ export function NewDocumentButton(props: Props) {
                   </div>
                 ))}
                 {specialNeeded ? (
-                  <p className="text-sm text-amber-700 dark:text-amber-400">
+                  <p className="text-sm text-warning">
                     Há medicamento de controle especial: use o modelo “Receituário de controle especial” (2 vias), exigido pela RDC 471/2021.
                   </p>
                 ) : null}

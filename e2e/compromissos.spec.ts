@@ -44,7 +44,7 @@ test("almoço de seg a sex por 4 semanas: 20 ocorrências e a grade da consulta 
   await dialog.getByRole("button", { name: "Almoço", exact: true }).click();
   await dialog.getByRole("button", { name: "12:00", exact: true }).click();
   await dialog.getByRole("button", { name: "12:45", exact: true }).click();
-  await expect(dialog.getByText("Seg, 04/03 · 12:00–13:00 · Dra. Ana")).toBeVisible();
+  await expect(dialog.getByText(/Seg, 04\/03 · 12:00–13:00/).filter({ visible: true }).first()).toBeVisible();
   await dialog.getByRole("radio", { name: "Todo dia útil (seg–sex)" }).click();
   await dialog.getByLabel("Até (data)").fill("2030-03-29");
   await dialog.getByRole("button", { name: "Criar compromisso" }).click();

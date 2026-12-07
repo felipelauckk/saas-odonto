@@ -151,7 +151,7 @@ export function ProceduresList({ procedures }: { procedures: ProcedureItem[] }) 
       </datalist>
 
       {unpriced ? (
-        <div className="flex flex-col gap-2 rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+        <div className="flex flex-col gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
           <span>
             {unpriced === 1 ? "1 procedimento está" : `${unpriced} procedimentos estão`} sem preço. Defina os valores da
             clínica antes de montar orçamentos.
@@ -202,7 +202,7 @@ export function ProceduresList({ procedures }: { procedures: ProcedureItem[] }) 
               </div>
               <div className="shrink-0 text-right text-sm tabular-nums">
                 {p.price_cents === 0 ? (
-                  <Badge variant="outline" className="border-amber-300 text-amber-800 dark:border-amber-500/40 dark:text-amber-300">
+                  <Badge variant="outline" className="border-warning-strong/50 text-warning">
                     Sem preço
                   </Badge>
                 ) : (

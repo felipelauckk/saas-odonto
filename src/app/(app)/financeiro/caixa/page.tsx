@@ -78,7 +78,7 @@ export default async function Page({ searchParams }: PageProps<"/financeiro/caix
           {cash.movements.map((m) => (
             <li key={m.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
               {m.type === "in" ? (
-                <ArrowDownLeft className="size-4 shrink-0 text-emerald-600" aria-label="Entrada" />
+                <ArrowDownLeft className="size-4 shrink-0 text-success" aria-label="Entrada" />
               ) : (
                 <ArrowUpRight className="size-4 shrink-0 text-destructive" aria-label="Saída" />
               )}

@@ -50,7 +50,7 @@ test("agendar avaliação converte o lead em paciente e abre a agenda", async ({
   await page.getByRole("button", { name: /Davi Google/ }).click();
   await page.getByRole("button", { name: "Agendar avaliação" }).click();
   await expect(page).toHaveURL(/\/agenda\?paciente=/);
-  await expect(page.getByRole("dialog").getByText("Davi Google")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Davi Google").first()).toBeVisible();
   const { data: patient } = await admin().from("patients").select("source_id").eq("clinic_id", user.clinicId).eq("full_name", "Davi Google").single();
   expect(patient!.source_id).toBe(src.google);
 });

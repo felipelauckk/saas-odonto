@@ -50,7 +50,7 @@ export function DocumentsList({ patientId, documents, requests }: Props) {
                   {d.professionals?.name ? ` · ${d.professionals.name}` : ""}
                 </p>
                 {signed ? (
-                  <p className="text-sm text-emerald-700 dark:text-emerald-400">
+                  <p className="text-sm text-success">
                     Assinado por {signed.signer_name} em {formatDateTime(signed.signed_at!)}
                   </p>
                 ) : waiting ? (
