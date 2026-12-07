@@ -1,7 +1,8 @@
 import Link from "next/link";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "cn";
 
-export type TabItem = { href: string; label: string; active: boolean };
+export type TabItem = { href: string; label: string; active: boolean; icon?: LucideIcon };
 
 /**
  * Abas de navegação: sublinhado verde de 2px no ativo. No celular rolam de
@@ -17,10 +18,11 @@ export function TabNav({ label, tabs }: { label: string; tabs: readonly TabItem[
               href={t.href}
               aria-current={t.active ? "page" : undefined}
               className={cn(
-                "-mb-px flex h-11 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                "-mb-px flex h-11 items-center gap-1.5 border-b-2 px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                 t.active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
+              {t.icon ? <t.icon className="size-4 shrink-0" strokeWidth={1.9} aria-hidden /> : null}
               {t.label}
             </Link>
           </li>

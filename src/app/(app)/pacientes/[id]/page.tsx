@@ -26,12 +26,27 @@ const TINTS = {
   rose: "bg-tint-rose text-tint-rose-foreground",
 } as const;
 
-function Card({ title, icon: Icon, tint, action, children }: { title: string; icon: typeof CalendarClock; tint: keyof typeof TINTS; action?: React.ReactNode; children: React.ReactNode }) {
+function Card({
+  title,
+  icon: Icon,
+  tint,
+  action,
+  hero = false,
+  children,
+}: {
+  title: string;
+  icon: typeof CalendarClock;
+  tint: keyof typeof TINTS;
+  action?: React.ReactNode;
+  /** O destaque da tela (degradê): a próxima consulta. */
+  hero?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3 rounded-card bg-card p-5 shadow-card">
+    <section aria-label={title} className={cn("flex flex-col gap-3 rounded-card p-5 shadow-card", hero ? "bg-hero text-white [&_.text-muted-foreground]:text-white/80" : "bg-card")}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="type-section flex items-center gap-2">
-          <span className={cn("flex size-8 items-center justify-center rounded-lg", TINTS[tint])} aria-hidden>
+          <span className={cn("flex size-8 items-center justify-center rounded-lg", hero ? "bg-white/18 text-white" : TINTS[tint])} aria-hidden>
             <Icon className="size-4" />
           </span>
           {title}
@@ -67,9 +82,10 @@ export default async function Page({ params }: PageProps<"/pacientes/[id]">) {
         title="Próxima consulta"
         icon={CalendarClock}
         tint="sky"
+        hero={Boolean(overview.next)}
         action={
           archived ? null : (
-            <Link href={`/agenda?paciente=${id}`} className={small}>
+            <Link href={`/agenda?paciente=${id}`} className={overview.next ? buttonVariants({ variant: "on-dark", size: "sm" }) : small}>
               <CalendarPlus aria-hidden />
               Agendar
             </Link>
