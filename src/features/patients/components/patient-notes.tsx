@@ -46,7 +46,7 @@ export function PatientNotes({ patientId, notes, userId, canManage }: Props) {
   }
 
   return (
-    <section aria-labelledby="notas-gerais" className="space-y-3 rounded-card border bg-card p-5 shadow-card">
+    <section aria-labelledby="notas-gerais" className="space-y-3 rounded-card bg-card p-5 shadow-card">
       <div className="flex items-center justify-between gap-2">
         <h2 id="notas-gerais" className="type-section flex items-center gap-2">
           <span className="flex size-8 items-center justify-center rounded-lg bg-tint-peach text-tint-peach-foreground" aria-hidden>

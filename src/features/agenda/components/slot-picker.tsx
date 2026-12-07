@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cn } from "cn";
+import { Clock } from "lucide-react";
 
 import { minutesToTime, timeToMinutes } from "@/lib/timezone";
 
 import { loadFreeSlots, type SlotsResult } from "../actions";
 
 import { durationLabel } from "./appointment-procedures";
+import { TimeGrid } from "./time-grid";
 
 const STEP = 15;
 
@@ -108,43 +109,25 @@ export function SlotPicker({ professionalId, professionalName, date, durationMin
       ) : !free.size && startMin === null ? (
         <p className="rounded-lg border border-dashed px-3 py-4 text-center text-sm text-muted-foreground">Nenhum horário livre neste dia.</p>
       ) : (
-        <div role="group" aria-labelledby="slots-label" className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-          {marks.map((m) => {
-            const isFree = free.has(m);
+        <TimeGrid
+          labelledBy="slots-label"
+          marks={marks}
+          onPick={click}
+          cell={(m) => {
             const isStart = startMin === m;
             const isEnd = endMark !== null && endMark === m && endMark !== startMin;
-            const inside = startMin !== null && endMark !== null && m > startMin && m < endMark;
-            const label = minutesToTime(m);
-            return (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={isStart || isEnd || inside}
-                aria-label={`${label}${isStart ? ", início" : isEnd ? ", fim" : ""}${isFree ? "" : ", ocupado"}`}
-                disabled={!isFree && !isStart && !isEnd && !inside}
-                onClick={() => click(m)}
-                className={cn(
-                  "h-10 rounded-lg border text-sm font-medium tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 pointer-coarse:h-11",
-                  isStart || isEnd
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : inside
-                      ? isFree
-                        ? "border-primary/30 bg-primary/10 text-foreground"
-                        : "border-destructive/40 bg-destructive-soft text-destructive"
-                      : isFree
-                        ? "border-input bg-card hover:bg-muted"
-                        : "cursor-not-allowed border-transparent bg-muted text-muted-foreground/60 line-through",
-                )}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+            return {
+              edge: isStart ? "start" : isEnd ? "end" : null,
+              inside: startMin !== null && endMark !== null && m > startMin && m < endMark,
+              busy: !free.has(m),
+            };
+          }}
+        />
       )}
 
       {startMin !== null && durationMin !== null ? (
-        <p role="status" className="inline-flex min-h-9 items-center rounded-full bg-accent px-3.5 text-[0.8125rem] font-semibold text-accent-foreground">
+        <p role="status" className="inline-flex min-h-9 items-center gap-2 rounded-full bg-accent px-3.5 text-[0.84375rem] font-bold text-accent-foreground">
+          <Clock className="size-4" aria-hidden />
           Das {value} às {minutesToTime(Math.min(startMin + durationMin, 24 * 60 - 1))} · {durationLabel(durationMin)}
         </p>
       ) : awaitingEnd ? (

@@ -142,7 +142,7 @@ export function PlanBuilder(props: Props) {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[19rem_minmax(0,1fr)_19rem] xl:items-start">
         {/* Catálogo e inclusão */}
         <div className="min-w-0 space-y-4">
-          <section aria-labelledby="catalogo" className="space-y-3 rounded-card border bg-card p-4">
+          <section aria-labelledby="catalogo" className="space-y-3 rounded-card bg-card p-4 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <h2 id="catalogo" className="type-section">
                 Procedimentos
@@ -171,7 +171,7 @@ export function PlanBuilder(props: Props) {
             />
           </section>
 
-          <section className="space-y-4 rounded-card border bg-card p-4" aria-labelledby="incluir-item">
+          <section className="space-y-4 rounded-card bg-card p-4 shadow-card" aria-labelledby="incluir-item">
             <h2 id="incluir-item" className="type-section">
               Incluir procedimento
             </h2>
@@ -227,7 +227,7 @@ export function PlanBuilder(props: Props) {
         </div>
 
         {/* Plano proposto */}
-        <section aria-labelledby="itens-orcamento" className="min-w-0 space-y-3 rounded-card border bg-card p-4 sm:p-5">
+        <section aria-labelledby="itens-orcamento" className="min-w-0 space-y-3 rounded-card bg-card p-4 sm:p-5 shadow-card">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="itens-orcamento" className="type-section">
               Plano proposto
@@ -325,7 +325,7 @@ export function PlanBuilder(props: Props) {
 
         {/* Resumo */}
         <aside className="min-w-0 space-y-4" aria-label="Resumo do orçamento">
-          <section className="space-y-4 rounded-card border bg-card p-4" aria-label="Paciente e profissional">
+          <section className="space-y-4 rounded-card bg-card p-4 shadow-card" aria-label="Paciente e profissional">
             {props.planId ? (
               <div className="space-y-1.5">
                 <Label>Paciente</Label>

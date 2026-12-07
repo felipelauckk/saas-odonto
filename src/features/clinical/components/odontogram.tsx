@@ -273,7 +273,7 @@ export function Odontogram({ patientId, records, canWrite, canMarkDone, startWit
       aria-modal={full || undefined}
       aria-label={full ? "Odontograma em tela cheia" : undefined}
     >
-      <section aria-labelledby="odontograma-titulo" className="min-w-0 space-y-5 rounded-card border bg-card p-4 sm:p-6">
+      <section aria-labelledby="odontograma-titulo" className="min-w-0 space-y-5 rounded-card bg-card p-4 sm:p-6 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
             <h2 id="odontograma-titulo" className="type-section">

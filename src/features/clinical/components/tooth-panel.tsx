@@ -123,7 +123,7 @@ export const ToothPanel = forwardRef<HTMLElement, Props>(function ToothPanel(
   }
 
   return (
-    <section ref={ref} aria-labelledby="dente-selecionado" className="scroll-mt-4 space-y-4 rounded-card border-2 border-primary bg-card p-4 sm:p-5">
+    <section ref={ref} aria-labelledby="dente-selecionado" className="scroll-mt-4 space-y-4 rounded-card border-2 border-primary bg-card p-4 sm:p-5 shadow-card">
       <div className="flex items-start justify-between gap-2">
         <h2 id="dente-selecionado" className="type-section">
           Dente {tooth} · {toothName(tooth)}

@@ -19,7 +19,8 @@ import { OUTSIDE_HOURS } from "../free-slots";
 import type { AgendaData } from "../queries";
 import type { CommitmentScope } from "../schemas";
 
-import { Choice, EntryFooter, EntryHeader, Section, shortDate, type EntryTab } from "./entry-parts";
+import { TimeGrid } from "./time-grid";
+import { Choice, EntryHeader, EntryShell, Section, shortDate, type EntryTab } from "./entry-parts";
 
 export type CommitmentFormValues = {
   id?: string;
@@ -161,11 +162,48 @@ export function CommitmentForm({ initial, professionals, schedules, isDentist, o
   const timeText = v.allDay ? "dia inteiro" : v.startMin !== null && v.endMin !== null ? `${minutesToTime(v.startMin)}–${minutesToTime(Math.min(v.endMin, 24 * 60 - 1))}` : "escolha o horário";
   const summary = [shortDate(v.date), timeText, whoName].join(" · ");
 
+  // "Bloqueia a agenda?" vai para o resumo no computador.
+  const blocksField = (
+    <label className="flex items-start justify-between gap-4 rounded-2xl bg-card px-4 py-3">
+      <span className="space-y-0.5">
+        <span className="block text-sm font-semibold">Bloqueia a agenda?</span>
+        <span className="block text-[0.8125rem] text-muted-foreground">
+          {v.kind === "block" ? "Ninguém consegue marcar consulta nesse horário." : "Só um lembrete na agenda: consultas continuam podendo ser marcadas."}
+        </span>
+      </span>
+      <Switch checked={v.kind === "block"} onCheckedChange={(on) => set("kind", on ? "block" : "event")} aria-label="Bloqueia a agenda" className="mt-1" />
+    </label>
+  );
+
   return (
     <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
-      <EntryHeader tab="compromisso" onTab={isEdit ? undefined : onSwitchTab} title={isEdit ? "Editar compromisso" : "Novo compromisso"} />
-
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
+      <EntryShell
+        header={
+          <EntryHeader
+            tab="compromisso"
+            onTab={isEdit ? undefined : onSwitchTab}
+            title={isEdit ? "Editar compromisso" : "Novo compromisso"}
+            description="Almoço, curso, reunião: marque o horário na grade."
+          />
+        }
+        summary={summary}
+        rows={[
+          { label: "Compromisso", value: v.title || "—" },
+          { label: "Quem", value: whoName },
+          { label: "Quando", value: `${shortDate(v.date)} · ${timeText}` },
+        ]}
+        asideExtra={blocksField}
+        actions={
+          <>
+            <Button type="button" variant="outline" onClick={onCancel} className="flex-1 sm:flex-none">
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={pending} className="flex-1 sm:flex-none">
+              {pending ? "Salvando..." : isEdit ? "Salvar alterações" : "Criar compromisso"}
+            </Button>
+          </>
+        }
+      >
         {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
 
         <Section>
@@ -234,15 +272,6 @@ export function CommitmentForm({ initial, professionals, schedules, isDentist, o
             )}
           </div>
 
-          <label className="flex items-start justify-between gap-4 rounded-lg border px-3 py-3">
-            <span className="space-y-0.5">
-              <span className="block text-sm font-medium">Bloqueia a agenda?</span>
-              <span className="block text-[0.8125rem] text-muted-foreground">
-                {v.kind === "block" ? "Ninguém consegue marcar consulta nesse horário." : "Só um lembrete na agenda: consultas continuam podendo ser marcadas."}
-              </span>
-            </span>
-            <Switch checked={v.kind === "block"} onCheckedChange={(on) => set("kind", on ? "block" : "event")} aria-label="Bloqueia a agenda" className="mt-1" />
-          </label>
         </Section>
 
         <Section title="Quando">
@@ -271,28 +300,20 @@ export function CommitmentForm({ initial, professionals, schedules, isDentist, o
               {!hasSchedule && !wholeDay ? (
                 <p className="text-[0.8125rem] text-muted-foreground">{target === "clinic" ? "Ninguém atende" : `${whoName} não atende`} neste dia; mostrando 8h às 18h.</p>
               ) : null}
-              <div role="group" aria-labelledby="commitment-times" className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-                {marks.map((m) => {
+              <TimeGrid
+                labelledBy="commitment-times"
+                marks={marks}
+                onPick={clickMark}
+                cell={(m) => {
                   const isStart = v.startMin === m;
                   const isEnd = v.endMin !== null && v.endMin - STEP === m;
-                  const inside = v.startMin !== null && v.endMin !== null && m > v.startMin && m < v.endMin - STEP;
-                  return (
-                    <button
-                      key={m}
-                      type="button"
-                      aria-pressed={isStart || isEnd || inside}
-                      aria-label={`${minutesToTime(m)}${isStart ? ", início" : isEnd ? ", fim" : ""}`}
-                      onClick={() => clickMark(m)}
-                      className={cn(
-                        "h-10 rounded-lg border text-sm font-medium tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 pointer-coarse:h-11",
-                        isStart || isEnd ? "border-primary bg-primary text-primary-foreground" : inside ? "border-primary/30 bg-primary/10 text-foreground" : "border-input bg-card hover:bg-muted",
-                      )}
-                    >
-                      {minutesToTime(m)}
-                    </button>
-                  );
-                })}
-              </div>
+                  return {
+                    edge: isStart ? "start" : isEnd ? "end" : null,
+                    inside: v.startMin !== null && v.endMin !== null && m > v.startMin && m < v.endMin - STEP,
+                    busy: false,
+                  };
+                }}
+              />
               {timeError ? <p className="text-sm text-destructive">{timeError}</p> : null}
             </div>
           )}
@@ -349,16 +370,7 @@ export function CommitmentForm({ initial, professionals, schedules, isDentist, o
             </div>
           </div>
         ) : null}
-      </div>
-
-      <EntryFooter summary={summary}>
-        <Button type="button" variant="outline" onClick={onCancel} className="flex-1 sm:flex-none">
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={pending} className="flex-1 sm:flex-none">
-          {pending ? "Salvando..." : isEdit ? "Salvar alterações" : "Criar compromisso"}
-        </Button>
-      </EntryFooter>
+      </EntryShell>
     </form>
   );
 }

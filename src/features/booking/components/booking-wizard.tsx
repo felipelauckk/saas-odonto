@@ -86,7 +86,7 @@ export function BookingWizard({ page, today, actions }: { page: BookingPage; tod
 
   if (done) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-card border bg-card p-8 text-center">
+      <div className="flex flex-col items-center gap-3 rounded-card bg-card p-8 text-center shadow-card">
         <CalendarCheck className="size-10 text-success" aria-hidden />
         <h2 className="type-title">Consulta marcada!</h2>
         <p className="text-sm text-muted-foreground">
@@ -222,7 +222,7 @@ export function BookingWizard({ page, today, actions }: { page: BookingPage; tod
       ) : !request ? (
         <div className="space-y-4">
           <Steps current={2} />
-          <div className="flex items-start justify-between gap-3 rounded-card border bg-card p-4 text-sm">
+          <div className="flex items-start justify-between gap-3 rounded-card bg-card p-4 text-sm shadow-card">
             <div>
               <p className="font-semibold first-letter:uppercase">{formatLongDate(chosen.date)} às {chosen.time}</p>
               <p className="text-muted-foreground">{proName(chosen.professionalId)}</p>

@@ -198,7 +198,7 @@ export function PatientFiles({ patientId, files, folders, canWrite }: Props) {
       </div>
 
       {selected.size ? (
-        <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-card border bg-card p-3 shadow-card" role="region" aria-label="Arquivos selecionados">
+        <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-card bg-card p-3 shadow-card" role="region" aria-label="Arquivos selecionados">
           <span className="text-sm font-semibold">
             {selected.size} {selected.size === 1 ? "selecionado" : "selecionados"}
           </span>
@@ -280,7 +280,7 @@ export function PatientFiles({ patientId, files, folders, canWrite }: Props) {
           <p className="text-xs text-muted-foreground">Os links dos arquivos valem por 10 minutos. Recarregue a página para gerar novos.</p>
         </>
       ) : files.length ? (
-        <p className="rounded-card border bg-card px-5 py-8 text-center text-sm text-muted-foreground">Nenhum arquivo nesta pasta.</p>
+        <p className="rounded-card bg-card px-5 py-8 text-center text-sm text-muted-foreground shadow-card">Nenhum arquivo nesta pasta.</p>
       ) : (
         <EmptyState icon={Images} title="Nenhum arquivo" description="Fotos e documentos do paciente aparecem aqui. Exames ficam na aba Exames." />
       )}

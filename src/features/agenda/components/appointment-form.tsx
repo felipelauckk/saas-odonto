@@ -23,7 +23,7 @@ import type { ConfirmationMode, ReminderMode } from "../schemas";
 
 import { AppointmentProcedures, type FormProcedure } from "./appointment-procedures";
 import { PatientPicker } from "./patient-picker";
-import { Choice, EntryFooter, EntryHeader, Section, shortDate, type EntryTab } from "./entry-parts";
+import { Choice, EntryHeader, EntryShell, Section, shortDate, type EntryTab } from "./entry-parts";
 import { SlotPicker } from "./slot-picker";
 import { WeekFreeStrip } from "./week-free-strip";
 
@@ -226,9 +226,34 @@ export function AppointmentForm({
   return (
     <>
       <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
-        <EntryHeader tab="consulta" onTab={values.id || !onSwitchTab ? undefined : onSwitchTab} title={values.id ? "Editar consulta" : "Nova consulta"} />
-
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
+        <EntryShell
+          header={
+            <EntryHeader
+              tab="consulta"
+              onTab={values.id || !onSwitchTab ? undefined : onSwitchTab}
+              title={values.id ? "Editar consulta" : "Nova consulta"}
+              description="Escolha o paciente, o dentista e marque o horário na grade."
+            />
+          }
+          summary={summary}
+          rows={[
+            { label: "Paciente", value: values.patient?.name ?? "—" },
+            { label: "Dentista", value: professionalName },
+            { label: "Quando", value: `${shortDate(values.date)} · ${when}` },
+            ...(values.procedures.length ? [{ label: values.procedures.length > 1 ? "Procedimentos" : "Procedimento", value: values.procedures.map((p) => p.name).join(", ") }] : []),
+            ...(chairs.length ? [{ label: "Cadeira", value: chairs.find((c) => c.id === values.chairId)?.name ?? "Sem cadeira definida" }] : []),
+          ]}
+          actions={
+            <>
+              <Button type="button" variant="outline" onClick={onCancel} className="flex-1 sm:flex-none">
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={pending || !values.time || !values.durationMin} className="flex-1 sm:flex-none">
+                {pending ? "Salvando..." : values.id ? "Salvar alterações" : "Marcar consulta"}
+              </Button>
+            </>
+          }
+        >
           {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
           {labConflicts.length ? (
             <p role="status" className="rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-warning">
@@ -459,16 +484,7 @@ export function AppointmentForm({
               {isToday ? <p className="text-[0.8125rem] text-muted-foreground">O lembrete automático não sai para consultas de hoje.</p> : null}
             </div>
           </Section>
-        </div>
-
-        <EntryFooter summary={summary}>
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1 sm:flex-none">
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={pending || !values.time || !values.durationMin} className="flex-1 sm:flex-none">
-            {pending ? "Salvando..." : values.id ? "Salvar alterações" : "Marcar consulta"}
-          </Button>
-        </EntryFooter>
+        </EntryShell>
       </form>
 
       {/* Fora do <form> da consulta: o envio do cadastro não pode subir até ele. */}

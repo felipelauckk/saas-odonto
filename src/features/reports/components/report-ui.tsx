@@ -57,7 +57,7 @@ export function ReportNav() {
       {REPORT_GROUPS.map((g) => {
         const Icon = GROUP_ICONS[g.title] ?? Banknote;
         return (
-          <section key={g.title} aria-labelledby={`grupo-${g.title}`} className="rounded-card border bg-card p-2 shadow-card">
+          <section key={g.title} aria-labelledby={`grupo-${g.title}`} className="rounded-card bg-card p-2 shadow-card">
             <h2 id={`grupo-${g.title}`} className="flex items-center gap-2.5 px-3 pt-2.5 pb-2 type-section">
               <span aria-hidden className={cn("flex size-8 items-center justify-center rounded-lg", GROUP_TINTS[g.title] ?? "bg-accent text-accent-foreground")}>
                 <Icon className="size-4" />
@@ -95,7 +95,7 @@ export function ReportNav() {
 export function ReportBars({ insight }: { insight: Insight }) {
   const max = insight.bars[0]?.value ?? 1;
   return (
-    <section aria-labelledby="leitura" className="space-y-4 rounded-card border bg-card p-4 sm:p-6">
+    <section aria-labelledby="leitura" className="space-y-4 rounded-card bg-card p-4 sm:p-6 shadow-card">
       <h2 id="leitura" className="type-section">
         {insight.valueColumn.label} por {insight.labelColumn.label.toLowerCase()}
       </h2>

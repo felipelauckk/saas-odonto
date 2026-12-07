@@ -43,7 +43,7 @@ export function PatientDetails({ patient, photo }: { patient: Patient; photo?: R
           Editar dados
         </Link>
       </div>
-      <div className="rounded-card border bg-card px-5 shadow-card sm:px-6">
+      <div className="rounded-card bg-card px-5 shadow-card sm:px-6">
         <Group title="Identificação">
           {photo ? <div className="sm:col-span-2 lg:col-span-3">{photo}</div> : null}
           <Item label="Nome completo" value={patient.full_name} />

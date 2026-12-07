@@ -4,7 +4,7 @@ import { cn } from "cn";
 export type TabItem = { href: string; label: string; active: boolean };
 
 /**
- * Abas de navegação: sublinhado petróleo de 2px no ativo. No celular rolam de
+ * Abas de navegação: sublinhado verde de 2px no ativo. No celular rolam de
  * lado (sem barra visível); do tablet para cima quebram de linha se não couberem.
  */
 export function TabNav({ label, tabs }: { label: string; tabs: readonly TabItem[] }) {
@@ -17,8 +17,8 @@ export function TabNav({ label, tabs }: { label: string; tabs: readonly TabItem[
               href={t.href}
               aria-current={t.active ? "page" : undefined}
               className={cn(
-                "-mb-px flex h-11 items-center border-b-2 px-2.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                t.active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+                "-mb-px flex h-11 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                t.active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
               {t.label}

@@ -26,7 +26,7 @@ export default async function Page({ params }: PageProps<"/pacientes/[id]/recibo
   }
 
   return (
-    <div className="overflow-hidden rounded-card border bg-card shadow-card">
+    <div className="overflow-hidden rounded-card bg-card shadow-card">
       <ul className="divide-y" aria-label="Recibos do paciente">
         {data.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">

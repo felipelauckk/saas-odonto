@@ -7,8 +7,8 @@ const TONES: Record<StatusTone, string> = {
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   danger: "bg-destructive-soft text-destructive",
-  info: "bg-accent text-accent-foreground",
-  neutral: "bg-border-soft text-muted-foreground",
+  info: "bg-info-soft text-info-foreground",
+  neutral: "bg-muted text-muted-foreground",
 };
 
 /** Pílula com ponto e texto. A cor nunca é o único sinal: o texto diz o status. */

@@ -52,7 +52,7 @@ export function PatientsList({ patients, showBalance, sources }: { patients: Pat
   const sourceName = new Map(sources.map((s) => [s.id, s.name]));
   const grid = showBalance ? GRID : GRID_NO_BALANCE;
   return (
-    <div className="overflow-hidden rounded-card border bg-card shadow-card">
+    <div className="overflow-hidden rounded-card bg-card shadow-card">
       <div aria-hidden className={cn("hidden border-b px-5 py-3 text-xs font-semibold text-muted-foreground", grid)}>
         <span>Paciente</span>
         <span>Idade</span>

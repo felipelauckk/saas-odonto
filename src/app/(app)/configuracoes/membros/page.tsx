@@ -30,7 +30,7 @@ export default async function Page() {
         <PageHeader title="Equipe" description="Quem acessa a clínica e com qual papel." />
       </div>
 
-      <section className="space-y-4 rounded-card border bg-card p-5 sm:p-6" aria-labelledby="convidar">
+      <section className="space-y-4 rounded-card bg-card p-5 sm:p-6 shadow-card" aria-labelledby="convidar">
         <div className="space-y-1">
           <h2 id="convidar" className="type-section">
             Convidar pessoa

@@ -53,7 +53,7 @@ export function PlanChecklist({ plan }: { plan: PatientPlan }) {
   const day = plan.approvedAt ? utcToZoned(plan.approvedAt).date.split("-").reverse().slice(0, 2).join("/") : null;
 
   return (
-    <section aria-labelledby="plano-tratamento" className="space-y-3 rounded-card border bg-card p-4 sm:p-5">
+    <section aria-labelledby="plano-tratamento" className="space-y-3 rounded-card bg-card p-4 sm:p-5 shadow-card">
       <div className="flex items-start justify-between gap-2">
         <h2 id="plano-tratamento" className="type-section">
           Plano de tratamento

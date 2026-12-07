@@ -12,7 +12,7 @@ export function DaySummaryBanner({ summary, actions }: { summary: DaySummary; ac
   const empty = !pace && !todos.length;
 
   return (
-    <section aria-label="Resumo do dia" className="flex flex-wrap items-center gap-4 rounded-card border bg-card px-4 py-4 shadow-card sm:px-5">
+    <section aria-label="Resumo do dia" className="flex flex-wrap items-center gap-4 rounded-card bg-card px-4 py-4 shadow-card sm:px-5">
       <span className="hidden size-9 shrink-0 items-center sm:flex justify-center rounded-lg bg-tint-lilac text-tint-lilac-foreground" aria-hidden>
         <Sparkles className="size-4.5" strokeWidth={1.75} />
       </span>

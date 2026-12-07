@@ -28,7 +28,7 @@ const TINTS = {
 
 function Card({ title, icon: Icon, tint, action, children }: { title: string; icon: typeof CalendarClock; tint: keyof typeof TINTS; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3 rounded-card border bg-card p-5 shadow-card">
+    <section aria-label={title} className="flex flex-col gap-3 rounded-card bg-card p-5 shadow-card">
       <div className="flex items-center justify-between gap-2">
         <h2 className="type-section flex items-center gap-2">
           <span className={cn("flex size-8 items-center justify-center rounded-lg", TINTS[tint])} aria-hidden>

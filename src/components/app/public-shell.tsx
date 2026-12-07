@@ -54,7 +54,7 @@ export function PublicShell({ clinicName, detail, footer = "Seus dados ficam pro
 /** Mensagem de link inválido, expirado ou indisponível. */
 export function PublicNotice({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-card border bg-card p-8 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-card bg-card p-8 text-center shadow-card">
       <span className="text-muted-foreground [&_svg]:size-8">{icon}</span>
       <h1 className="type-section">{title}</h1>
       {children ? <p className="text-sm text-muted-foreground">{children}</p> : null}

@@ -100,7 +100,7 @@ export type DueRow = { id: string; date: string; dateLabel: string; urgency: Due
 export function DueList({ title, total, count, rows, href, empty }: { title: string; total: number; count: number; rows: DueRow[]; href: string; empty: string }) {
   const id = `due-${href.replace(/\W/g, "")}`;
   return (
-    <section aria-labelledby={id} className="space-y-3 rounded-card border bg-card p-4 sm:p-5">
+    <section aria-labelledby={id} className="space-y-3 rounded-card bg-card p-4 sm:p-5 shadow-card">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={id} className="type-section">
           {title}

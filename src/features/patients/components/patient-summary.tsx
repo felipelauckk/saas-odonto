@@ -31,7 +31,7 @@ export function PatientSummary({ alerts, summary }: { alerts: Alert[]; summary: 
     <section
       aria-label="Resumo do paciente"
       className={cn(
-        "grid overflow-hidden rounded-card border bg-card",
+        "grid overflow-hidden rounded-card bg-card shadow-card",
         withBalance ? "lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]" : "lg:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))]",
       )}
     >

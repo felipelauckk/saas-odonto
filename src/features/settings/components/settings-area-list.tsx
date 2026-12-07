@@ -7,7 +7,7 @@ import { visibleSettingsAreas } from "../sections";
 export function SettingsAreaList({ aiEnabled }: { aiEnabled: boolean }) {
   return (
     <nav aria-label="Áreas das configurações" className="lg:hidden">
-      <ul className="divide-y overflow-hidden rounded-card border bg-card shadow-card">
+      <ul className="divide-y overflow-hidden rounded-card bg-card shadow-card">
         {visibleSettingsAreas(aiEnabled).map((area) => {
           const Icon = area.icon;
           return (

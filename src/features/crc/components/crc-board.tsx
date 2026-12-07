@@ -112,7 +112,7 @@ export function CrcBoard({ queue, items, laterCount, showingLater, template, cli
         {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
 
         {items.length ? (
-          <ul className="overflow-hidden rounded-card border bg-card">
+          <ul className="overflow-hidden rounded-card bg-card shadow-card">
             {items.map((item) => {
               const last = item.contacts[0];
               const days = item.queue === "birthdays" ? 0 : (daysSince(item.refDate, today) ?? 0);
@@ -212,7 +212,7 @@ function ContactPanel({
   const wa = number ? `https://wa.me/${number}${message.trim() ? `?text=${encodeURIComponent(message.trim())}` : ""}` : null;
 
   return (
-    <section id="contato-painel" aria-labelledby="contato-nome" className="scroll-mt-4 space-y-4 rounded-card border bg-card p-4 sm:p-5">
+    <section id="contato-painel" aria-labelledby="contato-nome" className="scroll-mt-4 space-y-4 rounded-card bg-card p-4 sm:p-5 shadow-card">
       <div className="flex items-start gap-3">
         <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-sky text-sm font-bold text-tint-sky-foreground">
           {initials(item.patientName)}

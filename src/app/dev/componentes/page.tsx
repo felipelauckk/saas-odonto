@@ -17,6 +17,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { PROFESSIONAL_COLORS } from "@/lib/professional-colors";
+import { AppointmentStatusBadge } from "@/features/agenda/components/status-badge";
+import { BLOCK_STYLE } from "@/features/agenda/status-style";
 
 import { SegmentedDemo } from "./segmented-demo";
 
@@ -43,16 +45,7 @@ const SWATCHES = [
   { name: "input", role: "borda de campo", className: "bg-input" },
 ] as const;
 
-/** Mapa de situação da REDESIGN-3 (centralizado nos componentes na R3.2). */
-const APPOINTMENT_STATES = [
-  { label: "Concluída", className: "bg-muted text-muted-foreground" },
-  { label: "Em atendimento", className: "bg-info-soft text-info-foreground ring-2 ring-info ring-inset" },
-  { label: "Na clínica", className: "bg-tint-lilac text-tint-lilac-foreground" },
-  { label: "Confirmada", className: "bg-accent text-accent-foreground" },
-  { label: "A confirmar", className: "border border-dashed border-warning-strong bg-warning-soft text-warning" },
-  { label: "Faltou", className: "bg-destructive-soft text-destructive" },
-  { label: "Bloqueio", className: "border border-dashed border-input bg-muted text-muted-foreground" },
-] as const;
+
 
 /** Vitrine dos tokens e componentes do redesign. Só em desenvolvimento. */
 export default function ComponentsPage() {
@@ -112,11 +105,10 @@ export default function ComponentsPage() {
       <section className="space-y-3" aria-labelledby="situacao">
         <h2 id="situacao" className="type-label text-muted-foreground">Situação da consulta</h2>
         <div className="flex flex-wrap gap-2">
-          {APPOINTMENT_STATES.map((s) => (
-            <span key={s.label} className={`inline-flex h-8 items-center rounded-full px-3 text-[0.8125rem] font-semibold ${s.className}`}>
-              {s.label}
-            </span>
+          {(["done", "in_progress", "arrived", "confirmed", "scheduled", "no_show", "canceled"] as const).map((st) => (
+            <AppointmentStatusBadge key={st} status={st} />
           ))}
+          <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${BLOCK_STYLE}`}>Bloqueio</span>
         </div>
       </section>
 
@@ -129,6 +121,7 @@ export default function ComponentsPage() {
           <Button variant="destructive">Perigo</Button>
           <Button variant="danger">Excluir</Button>
           <Button variant="ghost">Fantasma</Button>
+          <Button variant="dark">Inativar</Button>
           <Button variant="link">Link</Button>
           <Button disabled>Desativado</Button>
           <Button size="sm" variant="outline">Pequeno</Button>
@@ -270,7 +263,7 @@ export default function ComponentsPage() {
 
       <section className="grid gap-5 lg:grid-cols-2" aria-label="Estados">
         <EmptyState icon={Inbox} title="Nenhuma consulta hoje" description="Os horários marcados aparecem aqui." action={<Button>Nova consulta</Button>} />
-        <div className="space-y-3 rounded-card border border-border bg-card p-6" aria-label="Carregando">
+        <div className="space-y-3 rounded-card bg-card p-6 shadow-card" aria-label="Carregando">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Info } from "lucide-react";
+import { Archive, ArchiveRestore, Info } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -48,7 +48,13 @@ export function ArchiveDialog({ patientId, archived, name, open, onOpenChange }:
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-[28.75rem]">
+        <span
+          className={archived ? "flex size-13 items-center justify-center rounded-[1.125rem] bg-accent text-accent-foreground" : "flex size-13 items-center justify-center rounded-[1.125rem] bg-warning-soft text-warning"}
+          aria-hidden
+        >
+          {archived ? <ArchiveRestore className="size-6" strokeWidth={1.9} /> : <Archive className="size-6" strokeWidth={1.9} />}
+        </span>
         <DialogHeader>
           <DialogTitle>{archived ? `Reativar ${name}?` : `Inativar ${name}?`}</DialogTitle>
           <DialogDescription>
@@ -58,15 +64,15 @@ export function ArchiveDialog({ patientId, archived, name, open, onOpenChange }:
           </DialogDescription>
         </DialogHeader>
         {noticeText ? (
-          <p role="status" className="flex gap-2.5 rounded-xl bg-muted px-3.5 py-3 text-[0.8125rem] text-muted-foreground">
+          <p role="status" className="flex gap-2.5 rounded-2xl bg-muted px-3.5 py-3 text-[0.8125rem] text-muted-foreground">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
             {noticeText}
           </p>
         ) : null}
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancelar</DialogClose>
-          <Button disabled={pending} onClick={run}>
+          <DialogClose render={<Button variant="ghost" />}>Cancelar</DialogClose>
+          <Button variant={archived ? "default" : "dark"} disabled={pending} onClick={run}>
             {archived ? (pending ? "Reativando..." : "Reativar") : pending ? "Inativando..." : "Inativar"}
           </Button>
         </DialogFooter>

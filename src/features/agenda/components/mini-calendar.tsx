@@ -35,7 +35,7 @@ export function MiniCalendar({ date, today, levels, hrefFor }: Props) {
   const title = monthTitle.format(new Date(`${month}-01T00:00:00Z`)).replace(" de ", " ");
 
   return (
-    <section aria-labelledby="mini-cal" className="space-y-3 rounded-card border bg-card p-4">
+    <section aria-labelledby="mini-cal" className="space-y-3 rounded-card bg-card p-4 shadow-card">
       <div className="flex items-center justify-between gap-2">
         <h2 id="mini-cal" className="type-section first-letter:uppercase">
           {title}

@@ -170,7 +170,7 @@ export function PatientFinanceExtras({ subscriptions, credits }: { subscriptions
     <div className="grid gap-4 lg:grid-cols-2">
       {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
       {subscriptions.length ? (
-        <section aria-labelledby="mensalidades" className="space-y-3 rounded-card border bg-card p-5 shadow-card">
+        <section aria-labelledby="mensalidades" className="space-y-3 rounded-card bg-card p-5 shadow-card">
           <h2 id="mensalidades" className="type-section flex items-center gap-2">
             <CalendarSync className="size-4 text-muted-foreground" aria-hidden />
             Mensalidades
@@ -209,7 +209,7 @@ export function PatientFinanceExtras({ subscriptions, credits }: { subscriptions
         </section>
       ) : null}
       {credits.length ? (
-        <section aria-labelledby="credito-movimentos" className="space-y-3 rounded-card border bg-card p-5 shadow-card">
+        <section aria-labelledby="credito-movimentos" className="space-y-3 rounded-card bg-card p-5 shadow-card">
           <h2 id="credito-movimentos" className="type-section flex items-center gap-2">
             <PiggyBank className="size-4 text-muted-foreground" aria-hidden />
             Movimentos de crédito

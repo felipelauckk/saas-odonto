@@ -20,7 +20,7 @@ export default async function Page() {
         <ol className="space-y-4">
           {news.map((n) => (
             <li key={n.slug}>
-              <article className="space-y-3 rounded-card border bg-card p-5 shadow-card sm:p-6">
+              <article className="space-y-3 rounded-card bg-card p-5 shadow-card sm:p-6">
                 <header className="space-y-0.5">
                   <p className="text-xs font-semibold text-muted-foreground">
                     {formatIsoDate(n.date)}

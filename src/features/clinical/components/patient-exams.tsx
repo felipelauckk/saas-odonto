@@ -81,7 +81,7 @@ export function PatientExams({ patientId, exams, canWrite }: { patientId: string
     <div className="space-y-6">
       {canWrite ? <FileUploader patientId={patientId} mode="exams" /> : null}
       {sorted.length ? (
-        <div className="overflow-hidden rounded-card border bg-card shadow-card">
+        <div className="overflow-hidden rounded-card bg-card shadow-card">
           <ul className="divide-y" aria-label="Exames">
             {sorted.map((e) => {
               const img = e.mime_type?.startsWith("image/") && e.mime_type !== "image/heic";

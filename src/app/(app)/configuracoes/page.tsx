@@ -62,7 +62,7 @@ export default async function Page() {
       {!summary.ok ? (
         <BlockError what="as pendências" />
       ) : todo.length ? (
-        <section aria-labelledby="pendencias" className="space-y-3 rounded-card border bg-card p-4 shadow-card sm:p-5">
+        <section aria-labelledby="pendencias" className="space-y-3 rounded-card bg-card p-4 shadow-card sm:p-5">
           <h2 id="pendencias" className="type-section">
             O que falta configurar
           </h2>

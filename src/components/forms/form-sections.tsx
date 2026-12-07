@@ -6,7 +6,7 @@ import { cn } from "cn";
  * e os campos à direita; no celular, um embaixo do outro. Use como classe de um <form> ou <div>.
  */
 export const formSectionsClass =
-  "rounded-card border bg-card px-5 shadow-card sm:px-7 [&>[data-slot=form-section]:first-child]:border-t-0 [&>[data-slot=form-section]:first-child]:pt-5 sm:[&>[data-slot=form-section]:first-child]:pt-6";
+  "rounded-card bg-card px-5 shadow-card sm:px-7 [&>[data-slot=form-section]:first-child]:border-t-0 [&>[data-slot=form-section]:first-child]:pt-5 sm:[&>[data-slot=form-section]:first-child]:pt-6";
 
 export function FormSections({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn(formSectionsClass, className)}>{children}</div>;

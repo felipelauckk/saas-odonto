@@ -89,7 +89,7 @@ export function FileUploader({ patientId, mode, folders = [], folderId = null }:
   const id = `upload-${mode}`;
 
   return (
-    <section className="space-y-4 rounded-card border bg-card p-5 shadow-card sm:p-6" aria-labelledby={`${id}-title`}>
+    <section className="space-y-4 rounded-card bg-card p-5 shadow-card sm:p-6" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="type-section">
         {mode === "exams" ? "Enviar exames" : "Enviar fotos e arquivos"}
       </h2>

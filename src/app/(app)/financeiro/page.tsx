@@ -57,16 +57,16 @@ export default async function Page({ searchParams }: PageProps<"/financeiro">) {
   return (
     <div className="space-y-6">
       <dl className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-card border bg-card p-5 shadow-card">
+        <div className="rounded-card bg-card p-5 shadow-card">
           <dt className="text-sm text-muted-foreground">A receber (em dia)</dt>
           <dd className="text-2xl font-semibold tabular-nums">{formatCurrency(summary.open)}</dd>
         </div>
-        <div className="rounded-card border bg-card p-5 shadow-card">
+        <div className="rounded-card bg-card p-5 shadow-card">
           <dt className="text-sm text-muted-foreground">Vencido</dt>
           <dd className="text-2xl font-semibold tabular-nums text-destructive">{formatCurrency(summary.overdue)}</dd>
           <dd className="text-xs text-muted-foreground">{summary.overdueCount} {summary.overdueCount === 1 ? "conta" : "contas"}</dd>
         </div>
-        <div className="rounded-card border bg-card p-5 shadow-card">
+        <div className="rounded-card bg-card p-5 shadow-card">
           <dt className="text-sm text-muted-foreground">Total da lista abaixo</dt>
           <dd className="text-2xl font-semibold tabular-nums">{formatCurrency(listed)}</dd>
         </div>

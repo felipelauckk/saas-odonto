@@ -23,46 +23,60 @@ export type Kpi = {
   highlight?: boolean;
 };
 
-const DELTA = { up: "text-success", down: "text-destructive", flat: "text-muted-foreground" } as const;
+const DELTA = {
+  up: "bg-success-soft text-success",
+  down: "bg-destructive-soft text-destructive",
+  flat: "bg-muted text-muted-foreground",
+} as const;
 
-const TINT: Record<KpiTint, string> = {
-  sky: "bg-tint-sky text-tint-sky-foreground",
-  mint: "bg-tint-mint text-tint-mint-foreground",
-  lilac: "bg-tint-lilac text-tint-lilac-foreground",
-  peach: "bg-tint-peach text-tint-peach-foreground",
-  rose: "bg-tint-rose text-tint-rose-foreground",
+/** Cor do ícone e do brilho no topo do cartão. */
+const TINT: Record<KpiTint, { ink: string; glow: string }> = {
+  sky: { ink: "text-tint-sky-foreground", glow: "var(--tint-sky)" },
+  mint: { ink: "text-tint-mint-foreground", glow: "var(--tint-mint)" },
+  lilac: { ink: "text-tint-lilac-foreground", glow: "var(--tint-lilac)" },
+  peach: { ink: "text-tint-peach-foreground", glow: "var(--tint-peach)" },
+  rose: { ink: "text-tint-rose-foreground", glow: "var(--tint-rose)" },
 };
 
 function KpiBody({ k }: { k: Kpi }) {
   const Icon = k.icon;
   const hero = k.highlight;
+  const tint = TINT[k.tint ?? "sky"];
   return (
     <>
-      <span className={cn("flex min-w-0 items-center gap-2.5 text-[0.8125rem] font-semibold", hero ? "text-white/90" : "text-muted-foreground")}>
-        {Icon ? (
-          <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg", hero ? "bg-white/18 text-white" : TINT[k.tint ?? "sky"])} aria-hidden>
-            <Icon className="size-3.5" strokeWidth={2} />
-          </span>
-        ) : null}
-        <span className="min-w-0">{k.label}</span>
-      </span>
-      <span className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-        <span className={cn("type-kpi whitespace-nowrap", hero && "font-extrabold")}>{k.value}</span>
-        {k.trend ? <Sparkline values={k.trend} className={cn(hero && "text-white")} /> : null}
-      </span>
-      {k.delta || k.context ? (
-        <span className={cn("text-[0.8125rem]", hero ? "text-white/90" : "text-muted-foreground")}>
-          {k.delta ? (
-            <span className={cn("font-semibold tabular-nums", hero ? "text-white" : DELTA[k.delta.tone])}>
-              {k.delta.text}
-              {k.context ? " · " : null}
-            </span>
-          ) : null}
-          {k.context}
+      {k.delta ? (
+        <span
+          className={cn(
+            "absolute top-3.5 right-3.5 rounded-full px-2 py-0.5 text-[0.71875rem] font-bold tabular-nums",
+            hero ? "bg-white/18 text-white" : DELTA[k.delta.tone],
+          )}
+        >
+          {k.delta.text}
         </span>
       ) : null}
+      {Icon ? (
+        <span
+          className={cn(
+            "flex size-[2.875rem] shrink-0 items-center justify-center rounded-[0.9375rem]",
+            hero ? "bg-white/18 text-white" : cn("bg-card shadow-[0_0_0_1px_var(--border),0_6px_14px_-8px_rgb(13_20_36/0.25)]", tint.ink),
+          )}
+          aria-hidden
+        >
+          <Icon className="size-5" strokeWidth={1.8} />
+        </span>
+      ) : null}
+      <span className={cn("mt-2 text-[0.84375rem] font-semibold", hero ? "text-white/90" : "text-muted-foreground")}>{k.label}</span>
+      <span className="type-kpi whitespace-nowrap">{k.value}</span>
+      {k.trend ? <Sparkline values={k.trend} className={cn("mt-1", hero && "text-white")} /> : null}
+      {k.context ? <span className={cn("text-[0.78125rem]", hero ? "text-white/90" : "text-subtle-foreground")}>{k.context}</span> : null}
     </>
   );
+}
+
+/** Brilho suave da cor do indicador no topo do cartão (o de destaque usa o degradê). */
+function glow(k: Kpi) {
+  if (k.highlight) return undefined;
+  return { backgroundImage: `radial-gradient(220px 110px at 50% -10%, ${TINT[k.tint ?? "sky"].glow} 0%, transparent 70%)` };
 }
 
 /** Indicadores em cartões brancos; o de destaque (se houver) ganha o degradê da marca. */
@@ -84,8 +98,8 @@ export function KpiStrip({ items, className, label = "Indicadores" }: { items: r
     >
       {items.map((k) => {
         const cell = cn(
-          "flex h-full flex-1 flex-col justify-between gap-3 rounded-card p-5",
-          k.highlight ? "bg-hero text-white shadow-card" : "border bg-card shadow-card",
+          "relative flex h-full flex-1 flex-col items-center gap-0.5 rounded-card px-4.5 pt-5.5 pb-5 text-center shadow-card",
+          k.highlight ? "bg-hero text-white" : "bg-card",
         );
         return (
           // No celular e no tablet o destaque ocupa a linha toda; no computador, uma coluna como os outros.
@@ -93,16 +107,17 @@ export function KpiStrip({ items, className, label = "Indicadores" }: { items: r
             {k.href ? (
               <Link
                 href={k.href}
+                style={glow(k)}
                 className={cn(
                   cell,
                   "outline-none transition-[box-shadow,transform] hover:-translate-y-px focus-visible:ring-3 focus-visible:ring-ring/50",
-                  !k.highlight && "hover:border-input",
+                  !k.highlight && "hover:shadow-[0_1px_2px_rgb(13_20_36/0.05),0_14px_32px_-16px_rgb(13_20_36/0.22)]",
                 )}
               >
                 <KpiBody k={k} />
               </Link>
             ) : (
-              <div className={cell}>
+              <div className={cell} style={glow(k)}>
                 <KpiBody k={k} />
               </div>
             )}

@@ -39,13 +39,13 @@ export default async function Page({ params }: PageProps<"/assinar/[token]">) {
         <p className="text-xs text-muted-foreground">Link válido até {formatDateTime(signing.expiresAt)}.</p>
       </div>
       {signing.document ? (
-        <article className="max-h-[55dvh] overflow-y-auto rounded-card border bg-card p-5 text-sm leading-relaxed whitespace-pre-line" tabIndex={0} aria-label="Texto do documento">
+        <article className="max-h-[55dvh] overflow-y-auto rounded-card bg-card p-5 text-sm leading-relaxed whitespace-pre-line shadow-card" tabIndex={0} aria-label="Texto do documento">
           {signing.document.body}
         </article>
       ) : (
         <p className="text-sm text-muted-foreground">Responda as perguntas abaixo. Elas ajudam o dentista a cuidar de você com segurança.</p>
       )}
-      <div className="rounded-card border bg-card p-4 sm:p-5">
+      <div className="rounded-card bg-card p-4 sm:p-5 shadow-card">
         <PublicSigningForm token={token} purpose={signing.purpose} questions={signing.anamnesis?.questions ?? null} />
       </div>
     </PublicShell>

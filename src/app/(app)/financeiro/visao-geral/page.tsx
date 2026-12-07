@@ -114,7 +114,7 @@ export default async function Page() {
       {kpis.length ? <KpiStrip items={kpis} label="Resultado do mês" /> : <BlockError what="o resultado do mês" />}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
-        <section aria-labelledby="seis-meses" className="space-y-4 rounded-card border bg-card p-4 sm:p-6">
+        <section aria-labelledby="seis-meses" className="space-y-4 rounded-card bg-card p-4 sm:p-6 shadow-card">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-0.5">
               <h2 id="seis-meses" className="type-section">
@@ -128,7 +128,7 @@ export default async function Page() {
         </section>
 
         {cash === null ? null : cash.ok ? (
-          <section aria-labelledby="caixa-hoje" className="space-y-3 rounded-card border bg-card p-4 sm:p-5">
+          <section aria-labelledby="caixa-hoje" className="space-y-3 rounded-card bg-card p-4 sm:p-5 shadow-card">
             <div className="flex items-baseline justify-between gap-2">
               <h2 id="caixa-hoje" className="type-section">
                 Caixa de hoje

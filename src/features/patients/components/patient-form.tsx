@@ -199,7 +199,7 @@ export function PatientForm({ patient, options: initialOptions, mode = "full", o
         </nav>
       ) : null}
 
-      <div className="rounded-card border bg-card px-5 shadow-card sm:px-6">
+      <div className="rounded-card bg-card px-5 shadow-card sm:px-6">
         <Block id="pf-identificacao" title="Identificação" description={full ? "Quem é o paciente." : undefined}>
           {full && patient && options ? <PatientPhotoField patientId={patient.id} clinicId={options.clinicId} initialPath={patient.photo_path} name={patient.full_name} /> : null}
           {full && !patient ? <p className="text-[0.8125rem] text-muted-foreground">A foto pode ser incluída depois de salvar o cadastro.</p> : null}

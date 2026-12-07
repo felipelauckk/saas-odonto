@@ -12,7 +12,7 @@ export default async function Page() {
   return (
     <div className="space-y-6">
       <PageHeader title="Ajuda" description="Perguntas frequentes sobre o dia a dia na Arcada." />
-      <article className="rounded-card border bg-card p-5 shadow-card sm:p-8">
+      <article className="rounded-card bg-card p-5 shadow-card sm:p-8">
         {/* O primeiro título do arquivo já é o da página. */}
         <Markdown source={source.replace(/^# .*\n/, "")} />
       </article>
