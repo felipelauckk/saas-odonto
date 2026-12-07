@@ -103,7 +103,7 @@ export const commitmentSchema = z
 
 export const agendaParamsSchema = z.object({
   data: isoDate.optional().catch(undefined),
-  visao: z.enum(["dia", "semana"]).catch("dia"),
+  visao: z.enum(["dia", "semana", "mes"]).catch("dia"),
   por: z.enum(["profissional", "cadeira"]).catch("profissional"),
   id: z.uuid().optional().catch(undefined),
   paciente: z.uuid().optional().catch(undefined),

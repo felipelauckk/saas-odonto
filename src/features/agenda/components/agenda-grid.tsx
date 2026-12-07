@@ -7,6 +7,7 @@ import { minutesToTime, utcToZoned } from "@/lib/timezone";
 
 import { FREEING_STATUSES, HOUR_HEIGHT, SNAP_MINUTES, statusLabels } from "../labels";
 import { computeLanes, minutesFromOffset } from "../layout";
+import { APPOINTMENT_STATUS_STYLE, BLOCK_STYLE } from "../status-style";
 import type { AgendaAppointment, AgendaBlock } from "../queries";
 
 export type GridColumn = {
@@ -14,7 +15,7 @@ export type GridColumn = {
   label: string;
   sublabel?: string;
   /** Cor do profissional (forte e suave) para o avatar. */
-  color?: { value: string; soft: string };
+  color?: { value: string; soft: string; ink?: string };
   initials?: string;
   /** Ocupação do expediente (0–1); nulo sem expediente. */
   occupancy?: number | null;
@@ -59,31 +60,34 @@ const CARD_STATUS: Record<AgendaAppointment["status"], string> = {
 };
 
 /**
- * Aparência do cartão: bloco preenchido na cor suave do profissional, com uma
- * barra forte à esquerda. O estado muda o contorno e vem sempre escrito no cartão.
+ * Aparência do cartão pelo mapa único de situação (Redesign 3.0). A barra fina
+ * à esquerda é a cor do profissional (identidade, nunca situação).
  */
 function cardLook(status: AgendaAppointment["status"], color: { value: string; soft: string }) {
-  const filled = { backgroundColor: color.soft, borderLeftColor: color.value };
-  switch (status) {
-    case "scheduled":
-      // Não confirmada: contorno tracejado.
-      return { className: "border border-l-[3px] border-dashed border-l-solid", style: { ...filled, borderColor: `color-mix(in oklab, ${color.value} 55%, transparent)`, borderLeftColor: color.value }, sub: "text-muted-foreground" };
-    case "confirmed":
-      return { className: "border-l-[3px]", style: filled, sub: "text-muted-foreground" };
-    case "arrived":
-      return { className: "border-l-[3px] ring-2 ring-warning ring-inset", style: filled, sub: "text-warning" };
-    case "in_progress":
-      return { className: "border-l-[3px] text-primary-foreground", style: { backgroundColor: color.value, borderLeftColor: color.value }, sub: "text-primary-foreground/85" };
-    case "done":
-      return { className: "border-l-[3px] border-l-muted-foreground/40 bg-muted text-muted-foreground", style: {}, sub: "text-muted-foreground" };
-    default:
-      return {
-        className:
-          "border border-input bg-[repeating-linear-gradient(135deg,var(--color-background),var(--color-background)_5px,var(--color-card)_5px,var(--color-card)_10px)] text-muted-foreground",
-        style: {},
-        sub: "text-muted-foreground",
-      };
+  const look = APPOINTMENT_STATUS_STYLE[status];
+  return { className: cn("border-l-[3px]", look.block), style: { borderLeftColor: color.value }, sub: look.ink };
+}
+
+/** Faixas fora do expediente dentro da grade. */
+function outside(working: { startMin: number; endMin: number }[], range: { startMin: number; endMin: number }) {
+  const sorted = [...working].sort((a, b) => a.startMin - b.startMin);
+  const out: { startMin: number; endMin: number }[] = [];
+  let cursor = range.startMin;
+  for (const w of sorted) {
+    if (w.startMin > cursor) out.push({ startMin: cursor, endMin: Math.min(w.startMin, range.endMin) });
+    cursor = Math.max(cursor, w.endMin);
   }
+  if (cursor < range.endMin) out.push({ startMin: cursor, endMin: range.endMin });
+  return out.filter((r) => r.endMin > r.startMin);
+}
+
+/** Até onde a coluna já passou (minutos): dia passado inteiro; hoje até agora. */
+function pastUntil(col: { date: string; isToday: boolean }, now: number | null, range: { startMin: number; endMin: number }) {
+  if (now === null) return range.startMin;
+  const today = utcToZoned(new Date()).date;
+  if (col.date < today) return range.endMin;
+  if (col.isToday) return Math.min(Math.max(now, range.startMin), range.endMin);
+  return range.startMin;
 }
 
 function nowInSaoPaulo() {
@@ -207,7 +211,7 @@ export function AgendaGrid({ columns, range, colorFor, tagColors, onSlotClick, o
 
   return (
     // Sem rolagem própria: as colunas se ajustam à largura e a página rola inteira.
-    <div className="overflow-x-clip rounded-card border bg-card">
+    <div className="overflow-x-clip rounded-card bg-card shadow-card">
       <div className="relative w-full" ref={gridRef}>
         {/* Cabeçalho */}
         <div className="sticky top-0 z-20 flex border-b bg-card">
@@ -215,18 +219,35 @@ export function AgendaGrid({ columns, range, colorFor, tagColors, onSlotClick, o
           {columns.map((col) => (
             <div
               key={col.key}
-              className={cn("flex min-w-0 flex-1 flex-col items-stretch gap-1 border-l border-border-soft px-2 pt-2 pb-1.5 text-center", col.isToday && "bg-primary/5")}
-              // Linha na cor do profissional embaixo do nome.
-              style={{ boxShadow: `inset 0 -3px 0 ${col.color?.value ?? "var(--color-border)"}` }}
+              className={cn("flex min-w-0 flex-1 flex-col items-stretch gap-1 border-l border-border-soft px-2 pt-3 pb-2 text-center first:border-l-0", col.isToday && "bg-accent/60")}
             >
-              <div className="flex min-w-0 flex-col">
-                <p className={cn("truncate text-[0.8125rem] font-bold first-letter:uppercase", col.isToday && "text-primary")} title={col.label}>
+              <div className="flex min-w-0 flex-col items-center gap-0.5">
+                {col.initials && col.color ? (
+                  <span
+                    aria-hidden
+                    className="mb-0.5 flex size-8 items-center justify-center rounded-full text-[0.6875rem] font-extrabold"
+                    style={{ backgroundColor: col.color.soft, color: col.color.ink ?? col.color.value }}
+                  >
+                    {col.initials}
+                  </span>
+                ) : null}
+                <p className={cn("max-w-full truncate text-[0.8125rem] font-bold first-letter:uppercase", col.isToday && "text-primary")} title={col.label}>
                   {col.label}
                 </p>
-                {col.sublabel ? <p className="truncate text-xs text-muted-foreground">{col.sublabel}</p> : null}
-                <p className="text-[0.6875rem] text-muted-foreground tabular-nums">
+                {col.sublabel ? <p className="max-w-full truncate text-xs text-subtle-foreground">{col.sublabel}</p> : null}
+                <p className="text-[0.6875rem] text-subtle-foreground tabular-nums">
                   Pacientes: {new Set(col.appointments.filter((x) => !FREEING_STATUSES.includes(x.status)).map((x) => x.id)).size}
                 </p>
+                {col.occupancy !== null && col.occupancy !== undefined ? (
+                  <span
+                    className="mt-1 block h-1.5 w-full max-w-24 overflow-hidden rounded-full bg-track"
+                    role="img"
+                    aria-label={`Ocupação ${Math.round(col.occupancy * 100)}%`}
+                    title={`Ocupação ${Math.round(col.occupancy * 100)}%`}
+                  >
+                    <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.round(col.occupancy * 100))}%` }} />
+                  </span>
+                ) : null}
                 {/* Dia inteiro: faixa no topo da coluna */}
                 {col.blocks.some((b) => b.allDay) ? (
                   <div className="flex flex-col gap-1 pt-0.5">
@@ -275,7 +296,7 @@ export function AgendaGrid({ columns, range, colorFor, tagColors, onSlotClick, o
             ))}
             {columns.some((c) => c.isToday) && now !== null && now >= range.startMin && now <= range.endMin ? (
               <span
-                className="absolute left-1 z-[4] -translate-y-1/2 rounded-[5px] bg-destructive px-1 py-0.5 text-[0.6875rem] font-bold text-card tabular-nums"
+                className="absolute left-1 z-[4] -translate-y-1/2 rounded-full bg-destructive-strong px-1.5 py-0.5 text-[0.6875rem] font-bold text-card tabular-nums"
                 style={{ top: px(now - range.startMin) }}
               >
                 <span className="sr-only">Agora, </span>
@@ -293,7 +314,21 @@ export function AgendaGrid({ columns, range, colorFor, tagColors, onSlotClick, o
                 className="relative min-w-0 flex-1 border-l border-border-soft"
                 style={{ height }}
               >
-                {/* Fundo branco em todo o dia (pedido do usuário): sem faixa de cor nem hachurado de expediente. */}
+                {/* Fora do expediente: listras claras. */}
+                {(col.working ?? []).length
+                  ? outside(col.working!, range).map((r) => (
+                      <div
+                        key={`off${r.startMin}`}
+                        aria-hidden
+                        className="pointer-events-none absolute inset-x-0 bg-[repeating-linear-gradient(135deg,transparent,transparent_7px,color-mix(in_oklab,var(--color-muted),var(--color-border)_40%)_7px,color-mix(in_oklab,var(--color-muted),var(--color-border)_40%)_9px)]"
+                        style={{ top: px(r.startMin - range.startMin), height: px(r.endMin - r.startMin) }}
+                      />
+                    ))
+                  : null}
+                {/* O que já passou: levemente sombreado. */}
+                {pastUntil(col, now, range) > range.startMin ? (
+                  <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[1] bg-foreground/[0.03]" style={{ height: px(pastUntil(col, now, range) - range.startMin) }} />
+                ) : null}
 
                 {/* Linhas pontilhadas dos quartos de hora */}
                 {marks
@@ -352,10 +387,10 @@ export function AgendaGrid({ columns, range, colorFor, tagColors, onSlotClick, o
                       type="button"
                       onClick={() => onBlockClick(b)}
                       aria-label={`${b.title} · ${time}, bloqueado`}
-                      className="absolute inset-x-0 z-[1] overflow-hidden border-y border-muted-foreground/20 bg-[repeating-linear-gradient(135deg,transparent,transparent_6px,var(--color-muted)_6px,var(--color-muted)_12px)] px-2 py-1 text-left text-xs text-muted-foreground"
+                      className={cn("absolute right-1 left-1 z-[1] overflow-hidden rounded-lg px-2 py-1 text-left text-xs", BLOCK_STYLE)}
                       style={style}
                     >
-                      <span className="rounded bg-background/90 px-1 font-medium">
+                      <span className="rounded bg-card/90 px-1 font-semibold">
                         {b.title} · {time}
                       </span>
                     </button>
@@ -393,7 +428,7 @@ export function AgendaGrid({ columns, range, colorFor, tagColors, onSlotClick, o
                       }}
                       aria-label={`${a.patientName}, ${minutesToTime(a.startMin)} a ${minutesToTime(a.endMin)}, ${statusLabels[a.status]}${a.isFirstVisit ? ", primeira consulta" : ""}`}
                       className={cn(
-                        "absolute z-[2] flex flex-col gap-0.5 overflow-hidden rounded-lg px-2 py-1 text-left text-xs outline-none transition-opacity focus-visible:ring-3 focus-visible:ring-ring/50",
+                        "absolute z-[2] flex flex-col gap-0.5 overflow-hidden rounded-[0.625rem] px-2 py-1 text-left text-xs text-foreground outline-none transition-opacity focus-visible:ring-3 focus-visible:ring-ring/50",
                         look.className,
                         freeing && "z-[1]",
                         isDragging && "opacity-40",
@@ -444,8 +479,8 @@ export function AgendaGrid({ columns, range, colorFor, tagColors, onSlotClick, o
 
                 {/* Agora */}
                 {col.isToday && now !== null && now >= range.startMin && now <= range.endMin ? (
-                  <div className="pointer-events-none absolute inset-x-0 z-[3] border-t-2 border-destructive" style={{ top: px(now - range.startMin) }}>
-                    <span className="absolute -top-1.5 -left-1 size-2.5 rounded-full bg-destructive" />
+                  <div className="pointer-events-none absolute inset-x-0 z-[3] border-t-2 border-destructive-strong" style={{ top: px(now - range.startMin) }}>
+                    <span className="absolute -top-1.5 -left-1 size-2.5 rounded-full bg-destructive-strong" />
                   </div>
                 ) : null}
               </div>

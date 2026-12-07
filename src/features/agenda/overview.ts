@@ -138,3 +138,12 @@ export function pickFreedSlot(
   }
   return null;
 }
+
+/** Primeiro domingo da grade do mês (a grade tem 6 semanas, de domingo a sábado). */
+export function monthGridStart(date: string): string {
+  const first = `${date.slice(0, 7)}-01`;
+  const weekday = new Date(`${first}T00:00:00Z`).getUTCDay();
+  const d = new Date(`${first}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - weekday);
+  return d.toISOString().slice(0, 10);
+}

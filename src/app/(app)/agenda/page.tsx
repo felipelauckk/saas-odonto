@@ -5,6 +5,7 @@ import { ChevronRight, MapPin } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { AgendaView } from "@/features/agenda/components/agenda-view";
+import { monthGridStart } from "@/features/agenda/overview";
 import { FreedSlot } from "@/features/agenda/components/freed-slot";
 import { MiniCalendar } from "@/features/agenda/components/mini-calendar";
 import { WaitingRoom } from "@/features/agenda/components/waiting-room";
@@ -49,8 +50,8 @@ export default async function Page({ searchParams }: PageProps<"/agenda">) {
   const view = params.visao;
   const data = await getAgendaData({
     unitId: unit.id,
-    from: view === "semana" ? startOfWeek(date) : date,
-    days: view === "semana" ? 7 : 1,
+    from: view === "semana" ? startOfWeek(date) : view === "mes" ? monthGridStart(date) : date,
+    days: view === "semana" ? 7 : view === "mes" ? 42 : 1,
     isDentist,
   });
 
@@ -84,7 +85,7 @@ export default async function Page({ searchParams }: PageProps<"/agenda">) {
   const aside = (
     <>
       {returns.ok ? (
-        <section aria-labelledby="alertas-retorno" className="rounded-card border bg-card p-4 shadow-card">
+        <section aria-labelledby="alertas-retorno" className="rounded-card bg-card p-4 shadow-card">
           <div className="flex items-baseline justify-between gap-2 pb-1">
             <h2 id="alertas-retorno" className="type-section">
               Alertas de retorno
@@ -113,7 +114,7 @@ export default async function Page({ searchParams }: PageProps<"/agenda">) {
       ) : (
         <BlockError what="os alertas de retorno" />
       )}
-      <section aria-labelledby="sala" className="space-y-1 rounded-card border bg-card p-4">
+      <section aria-labelledby="sala" className="space-y-1 rounded-card bg-card p-4 shadow-card">
         <div className="flex items-baseline justify-between gap-2 pb-1">
           <h2 id="sala" className="type-section">
             Sala de espera
@@ -138,7 +139,7 @@ export default async function Page({ searchParams }: PageProps<"/agenda">) {
       ) : (
         <BlockError what="as vagas liberadas" />
       )}
-      <nav aria-label="Mais da agenda" className="rounded-card border bg-card p-2">
+      <nav aria-label="Mais da agenda" className="rounded-card bg-card p-2 shadow-card">
         <ul>
           {MORE_LINKS.map((l) => (
             <li key={l.href}>

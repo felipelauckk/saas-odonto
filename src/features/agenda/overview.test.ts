@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { initials, monthOccupancy, monthWeeks, occupancy, occupancyLevel, pickFreedSlot, weekTitle } from "./overview";
+import { initials, monthOccupancy, monthWeeks, occupancy, occupancyLevel, pickFreedSlot, weekTitle, monthGridStart } from "./overview";
 
 const h = (hh: number, mm = 0) => hh * 60 + mm;
 
@@ -98,5 +98,12 @@ describe("pickFreedSlot", () => {
 
   it("sem ninguém que caiba, não mostra nada", () => {
     expect(pickFreedSlot([slot("c1", "2026-11-16", h(9))], [], [waitlist[0]!, waitlist[2]!])).toBeNull();
+  });
+});
+
+describe("agenda: grade do mês", () => {
+  it("começa no domingo da semana do dia 1", () => {
+    expect(monthGridStart("2026-12-17")).toBe("2026-11-29");
+    expect(monthGridStart("2026-11-03")).toBe("2026-11-01");
   });
 });
