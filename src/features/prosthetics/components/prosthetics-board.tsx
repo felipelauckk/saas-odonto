@@ -48,7 +48,7 @@ export function ProstheticsBoard({ orders, options, today, canManage }: Props) {
       <div className="flex flex-wrap items-center gap-2">
         {(["all", "prosthesis", "aligner"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={kindFilter === k} onClick={() => setKindFilter(k)}
-            className={cn("h-8 rounded-full border px-3 text-sm pointer-coarse:h-11", kindFilter === k ? "border-foreground bg-foreground font-semibold text-background" : "text-muted-foreground hover:bg-muted")}>
+            className={cn("h-9 rounded-full border px-3.5 text-[0.8125rem] font-bold pointer-coarse:h-11", kindFilter === k ? "border-foreground bg-foreground text-background" : "border-transparent bg-card text-muted-foreground shadow-card hover:text-foreground")}>
             {k === "all" ? "Todas" : kindLabels[k]}
           </button>
         ))}
@@ -67,7 +67,7 @@ export function ProstheticsBoard({ orders, options, today, canManage }: Props) {
               <section
                 key={stage}
                 aria-label={`${stageLabels[stage]}, ${column.length} ordens`}
-                className={cn("flex w-64 shrink-0 flex-col gap-2 sm:w-auto rounded-xl border bg-muted/30 p-2", dragOver === stage && "ring-2 ring-primary")}
+                className={cn("flex w-64 shrink-0 flex-col gap-2 sm:w-auto rounded-card bg-card p-2.5 shadow-card", dragOver === stage && "ring-2 ring-primary")}
                 onDragOver={(e) => { e.preventDefault(); setDragOver(stage); }}
                 onDragLeave={() => setDragOver((v) => (v === stage ? null : v))}
                 onDrop={(e) => {
@@ -86,7 +86,7 @@ export function ProstheticsBoard({ orders, options, today, canManage }: Props) {
                   const aligner = alignerStatus(o, today);
                   return (
                     <button key={o.id} type="button" draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", o.id)} onClick={() => setDialog({ kind: "view", id: o.id })}
-                      className="space-y-1 rounded-lg border bg-background p-3 text-left text-sm hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                      className="space-y-1 rounded-2xl bg-muted p-3 text-left text-sm hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
                       <span className="block font-medium">{o.patientName}</span>
                       <span className="block text-xs text-muted-foreground">
                         {[o.workType, o.teeth.length ? `dentes ${o.teeth.join(", ")}` : null, o.labName].filter(Boolean).join(" · ")}

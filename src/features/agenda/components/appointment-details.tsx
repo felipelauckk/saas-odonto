@@ -371,7 +371,7 @@ export function AppointmentDetails({ appointment: a, professionalName, professio
                     type="button"
                     aria-pressed={reason === r}
                     onClick={() => setReason(r)}
-                    className={cn("h-9 rounded-lg border px-2 text-sm pointer-coarse:h-11", reason === r ? "border-foreground bg-foreground font-semibold text-background" : "hover:bg-muted")}
+                    className={cn("h-9 rounded-lg border px-2 text-sm pointer-coarse:h-11", reason === r ? "border-foreground bg-foreground text-background" : "border-transparent bg-card shadow-card hover:bg-muted")}
                   >
                     {cancelReasonLabels[r]}
                   </button>

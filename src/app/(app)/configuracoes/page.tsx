@@ -95,7 +95,7 @@ export default async function Page() {
           Plano e integrações
         </h2>
         {status.length ? (
-          <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-card border bg-border shadow-card sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-card bg-border-soft shadow-card sm:grid-cols-2">
             {status.map((i) => (
               <li key={i.name} className="bg-card">
                 <Link

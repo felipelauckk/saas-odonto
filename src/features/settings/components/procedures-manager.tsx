@@ -139,7 +139,7 @@ export function ProceduresList({ procedures }: { procedures: ProcedureItem[] }) 
 
   const chip = (active: boolean) =>
     `inline-flex h-8 items-center rounded-full border px-3 text-sm transition-colors pointer-coarse:h-11 ${
-      active ? "border-foreground bg-foreground font-semibold text-background" : "text-muted-foreground hover:bg-muted"
+      active ? "border-foreground bg-foreground text-background" : "border-transparent bg-card text-muted-foreground shadow-card hover:text-foreground"
     }`;
 
   return (

@@ -66,7 +66,7 @@ export function SidebarContent({
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <NavLinks canManage={canManage} isDentist={isDentist} onNavigate={onNavigate} collapsed={collapsed} />
       </div>
-      <div className={cn("flex gap-1", collapsed ? "flex-col items-center" : "flex-col")}>
+      <div className={cn("flex gap-1", collapsed ? "flex-col items-center" : "flex-row")}>
         <Link href="/ajuda" onClick={onNavigate} className={cn(footLink, collapsed && "w-10 justify-center px-0")} aria-label={collapsed ? "Ajuda" : undefined} title={collapsed ? "Ajuda" : undefined}>
           <CircleHelp className="size-4.5 shrink-0" aria-hidden />
           {collapsed ? null : "Ajuda"}

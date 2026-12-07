@@ -101,7 +101,7 @@ export function CrmBoard({ stages, leads, options, now }: Props) {
           </div>
         ) : null}
       </div>
-      <dl aria-label="Conversão" className="grid grid-cols-2 gap-px overflow-hidden rounded-card border bg-border-soft sm:grid-cols-4">
+      <dl aria-label="Conversão" className="grid grid-cols-2 gap-px overflow-hidden rounded-card bg-border-soft shadow-card sm:grid-cols-4">
         {[
           { label: "No funil", value: String(funnel.open) },
           { label: "Fecharam", value: String(funnel.won) },
@@ -152,7 +152,7 @@ export function CrmBoard({ stages, leads, options, now }: Props) {
                       draggable
                       onDragStart={(e) => e.dataTransfer.setData("text/plain", lead.id)}
                       onClick={() => setSelectedId(lead.id)}
-                      className="space-y-1.5 rounded-xl border border-border-soft bg-card p-3 text-left text-sm shadow-segment hover:border-border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                      className="space-y-1.5 rounded-2xl bg-muted p-3 text-left text-sm hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
                       <span className="block font-semibold">{lead.name}</span>
                       <span className="flex items-baseline gap-1.5 text-xs">
@@ -244,7 +244,7 @@ function LostForm({ onConfirm, onCancel }: { onConfirm: (reason: string) => void
       <div className="flex flex-wrap gap-2">
         {LOST_REASONS.map((r) => (
           <button key={r} type="button" aria-pressed={reason === r} onClick={() => setReason(r)}
-            className={cn("h-8 rounded-full border px-3 text-sm pointer-coarse:h-11", reason === r ? "border-foreground bg-foreground font-semibold text-background" : "hover:bg-muted")}>
+            className={cn("h-9 rounded-full border px-3.5 text-[0.8125rem] font-bold pointer-coarse:h-11", reason === r ? "border-foreground bg-foreground text-background" : "border-transparent bg-card shadow-card hover:bg-muted")}>
             {r}
           </button>
         ))}

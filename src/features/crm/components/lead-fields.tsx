@@ -50,7 +50,7 @@ export function ReferralField({ initial, initialName, partners }: { initial: str
             type="button"
             aria-pressed={kind === k}
             onClick={() => setKind(k)}
-            className={`h-8 rounded-full border px-3 text-sm pointer-coarse:h-11 ${kind === k ? "border-foreground bg-foreground font-semibold text-background" : "text-muted-foreground hover:bg-muted"}`}
+            className={`h-9 rounded-full border px-3.5 text-[0.8125rem] font-bold pointer-coarse:h-11 ${kind === k ? "border-foreground bg-foreground text-background" : "border-transparent bg-card text-muted-foreground shadow-card hover:text-foreground"}`}
           >
             {k === "none" ? "Ninguém" : k === "patient" ? "Paciente" : "Parceiro"}
           </button>
