@@ -16,14 +16,14 @@ import { genderLabels } from "./labels";
 import { PDF_COLORS, registerPdfFonts } from "@/lib/pdf/fonts";
 
 const s = StyleSheet.create({
-  page: { padding: 40, fontSize: 9.5, fontFamily: "Montserrat", color: PDF_COLORS.text, lineHeight: 1.4 },
-  h1: { fontSize: 16, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand, marginBottom: 2 },
-  h2: { fontSize: 11.5, fontFamily: "Montserrat-Bold", marginTop: 16, marginBottom: 6, borderBottomWidth: 0.5, borderBottomColor: PDF_COLORS.border, paddingBottom: 3 },
+  page: { padding: 40, fontSize: 9.5, fontFamily: "Manrope", color: PDF_COLORS.text, lineHeight: 1.4 },
+  h1: { fontSize: 16, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand, marginBottom: 2 },
+  h2: { fontSize: 11.5, fontFamily: "Manrope-Bold", marginTop: 16, marginBottom: 6, borderBottomWidth: 0.5, borderBottomColor: PDF_COLORS.border, paddingBottom: 3 },
   muted: { color: PDF_COLORS.muted },
   row: { flexDirection: "row", marginBottom: 2 },
   label: { width: 140, color: PDF_COLORS.muted },
   item: { marginBottom: 6 },
-  bold: { fontFamily: "Montserrat-Bold" },
+  bold: { fontFamily: "Manrope-Bold" },
   footer: { position: "absolute", bottom: 24, left: 40, right: 40, fontSize: 8, color: PDF_COLORS.faint, textAlign: "center" },
 });
 

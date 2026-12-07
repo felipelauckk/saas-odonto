@@ -48,7 +48,7 @@ export function PatientHeader({ patient, canExport = false, canPortal = false, p
           ) : (
             <span
               aria-hidden
-              className="flex size-14 shrink-0 items-center justify-center rounded-avatar bg-accent text-xl font-black text-accent-foreground sm:size-[4.5rem] sm:text-2xl"
+              className="flex size-14 shrink-0 items-center justify-center rounded-avatar bg-accent text-xl font-bold text-accent-foreground sm:size-[4.5rem] sm:text-2xl"
             >
               {initials(patient.full_name)}
             </span>

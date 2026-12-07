@@ -108,8 +108,8 @@ export type SignInput = {
 };
 
 const anamnesisStyles = StyleSheet.create({
-  page: { padding: 48, fontSize: 10, fontFamily: "Montserrat", lineHeight: 1.4, color: PDF_COLORS.text },
-  title: { fontSize: 15, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand, marginBottom: 4 },
+  page: { padding: 48, fontSize: 10, fontFamily: "Manrope", lineHeight: 1.4, color: PDF_COLORS.text },
+  title: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand, marginBottom: 4 },
   row: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: PDF_COLORS.border, paddingVertical: 4 },
 });
 

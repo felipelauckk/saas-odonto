@@ -25,7 +25,7 @@ export function BrandLogo({ className, variant = "dark" }: { className?: string;
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <BrandMark variant={variant} />
-      <span className="text-xl font-black tracking-tight">{BRAND.name}</span>
+      <span className="text-xl font-extrabold tracking-tight">{BRAND.name}</span>
     </span>
   );
 }

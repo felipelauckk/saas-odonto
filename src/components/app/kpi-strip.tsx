@@ -47,7 +47,7 @@ function KpiBody({ k }: { k: Kpi }) {
         <span className="min-w-0">{k.label}</span>
       </span>
       <span className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-        <span className={cn("type-kpi whitespace-nowrap", hero && "font-black")}>{k.value}</span>
+        <span className={cn("type-kpi whitespace-nowrap", hero && "font-extrabold")}>{k.value}</span>
         {k.trend ? <Sparkline values={k.trend} className={cn(hero && "text-white")} /> : null}
       </span>
       {k.delta || k.context ? (

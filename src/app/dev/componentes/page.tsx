@@ -22,6 +22,38 @@ import { SegmentedDemo } from "./segmented-demo";
 
 export const metadata: Metadata = { title: "Componentes" };
 
+const SWATCHES = [
+  { name: "background", role: "fundo gelo", className: "bg-background" },
+  { name: "card", role: "cartão", className: "bg-card" },
+  { name: "muted", role: "rebaixo", className: "bg-muted" },
+  { name: "foreground", role: "tinta 1", className: "bg-foreground" },
+  { name: "muted-foreground", role: "tinta 2", className: "bg-muted-foreground" },
+  { name: "subtle-foreground", role: "tinta 3 (nova)", className: "bg-subtle-foreground" },
+  { name: "primary", role: "ação esmeralda", className: "bg-primary" },
+  { name: "accent", role: "seleção", className: "bg-accent" },
+  { name: "brand-deep", role: "verde forte", className: "bg-brand-deep" },
+  { name: "brand-highlight", role: "logo, ao vivo", className: "bg-brand-highlight" },
+  { name: "success", role: "pago, confirmado", className: "bg-success" },
+  { name: "info", role: "em atendimento (nova)", className: "bg-info" },
+  { name: "warning", role: "a confirmar (texto)", className: "bg-warning" },
+  { name: "warning-strong", role: "a confirmar (nova)", className: "bg-warning-strong" },
+  { name: "destructive", role: "falta (texto)", className: "bg-destructive" },
+  { name: "destructive-strong", role: "linha do agora (nova)", className: "bg-destructive-strong" },
+  { name: "bg-hero", role: "um por tela", className: "bg-hero" },
+  { name: "input", role: "borda de campo", className: "bg-input" },
+] as const;
+
+/** Mapa de situação da REDESIGN-3 (centralizado nos componentes na R3.2). */
+const APPOINTMENT_STATES = [
+  { label: "Concluída", className: "bg-muted text-muted-foreground" },
+  { label: "Em atendimento", className: "bg-info-soft text-info-foreground ring-2 ring-info ring-inset" },
+  { label: "Na clínica", className: "bg-tint-lilac text-tint-lilac-foreground" },
+  { label: "Confirmada", className: "bg-accent text-accent-foreground" },
+  { label: "A confirmar", className: "border border-dashed border-warning-strong bg-warning-soft text-warning" },
+  { label: "Faltou", className: "bg-destructive-soft text-destructive" },
+  { label: "Bloqueio", className: "border border-dashed border-input bg-muted text-muted-foreground" },
+] as const;
+
 /** Vitrine dos tokens e componentes do redesign. Só em desenvolvimento. */
 export default function ComponentsPage() {
   if (process.env.NODE_ENV === "production") notFound();
@@ -55,13 +87,37 @@ export default function ComponentsPage() {
       </section>
 
       <section className="space-y-3" aria-labelledby="tipografia">
-        <h2 id="tipografia" className="type-label text-muted-foreground">Tipografia · Montserrat</h2>
+        <h2 id="tipografia" className="type-label text-muted-foreground">Tipografia · Manrope</h2>
         <p className="type-display">Boa tarde, Helena</p>
         <p className="type-title">Agenda de hoje</p>
         <p className="type-section">Seção do cartão</p>
         <p className="text-sm">Texto da interface em peso normal, para rótulos, tabelas e formulários.</p>
         <p className="text-[0.8125rem] text-muted-foreground">Texto secundário e legendas.</p>
         <p className="type-kpi">R$ 48.920,00</p>
+      </section>
+
+      <section className="space-y-3" aria-labelledby="cores">
+        <h2 id="cores" className="type-label text-muted-foreground">Cores (Redesign 3.0)</h2>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          {SWATCHES.map((c) => (
+            <li key={c.name} className="space-y-1.5">
+              <span className={`block h-12 rounded-xl border border-border-soft ${c.className}`} aria-hidden />
+              <span className="block text-xs font-semibold">{c.name}</span>
+              <span className="block text-xs text-subtle-foreground">{c.role}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="space-y-3" aria-labelledby="situacao">
+        <h2 id="situacao" className="type-label text-muted-foreground">Situação da consulta</h2>
+        <div className="flex flex-wrap gap-2">
+          {APPOINTMENT_STATES.map((s) => (
+            <span key={s.label} className={`inline-flex h-8 items-center rounded-full px-3 text-[0.8125rem] font-semibold ${s.className}`}>
+              {s.label}
+            </span>
+          ))}
+        </div>
       </section>
 
       <section className="space-y-3" aria-labelledby="botoes">
@@ -205,7 +261,7 @@ export default function ComponentsPage() {
         <h2 id="profissionais" className="type-label text-muted-foreground">Cores de profissional</h2>
         <div className="flex flex-wrap gap-2">
           {PROFESSIONAL_COLORS.map((c) => (
-            <span key={c.value} className="inline-flex h-9 items-center gap-2 rounded-lg border-l-4 px-3 text-sm font-medium" style={{ backgroundColor: c.soft, borderColor: c.value, color: c.value }}>
+            <span key={c.value} className="inline-flex h-9 items-center gap-2 rounded-lg border-l-4 px-3 text-sm font-medium" style={{ backgroundColor: c.soft, borderColor: c.value, color: c.ink }}>
               {c.label}
             </span>
           ))}

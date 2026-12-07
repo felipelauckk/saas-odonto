@@ -3,8 +3,9 @@ import path from "node:path";
 import { Font } from "@react-pdf/renderer";
 
 /**
- * Montserrat nos PDFs (mesma tipografia da tela). Os arquivos ficam em
- * src/lib/pdf/fonts (licença SIL OFL, ver OFL.txt) e entram no pacote da
+ * Manrope nos PDFs (mesma tipografia da tela). Os arquivos ficam em
+ * src/lib/pdf/fonts (licença SIL OFL, ver OFL.txt), gerados em pesos fixos a partir
+ * da Manrope variável do Google Fonts (o react-pdf não lê fonte variável), e entram no pacote da
  * Vercel por `outputFileTracingIncludes` no next.config.ts.
  */
 let registered = false;
@@ -12,10 +13,10 @@ let registered = false;
 export function registerPdfFonts() {
   if (registered) return;
   const dir = path.join(process.cwd(), "src/lib/pdf/fonts");
-  Font.register({ family: "Montserrat", src: path.join(dir, "Montserrat-Regular.ttf") });
-  Font.register({ family: "Montserrat-SemiBold", src: path.join(dir, "Montserrat-SemiBold.ttf") });
-  Font.register({ family: "Montserrat-Bold", src: path.join(dir, "Montserrat-Bold.ttf") });
-  Font.register({ family: "Montserrat-Black", src: path.join(dir, "Montserrat-Black.ttf") });
+  Font.register({ family: "Manrope", src: path.join(dir, "Manrope-Regular.ttf") });
+  Font.register({ family: "Manrope-SemiBold", src: path.join(dir, "Manrope-SemiBold.ttf") });
+  Font.register({ family: "Manrope-Bold", src: path.join(dir, "Manrope-Bold.ttf") });
+  Font.register({ family: "Manrope-ExtraBold", src: path.join(dir, "Manrope-ExtraBold.ttf") });
   // Sem hifenização automática (a padrão é a do inglês e quebra palavras em português).
   Font.registerHyphenationCallback((word) => [word]);
   registered = true;
@@ -23,10 +24,10 @@ export function registerPdfFonts() {
 
 /** Cores dos PDFs: as mesmas dos tokens da tela (globals.css), em hexadecimal. */
 export const PDF_COLORS = {
-  text: "#14181f",
-  muted: "#4a515c",
-  faint: "#8a9099",
-  border: "#e8e6e1",
-  brand: "#0c3640",
-  primary: "#17707f",
+  text: "#0d1424",
+  muted: "#4c566b",
+  faint: "#636c80",
+  border: "#e6e9ef",
+  brand: "#035e40",
+  primary: "#00875a",
 } as const;

@@ -6,7 +6,7 @@ type PageHeaderProps = {
   actions?: ReactNode;
 };
 
-/** Título da página em Montserrat Black à esquerda, ações à direita. */
+/** Título da página em Manrope 700 à esquerda, ações à direita. */
 export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

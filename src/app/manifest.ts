@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Gestão para clínicas odontológicas",
     start_url: "/painel",
     display: "standalone",
-    background_color: "#F7F6F3",
-    theme_color: "#0C3640",
+    background_color: "#EDF0F4",
+    theme_color: "#035E40",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

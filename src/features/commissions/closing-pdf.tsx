@@ -9,11 +9,11 @@ import type { Line } from "./calc";
 import { PDF_COLORS, registerPdfFonts } from "@/lib/pdf/fonts";
 
 const s = StyleSheet.create({
-  page: { padding: 36, fontSize: 8.5, fontFamily: "Montserrat", color: PDF_COLORS.text },
-  title: { fontSize: 14, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand },
+  page: { padding: 36, fontSize: 8.5, fontFamily: "Manrope", color: PDF_COLORS.text },
+  title: { fontSize: 14, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand },
   muted: { color: PDF_COLORS.muted },
   row: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: "#e5e7eb", paddingVertical: 3 },
-  th: { fontFamily: "Montserrat-Bold", color: PDF_COLORS.muted },
+  th: { fontFamily: "Manrope-Bold", color: PDF_COLORS.muted },
   c1: { width: 50 }, c2: { width: 110 }, c3: { flex: 1 }, num: { width: 62, textAlign: "right" }, rule: { width: 52, textAlign: "right" },
 });
 

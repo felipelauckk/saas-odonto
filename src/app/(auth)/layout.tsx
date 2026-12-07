@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </svg>
         <BrandLogo variant="light" className="relative [&>svg]:size-10 [&>span]:text-3xl" />
         <div className="relative flex max-w-xl flex-col gap-5">
-          <p className="text-5xl leading-[1.02] font-black tracking-tight text-balance xl:text-6xl">
+          <p className="text-5xl leading-[1.02] font-extrabold tracking-tight text-balance xl:text-6xl">
             Menos papel na recepção. <span className="text-tint-mint">Mais sorrisos</span> na cadeira.
           </p>
           <p className="max-w-md text-base leading-relaxed text-white/80">

@@ -26,16 +26,16 @@ type Receipt = {
 };
 
 const styles = StyleSheet.create({
-  page: { padding: 48, fontSize: 11, fontFamily: "Montserrat", color: PDF_COLORS.text },
+  page: { padding: 48, fontSize: 11, fontFamily: "Manrope", color: PDF_COLORS.text },
   header: { flexDirection: "row", alignItems: "center", marginBottom: 32 },
   logo: { width: 56, height: 56, objectFit: "contain", marginRight: 12 },
-  clinic: { fontSize: 14, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand },
+  clinic: { fontSize: 14, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand },
   muted: { color: PDF_COLORS.muted, fontSize: 10 },
   titleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 24 },
-  title: { fontSize: 20, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand, letterSpacing: 2 },
-  amount: { fontSize: 16, fontFamily: "Montserrat-Bold", borderWidth: 1, borderColor: PDF_COLORS.text, padding: 8 },
+  title: { fontSize: 20, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand, letterSpacing: 2 },
+  amount: { fontSize: 16, fontFamily: "Manrope-Bold", borderWidth: 1, borderColor: PDF_COLORS.text, padding: 8 },
   body: { lineHeight: 1.6, marginBottom: 32 },
-  bold: { fontFamily: "Montserrat-Bold" },
+  bold: { fontFamily: "Manrope-Bold" },
   signature: { marginTop: 56, alignSelf: "center", width: 260, borderTopWidth: 0.5, borderTopColor: PDF_COLORS.text, paddingTop: 4, textAlign: "center" },
   code: { position: "absolute", bottom: 32, left: 48, color: PDF_COLORS.faint, fontSize: 8 },
 });

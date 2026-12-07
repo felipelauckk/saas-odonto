@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
+import { Manrope } from "next/font/google";
 
 import { BRAND } from "@/lib/brand";
 
 import "./globals.css";
 
-/** Montserrat variável (100–900): Black nos títulos, pesos finos no resto. */
-const montserrat = Montserrat({
+/** Manrope variável (200–800): títulos em 700, pesos leves no resto (Redesign 3.0). */
+const manrope = Manrope({
   variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
@@ -21,12 +21,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0C3640",
+  themeColor: "#035E40",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${montserrat.variable} h-full antialiased`}>
+    <html lang="pt-BR" className={`${manrope.variable} h-full antialiased`}>
       <body className="min-h-full bg-background">{children}</body>
     </html>
   );

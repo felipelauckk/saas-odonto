@@ -13,8 +13,8 @@ import { ARCHES, conditionLabels, currentState, faceLabel, isUpperTooth, type Fa
 /** Cores das condições (as mesmas do tema claro da tela). */
 const COLORS: Record<ToothCondition, string> = {
   healthy: "#ffffff",
-  caries: "#d92d20",
-  restored: "#17707f",
+  caries: "#e02d44",
+  restored: "#00875a",
   missing: "#9aa1ab",
   implant: "#5b49a8",
   crown: "#a3560f",

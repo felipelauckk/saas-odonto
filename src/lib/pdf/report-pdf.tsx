@@ -27,16 +27,16 @@ export type PdfBlock =
   | { kind: "custom"; title?: string; node: React.ReactElement };
 
 const s = StyleSheet.create({
-  page: { paddingTop: 36, paddingBottom: 48, paddingHorizontal: 36, fontSize: 9, fontFamily: "Montserrat", color: PDF_COLORS.text, lineHeight: 1.35 },
+  page: { paddingTop: 36, paddingBottom: 48, paddingHorizontal: 36, fontSize: 9, fontFamily: "Manrope", color: PDF_COLORS.text, lineHeight: 1.35 },
   header: { flexDirection: "row", alignItems: "center", marginBottom: 18, borderBottomWidth: 0.5, borderBottomColor: PDF_COLORS.border, paddingBottom: 10 },
   logo: { width: 40, height: 40, objectFit: "contain", marginRight: 10 },
-  clinic: { fontSize: 12, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand },
+  clinic: { fontSize: 12, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand },
   muted: { color: PDF_COLORS.muted, fontSize: 8.5 },
-  title: { fontSize: 15, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand, marginBottom: 2 },
+  title: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand, marginBottom: 2 },
   subtitle: { color: PDF_COLORS.muted, marginBottom: 12 },
-  h2: { fontSize: 10.5, fontFamily: "Montserrat-Bold", marginTop: 12, marginBottom: 5 },
+  h2: { fontSize: 10.5, fontFamily: "Manrope-Bold", marginTop: 12, marginBottom: 5 },
   th: { flexDirection: "row", borderBottomWidth: 0.75, borderBottomColor: PDF_COLORS.brand, paddingBottom: 3, marginBottom: 2 },
-  thText: { fontFamily: "Montserrat-Bold", fontSize: 8, color: PDF_COLORS.muted, paddingRight: 6 },
+  thText: { fontFamily: "Manrope-Bold", fontSize: 8, color: PDF_COLORS.muted, paddingRight: 6 },
   tr: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: PDF_COLORS.border, paddingVertical: 3.5 },
   td: { paddingRight: 6 },
   fields: { flexDirection: "row", flexWrap: "wrap" },

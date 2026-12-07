@@ -74,7 +74,7 @@ export function AppointmentProcedures({ value, onChange, catalog, planItems }: P
           ))}
         </ul>
       ) : (
-        <p className="text-[0.8125rem] text-muted-foreground">Nenhum procedimento. Opcional: a soma das durações sugere a duração da consulta.</p>
+        <p className="text-[0.8125rem] text-muted-foreground">Nenhum procedimento (opcional).</p>
       )}
 
       {adding ? (

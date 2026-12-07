@@ -28,15 +28,15 @@ export type AppointmentProof = {
 };
 
 const styles = StyleSheet.create({
-  page: { padding: 48, fontSize: 11, fontFamily: "Montserrat", color: PDF_COLORS.text },
+  page: { padding: 48, fontSize: 11, fontFamily: "Manrope", color: PDF_COLORS.text },
   header: { flexDirection: "row", alignItems: "center", marginBottom: 28 },
   logo: { width: 56, height: 56, objectFit: "contain", marginRight: 12 },
-  clinic: { fontSize: 14, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand },
+  clinic: { fontSize: 14, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand },
   muted: { color: PDF_COLORS.muted, fontSize: 10 },
-  title: { fontSize: 18, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand, letterSpacing: 1, marginBottom: 18 },
+  title: { fontSize: 18, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand, letterSpacing: 1, marginBottom: 18 },
   row: { flexDirection: "row", marginBottom: 8 },
   label: { width: 110, color: PDF_COLORS.muted },
-  value: { flex: 1, fontFamily: "Montserrat-Bold" },
+  value: { flex: 1, fontFamily: "Manrope-Bold" },
   note: { marginTop: 24, color: PDF_COLORS.muted, fontSize: 10, lineHeight: 1.5 },
   code: { position: "absolute", bottom: 32, left: 48, color: PDF_COLORS.faint, fontSize: 8 },
 });

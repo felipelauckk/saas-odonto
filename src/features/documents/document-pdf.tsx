@@ -29,18 +29,18 @@ type DocumentPdfInput = {
 };
 
 const s = StyleSheet.create({
-  page: { padding: 48, fontSize: 11, fontFamily: "Montserrat", color: PDF_COLORS.text, lineHeight: 1.5 },
+  page: { padding: 48, fontSize: 11, fontFamily: "Manrope", color: PDF_COLORS.text, lineHeight: 1.5 },
   header: { flexDirection: "row", alignItems: "center", borderBottomWidth: 0.5, borderBottomColor: PDF_COLORS.border, paddingBottom: 12, marginBottom: 24 },
   logo: { width: 48, height: 48, objectFit: "contain", marginRight: 12 },
-  clinic: { fontSize: 13, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand },
+  clinic: { fontSize: 13, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand },
   muted: { color: PDF_COLORS.muted, fontSize: 9 },
-  title: { fontSize: 15, fontFamily: "Montserrat-Black", color: PDF_COLORS.brand, textAlign: "center", marginBottom: 20, textTransform: "uppercase", letterSpacing: 1 },
+  title: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: PDF_COLORS.brand, textAlign: "center", marginBottom: 20, textTransform: "uppercase", letterSpacing: 1 },
   paragraph: { marginBottom: 8, textAlign: "justify" },
   signature: { marginTop: 48, alignSelf: "center", width: 260, borderTopWidth: 0.5, borderTopColor: PDF_COLORS.text, paddingTop: 4, textAlign: "center" },
   footer: { position: "absolute", bottom: 24, left: 48, right: 48, fontSize: 8, color: PDF_COLORS.faint, textAlign: "center" },
   via: { flex: 1, padding: 14, borderWidth: 0.5, borderColor: PDF_COLORS.faint, fontSize: 9, lineHeight: 1.4 },
   box: { borderWidth: 0.5, borderColor: PDF_COLORS.faint, padding: 6, marginTop: 6, flex: 1 },
-  bold: { fontFamily: "Montserrat-Bold" },
+  bold: { fontFamily: "Manrope-Bold" },
 });
 
 function Paragraphs({ text }: { text: string }) {

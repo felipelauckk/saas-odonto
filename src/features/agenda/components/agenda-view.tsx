@@ -483,7 +483,7 @@ export function AgendaView({ data, unitId, date, today, view, by, selectedId, is
             </button>
           </div>
           <div className="min-w-0">
-            <h1 className="text-xl font-black tracking-tight sm:text-2xl">{title}</h1>
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
             {subtitle ? <p className="text-xs text-muted-foreground">{subtitle}</p> : null}
           </div>
           <Input
