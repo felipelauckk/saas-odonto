@@ -66,18 +66,25 @@ export function WaitingRoom({ rows, unitId, compact = false }: { rows: Row[]; un
     );
   }
 
-  if (!rows.length) return <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">Ninguém aguardando agora.</p>;
+  if (!rows.length) return <p className="rounded-2xl bg-muted px-6 py-10 text-center text-sm text-muted-foreground">Ninguém aguardando agora.</p>;
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="flex flex-col gap-2">
       {rows.map((r) => {
         const wait = now === null ? null : minutesSince(r.arrivedAt, now);
         return (
-          <li key={r.id} className="flex items-center gap-4 px-4 py-3 sm:px-5">
+          <li key={r.id} className="flex items-center gap-4 rounded-2xl bg-muted px-4 py-3">
+            <span className="w-12 shrink-0 text-sm font-bold tabular-nums">{r.scheduledTime}</span>
             <div className="min-w-0 flex-1">
-              <p className="font-medium">{r.patientName}</p>
-              <p className="text-sm text-muted-foreground">{r.professionalName} · marcado para {r.scheduledTime}</p>
+              <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                {r.patientName}
+                <span className="rounded-full bg-tint-lilac px-2 py-0.5 text-xs font-semibold text-tint-lilac-foreground">Na clínica</span>
+              </p>
+              <p className="text-xs text-subtle-foreground">{r.professionalName} · marcado para {r.scheduledTime}</p>
             </div>
-            <p className={`text-right text-sm font-medium tabular-nums ${wait !== null && wait >= 20 ? "text-destructive" : ""}`} aria-label="Tempo de espera">
+            <p
+              className={`rounded-full px-2.5 py-1 text-right text-xs font-bold tabular-nums ${wait !== null && wait >= 20 ? "bg-destructive-soft text-destructive" : wait !== null && wait >= 10 ? "bg-warning-soft text-warning" : "bg-card text-muted-foreground"}`}
+              aria-label="Tempo de espera"
+            >
               {wait === null ? "—" : wait < 1 ? "agora" : `${wait} min`}
             </p>
           </li>

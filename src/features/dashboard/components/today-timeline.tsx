@@ -28,24 +28,25 @@ const statusText: Record<AppointmentStatus, string> = {
   canceled: "cancelada",
 };
 
+/** Pontos pelo mapa único de situação (Redesign 3.0). */
 const dotClass: Record<AppointmentStatus, string> = {
-  scheduled: "bg-card ring-input border-2 border-muted-foreground/50",
-  confirmed: "bg-success ring-success-soft",
-  arrived: "bg-warning ring-warning-soft",
-  in_progress: "bg-primary ring-accent",
-  done: "bg-muted-foreground ring-muted",
-  no_show: "bg-destructive ring-destructive-soft",
-  canceled: "bg-muted-foreground ring-muted",
+  scheduled: "bg-card ring-warning-soft border-2 border-warning-strong",
+  confirmed: "bg-primary ring-accent",
+  arrived: "bg-tint-lilac-foreground ring-tint-lilac",
+  in_progress: "bg-info ring-info-soft",
+  done: "bg-subtle-foreground ring-muted",
+  no_show: "bg-destructive-strong ring-destructive-soft",
+  canceled: "bg-subtle-foreground ring-muted",
 };
 
 function NowMarker({ time }: { time: string }) {
   return (
     <li className="flex items-center gap-2 py-0.5">
-      <span className="text-[0.6875rem] font-bold text-destructive tabular-nums">
+      <span className="text-[0.6875rem] font-bold text-destructive-strong tabular-nums">
         <span className="sr-only">Agora, </span>
         {time}
       </span>
-      <span className="h-0.5 flex-1 rounded-full bg-destructive" aria-hidden />
+      <span className="h-0.5 flex-1 rounded-full bg-destructive-strong" aria-hidden />
     </li>
   );
 }

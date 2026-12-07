@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, FileCheck2, HandCoins, Plus, Wallet } from "lucide-react";
+import { CalendarClock, CalendarDays, FileCheck2, HandCoins, Plus, Sofa, Wallet } from "lucide-react";
 import { cn } from "cn";
 
 import { KpiStrip, type Kpi } from "@/components/app/kpi-strip";
@@ -12,6 +12,7 @@ import { FunnelBars } from "@/features/dashboard/components/funnel-card";
 import { RecoveryList } from "@/features/dashboard/components/recovery-list";
 import { RevenueChart } from "@/features/dashboard/components/revenue-chart";
 import { TodayTimeline } from "@/features/dashboard/components/today-timeline";
+import { WaitingNow } from "@/features/dashboard/components/waiting-now";
 import { daySummary, greeting, relativeChange, revenuePace } from "@/features/dashboard/logic";
 import {
   getAppointmentTrend,
@@ -94,6 +95,29 @@ export default async function Page({ searchParams }: PageProps<"/painel">) {
   const conversionDelta = conversion?.ok && conversion.value.rate !== null && conversion.value.previousRate !== null ? conversion.value.rate - conversion.value.previousRate : null;
   const overdue = metrics.receivable_overdue_cents;
   const noShowToday = trend?.ok ? trend.value.noShowToday : 0;
+
+  // Hoje na clínica: quem está aqui, quem ainda vem e quantos já foram atendidos.
+  const inClinic = todayList.filter((a) => a.status === "arrived" || a.status === "in_progress");
+  const toCome = todayList.filter((a) => (a.status === "scheduled" || a.status === "confirmed") && utcToZoned(a.starts_at).minutes >= now.minutes);
+  const nextToCome = toCome[0];
+  const dayKpis: Kpi[] = [
+    {
+      label: "Na clínica agora",
+      value: String(inClinic.length),
+      href: "/agenda/sala-de-espera",
+      icon: Sofa,
+      tint: "sky",
+      context: inClinic.length ? `${inClinic.filter((a) => a.status === "in_progress").length} em atendimento` : "ninguém esperando",
+    },
+    {
+      label: "Ainda vão chegar",
+      value: String(toCome.length),
+      href: "/agenda",
+      icon: CalendarClock,
+      tint: "lilac",
+      context: nextToCome ? `próxima às ${utcToZoned(nextToCome.starts_at).time} · ${nextToCome.patients?.full_name.split(" ")[0] ?? ""}` : "nenhuma até o fim do dia",
+    },
+  ];
 
   // O recebido no mês é o destaque (degradê); os demais vêm em cartões brancos.
   const kpis: Kpi[] = [
@@ -186,10 +210,15 @@ export default async function Page({ searchParams }: PageProps<"/painel">) {
 
       <DaySummaryBanner summary={summary} actions={summaryActions} />
 
-      <KpiStrip items={kpis} />
+      {/* Hoje: na clínica, ainda vão chegar, consultas e o recebido (destaque). */}
+      <KpiStrip label="Hoje" items={[...dayKpis, kpis[1]!, kpis[0]!]} />
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <DashboardCard
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <DashboardCard id="sala" title="Sala de espera" description="Quem já chegou e quem está em atendimento" link={{ href: "/agenda/sala-de-espera", label: "Abrir sala de espera" }}>
+            <WaitingNow appointments={inClinic} />
+          </DashboardCard>
+          <DashboardCard
           id="faturamento"
           title={`Faturamento de ${monthName(month)}`}
           description={
@@ -201,11 +230,15 @@ export default async function Page({ searchParams }: PageProps<"/painel">) {
           }
         >
           {pace ? <RevenueChart pace={pace} month={month} canSetGoal={manager && goal?.ok === true} /> : <BlockError what="o faturamento" />}
-        </DashboardCard>
+          </DashboardCard>
+        </div>
 
-        <DashboardCard id="hoje" title="Hoje na clínica" link={{ href: "/agenda", label: "Abrir agenda" }}>
-          <TodayTimeline appointments={todayList} nowTime={now.time} nowMinutes={now.minutes} />
-        </DashboardCard>
+        <div className="flex min-w-0 flex-col gap-4">
+          <DashboardCard id="hoje" title="Hoje na clínica" link={{ href: "/agenda", label: "Abrir agenda" }}>
+            <TodayTimeline appointments={todayList} nowTime={now.time} nowMinutes={now.minutes} />
+          </DashboardCard>
+          <KpiStrip label="Do mês" items={kpis.slice(2)} className="sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1" />
+        </div>
       </div>
 
       {funnel || recovery ? (
