@@ -84,6 +84,13 @@ test("recusar orçamento", async ({ page }) => {
 
   await page.goto("/orcamentos?status=rejected");
   await expect(page.getByRole("link", { name: /Paciente Prontuário/ })).toBeVisible();
+  if (test.info().project.name === "desktop") {
+    // Tela larga: o orçamento abre ao lado da lista, como documento.
+    const doc = page.getByRole("article", { name: "Paciente Prontuário" });
+    await expect(doc.getByRole("table", { name: "Itens do orçamento" })).toBeVisible();
+    await doc.getByRole("link", { name: "Abrir orçamento" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Orçamento" })).toBeVisible();
+  }
 });
 
 test("procedimento em sessões: 1 de 2, depois realizado", async ({ page }) => {

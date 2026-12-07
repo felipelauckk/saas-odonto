@@ -120,7 +120,7 @@ export function PlanDetailView({ plan, items, receivables, paymentMethods, canMa
             const done = item.status === "done";
             const markable = canMarkDone && (item.status === "approved" || done);
             return (
-              <li key={item.id} className={cn("flex items-center gap-3 px-4 py-3 sm:px-5", item.status === "rejected" && "text-muted-foreground")}>
+              <li key={item.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3 sm:flex-nowrap sm:px-5", item.status === "rejected" && "text-muted-foreground")}>
                 {markable ? (
                   <Checkbox
                     aria-label={`${item.description}: realizado`}
@@ -129,7 +129,7 @@ export function PlanDetailView({ plan, items, receivables, paymentMethods, canMa
                     onCheckedChange={(c) => run(() => setItemDone(item.id, c === true))}
                   />
                 ) : null}
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-40">
                   <p className={cn("text-sm font-medium", item.status === "rejected" && "line-through")}>{item.description}</p>
                   <p className="text-sm text-muted-foreground">
                     {[

@@ -144,7 +144,14 @@ test("edita, arquiva e reativa", async ({ page }) => {
   await expect(page.getByText("Todos os pacientes estão arquivados. Veja em Arquivados.")).toBeVisible();
   await page.getByRole("button", { name: "Arquivados" }).click();
   await expect(page.getByRole("link", { name: /Bruno Alves/ })).toBeVisible();
-  await page.getByRole("link", { name: /Bruno Alves/ }).click();
+  if (test.info().project.name === "desktop") {
+    // Tela larga: o clique mostra a ficha rápida ao lado; a ficha completa abre por ela.
+    await page.getByRole("link", { name: /Bruno Alves/ }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Bruno Alves" })).toBeVisible();
+    await page.getByRole("link", { name: "Abrir ficha" }).click();
+  } else {
+    await page.getByRole("link", { name: /Bruno Alves/ }).click();
+  }
 
   await page.getByRole("button", { name: "Mais" }).click();
   await page.getByRole("menuitem", { name: "Reativar" }).click();

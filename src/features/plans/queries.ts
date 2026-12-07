@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { PlanStatus } from "./labels";
 
 const PLAN_LIST_SELECT =
-  "id, status, total_cents, discount_cents, created_at, approved_at, patient_id, patients(full_name), professionals(name, color)";
+  "id, status, total_cents, discount_cents, created_at, approved_at, patient_id, patients(full_name), professionals(name, color), treatment_items(description, position)";
 
 export async function listPlans({ status }: { status: PlanStatus | "open" | null }) {
   const supabase = await createClient();

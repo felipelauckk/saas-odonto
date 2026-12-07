@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "cn";
 
+import { SelectableLink } from "@/components/app/selectable-link";
 import { StatusBadge } from "@/components/app/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ageFromBirthDate, todayIso } from "@/lib/dates";
@@ -16,8 +17,12 @@ import { patientSituation } from "../situation";
 import { nextVisitLabel } from "../summary";
 
 /** Colunas da tabela no desktop; no celular cada paciente vira um cartão. */
-const GRID = "lg:grid lg:grid-cols-[minmax(0,2.2fr)_4.5rem_6.5rem_minmax(0,1.4fr)_minmax(0,1.3fr)_6.5rem_6rem] lg:items-center lg:gap-4";
-const GRID_NO_BALANCE = "lg:grid lg:grid-cols-[minmax(0,2.2fr)_4.5rem_6.5rem_minmax(0,1.4fr)_minmax(0,1.3fr)_6rem] lg:items-center lg:gap-4";
+const GRID =
+  "lg:grid lg:grid-cols-[minmax(0,2.2fr)_4.5rem_6.5rem_minmax(0,1.4fr)_minmax(0,1.3fr)_6.5rem_6rem] xl:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_6.5rem] lg:items-center lg:gap-4";
+const GRID_NO_BALANCE =
+  "lg:grid lg:grid-cols-[minmax(0,2.2fr)_4.5rem_6.5rem_minmax(0,1.4fr)_minmax(0,1.3fr)_6rem] xl:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1.2fr)] lg:items-center lg:gap-4";
+/** Colunas que a ficha rápida mostra ao lado: somem da tabela quando ela aparece (xl). */
+const SIDE = "xl:hidden";
 
 /** Cor do avatar: sempre a mesma para o mesmo paciente (tons pastel, só decoração). */
 const AVATAR_TINTS = [
@@ -48,19 +53,29 @@ function Cell({ label, className, children }: { label: string; className?: strin
   );
 }
 
-export function PatientsList({ patients, showBalance, sources }: { patients: PatientListRow[]; showBalance: boolean; sources: PatientSourceOption[] }) {
+type ListProps = {
+  patients: PatientListRow[];
+  showBalance: boolean;
+  sources: PatientSourceOption[];
+  /** Paciente aberto na ficha rápida ao lado (tela larga). */
+  selectedId: string | null;
+  /** Endereço da lista com o paciente escolhido na ficha rápida. */
+  selectHref: (id: string) => string;
+};
+
+export function PatientsList({ patients, showBalance, sources, selectedId, selectHref }: ListProps) {
   const sourceName = new Map(sources.map((s) => [s.id, s.name]));
   const grid = showBalance ? GRID : GRID_NO_BALANCE;
   return (
     <div className="overflow-hidden rounded-card bg-card p-2 shadow-card sm:p-3">
       <div aria-hidden className={cn("hidden rounded-xl bg-muted px-4 py-2.5 type-label text-subtle-foreground sm:px-5", grid)}>
         <span>Paciente</span>
-        <span>Idade</span>
-        <span>Última visita</span>
+        <span className={SIDE}>Idade</span>
+        <span className={SIDE}>Última visita</span>
         <span>Próxima consulta</span>
         <span>Situação</span>
         {showBalance ? <span className="text-right">Em aberto</span> : null}
-        <span>Origem</span>
+        <span className={SIDE}>Origem</span>
       </div>
       <ul className="divide-y divide-border-soft">
         {patients.map((p) => {
@@ -76,9 +91,15 @@ export function PatientsList({ patients, showBalance, sources }: { patients: Pat
           const open = Number(p.open_cents);
           return (
             <li key={p.id}>
-              <Link
+              <SelectableLink
                 href={`/pacientes/${p.id}`}
-                className={cn("flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 outline-none transition-colors rounded-xl hover:bg-accent/50 focus-visible:bg-accent sm:px-5", grid)}
+                selectHref={selectHref(p.id)}
+                selected={p.id === selectedId}
+                className={cn(
+                  "flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl px-4 py-3 outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent sm:px-5",
+                  "xl:aria-[current=true]:bg-accent xl:aria-[current=true]:shadow-[inset_3px_0_0_var(--primary)]",
+                  grid,
+                )}
               >
                 <span className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
                   <span aria-hidden className={cn("flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold", avatarTint(p.id))}>
@@ -92,10 +113,10 @@ export function PatientsList({ patients, showBalance, sources }: { patients: Pat
                 <span className="lg:hidden">
                   <StatusBadge tone={situation.tone}>{situation.label}</StatusBadge>
                 </span>
-                <Cell label="Idade" className="hidden text-muted-foreground lg:inline">
+                <Cell label="Idade" className={cn("hidden text-muted-foreground lg:inline", SIDE)}>
                   {p.birth_date ? `${ageFromBirthDate(p.birth_date)} anos` : "—"}
                 </Cell>
-                <Cell label="Última visita" className="hidden tabular-nums lg:inline">
+                <Cell label="Última visita" className={cn("hidden tabular-nums lg:inline", SIDE)}>
                   {lastVisit(p.last_visit_at) ?? <span className="text-muted-foreground">—</span>}
                 </Cell>
                 <Cell
@@ -120,10 +141,10 @@ export function PatientsList({ patients, showBalance, sources }: { patients: Pat
                     {open > 0 ? formatCurrencyWhole(open) : "—"}
                   </Cell>
                 ) : null}
-                <Cell label="Origem" className="hidden text-muted-foreground lg:inline">
+                <Cell label="Origem" className={cn("hidden text-muted-foreground lg:inline", SIDE)}>
                   {(p.source_id && sourceName.get(p.source_id)) || "—"}
                 </Cell>
-              </Link>
+              </SelectableLink>
             </li>
           );
         })}

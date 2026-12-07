@@ -123,6 +123,53 @@ export const getPatientSummary = cache(async (patientId: string, withBalance: bo
   };
 });
 
+/**
+ * Ficha rápida da lista de pacientes: o que a linha da tabela não mostra.
+ * Próxima consulta com o dentista, desde quando é paciente, quantas consultas
+ * já fez, o andamento do tratamento aprovado e os últimos procedimentos feitos.
+ */
+export async function getPatientQuick(patientId: string) {
+  const supabase = await createClient();
+  const now = new Date().toISOString();
+  const [patient, next, visits, plans, done] = await Promise.all([
+    supabase.from("patients").select("created_at").eq("id", patientId).maybeSingle(),
+    supabase
+      .from("appointments")
+      .select("starts_at, professionals(name)")
+      .eq("patient_id", patientId)
+      .gte("starts_at", now)
+      .not("status", "in", "(canceled,no_show,done)")
+      .order("starts_at")
+      .limit(1)
+      .maybeSingle(),
+    supabase.from("appointments").select("id", { count: "exact", head: true }).eq("patient_id", patientId).eq("status", "done"),
+    supabase.from("treatment_plans").select("treatment_items(status)").eq("patient_id", patientId).in("status", ["approved", "partially_approved"]),
+    supabase
+      .from("treatment_items")
+      .select("id, description, tooth, done_at, treatment_plans!inner(patient_id, professionals(name))")
+      .eq("treatment_plans.patient_id", patientId)
+      .eq("status", "done")
+      .not("done_at", "is", null)
+      .order("done_at", { ascending: false })
+      .limit(3),
+  ]);
+  for (const r of [patient, next, visits, plans, done]) if (r.error) throw r.error;
+  if (!patient.data) return null;
+  const items = (plans.data ?? []).flatMap((p) => p.treatment_items).filter((i) => i.status === "approved" || i.status === "done");
+  return {
+    createdAt: patient.data.created_at,
+    next: next.data ? { startsAt: next.data.starts_at, professional: next.data.professionals?.name ?? null } : null,
+    visits: visits.count ?? 0,
+    plan: items.length ? { done: items.filter((i) => i.status === "done").length, total: items.length } : null,
+    recent: (done.data ?? []).map((i) => ({
+      id: i.id,
+      description: i.tooth ? `${i.description} no ${i.tooth}` : i.description,
+      doneAt: i.done_at!,
+      professional: i.treatment_plans.professionals?.name ?? null,
+    })),
+  };
+}
+
 /** Origens da clínica (todas, com as desativadas), na ordem da lista. */
 export const getPatientSources = cache(async (): Promise<PatientSourceOption[]> => {
   const supabase = await createClient();
