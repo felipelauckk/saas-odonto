@@ -60,11 +60,17 @@ describe("commitmentSchema", () => {
 
 describe("agendaParamsSchema", () => {
   it("ignora parâmetros inválidos", () => {
-    expect(agendaParamsSchema.parse({ data: "ontem", visao: "mes", por: "x", id: "1" })).toEqual({
+    expect(agendaParamsSchema.parse({ data: "ontem", visao: "ano", por: "x", id: "1" })).toEqual({
       data: undefined,
       visao: "dia",
       por: "profissional",
       id: undefined,
     });
+  });
+});
+
+describe("agendaParamsSchema: visão do mês", () => {
+  it("aceita a visão Mês", () => {
+    expect(agendaParamsSchema.parse({ visao: "mes" }).visao).toBe("mes");
   });
 });
