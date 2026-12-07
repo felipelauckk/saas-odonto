@@ -27,7 +27,7 @@ test("teste vencido: aviso fixo e criação bloqueada, leitura continua", async 
   await expect(page.getByRole("alert").filter({ hasText: "Modo somente leitura." })).toBeVisible();
 
   await page.goto("/pacientes");
-  await expect(page.getByText("Paciente Antigo")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Paciente Antigo/ })).toBeVisible();
 
   await page.goto("/pacientes/novo");
   await page.getByLabel("Nome completo").fill("Paciente Novo");
