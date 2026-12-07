@@ -39,7 +39,7 @@ export function PlansAdmin({ plans }: { plans: Plan[] }) {
         {(state) => <Fields state={state} />}
       </FormDialog>
       {plans.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {plans.map((p) => (
             <li key={p.id} className="flex items-center gap-4 px-4 py-3 sm:px-5">
               <div className="min-w-0 flex-1">

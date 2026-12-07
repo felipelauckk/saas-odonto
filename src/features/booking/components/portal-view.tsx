@@ -109,7 +109,7 @@ export function PortalView({ token, data, actions }: { token: string; data: Data
 
       {data.receivables.length ? (
         <Section title="Pagamentos em aberto">
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {data.receivables.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                 <span className="min-w-0 flex-1">{r.description}<span className="block text-muted-foreground">Vence {br(r.due_date)}</span></span>
@@ -123,7 +123,7 @@ export function PortalView({ token, data, actions }: { token: string; data: Data
 
       {data.documents.length || data.hasAnamnesis ? (
         <Section title="Documentos">
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {data.hasAnamnesis ? (
               <li className="flex items-center gap-3 px-4 py-3 text-sm">
                 <span className="flex-1">Ficha de saúde (anamnese)</span>

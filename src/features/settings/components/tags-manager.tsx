@@ -37,7 +37,7 @@ export function NewTagButton() {
 export function TagsList({ tags }: { tags: TagItem[] }) {
   if (!tags.length) return <EmptyState icon={Tag} title="Nenhum marcador" description="Marcadores ajudam a identificar consultas na agenda (ex.: urgência, VIP)." />;
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
       {tags.map((t) => (
         <li key={t.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
           <span className="size-3 rounded-full" style={{ backgroundColor: t.color }} aria-hidden />

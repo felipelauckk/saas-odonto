@@ -96,7 +96,7 @@ export function UnitsList({ units }: { units: UnitItem[] }) {
   }
 
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
       {units.map((unit) => {
         const line = addressLine(asAddress(unit.address));
         return (

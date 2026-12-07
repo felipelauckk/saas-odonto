@@ -30,7 +30,7 @@ export default async function Page({ params }: PageProps<"/pacientes/[id]/agenda
   }
 
   const list = (items: typeof appointments) => (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
       {items.map((a) => {
         const start = utcToZoned(a.starts_at);
         const end = utcToZoned(a.ends_at);

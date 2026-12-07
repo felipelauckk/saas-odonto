@@ -72,7 +72,7 @@ export default async function Page({ searchParams }: PageProps<"/crm/relatorio">
       <section className="space-y-2" aria-labelledby="indicacoes">
         <h2 id="indicacoes" className="text-base font-medium">Quem mais indica</h2>
         {report.ranking.length ? (
-          <ol className="divide-y rounded-xl border">
+          <ol className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {report.ranking.map((r, i) => (
               <li key={r.key} className="flex items-center gap-3 px-4 py-2 text-sm">
                 <span className="w-6 tabular-nums text-muted-foreground">{i + 1}º</span>

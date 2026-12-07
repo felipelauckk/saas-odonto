@@ -85,7 +85,7 @@ export function PaymentMethodsList({ methods }: { methods: PaymentMethodItem[] }
     return <EmptyState icon={CreditCard} title="Nenhuma forma de pagamento" description="Cadastre como a clínica recebe." />;
   }
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
       {methods.map((m) => (
         <li key={m.id} className="flex items-center gap-4 px-4 py-3 sm:px-5">
           <div className="min-w-0 flex-1">

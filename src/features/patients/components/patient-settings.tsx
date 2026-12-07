@@ -45,7 +45,7 @@ export function SourcesManager({ sources: initial }: { sources: PatientSourceOpt
   return (
     <div className="space-y-3">
       {message ? <FormMessage state={message} /> : null}
-      <ul className="divide-y rounded-xl border" aria-label="Origens">
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card" aria-label="Origens">
         {sources.map((s, i) => (
           <li key={s.id} className={cn("flex flex-wrap items-center gap-2 px-3 py-2", !s.active && "bg-muted/40")}>
             {editing?.id === s.id ? (

@@ -200,7 +200,7 @@ export function PlanDetailView({ plan, items, receivables, paymentMethods, canMa
           <h2 id="parcelas" className="text-sm font-medium text-muted-foreground">
             Parcelas{plan.paymentMethodName ? ` · ${plan.paymentMethodName}` : ""}
           </h2>
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {receivables.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-5">
                 <span>

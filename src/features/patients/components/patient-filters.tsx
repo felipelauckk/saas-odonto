@@ -77,11 +77,11 @@ export function PatientFilters({ counts, sources }: { counts: SegmentCounts | nu
             aria-label="Buscar paciente"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-12 w-full rounded-xl border bg-card pr-4 pl-12 text-[0.9375rem] shadow-card outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+            className="h-12 w-full rounded-full border border-transparent bg-card pr-4 pl-12 text-[0.9375rem] shadow-card outline-none placeholder:text-subtle-foreground focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-accent"
           />
         </label>
         <Select items={sourceItems} value={source} onValueChange={(value) => navigate({ source: value === "all" ? null : String(value) })}>
-          <SelectTrigger aria-label="Origem" className="w-full md:w-48 data-[size=default]:h-12">
+          <SelectTrigger aria-label="Origem" className="w-full rounded-full bg-card shadow-card md:w-48 data-[size=default]:h-12">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -94,7 +94,7 @@ export function PatientFilters({ counts, sources }: { counts: SegmentCounts | nu
         </Select>
       </div>
       <div role="group" aria-label="Filtros rápidos" className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:overflow-visible sm:px-0">
-        <div className="flex w-max gap-1 rounded-xl border bg-card p-1 shadow-card sm:w-auto sm:flex-wrap">
+        <div className="flex w-max gap-1.5 sm:w-auto sm:flex-wrap">
         {chips.map((c) => (
           <button
             key={c.key}
@@ -102,8 +102,8 @@ export function PatientFilters({ counts, sources }: { counts: SegmentCounts | nu
             aria-pressed={c.pressed}
             onClick={() => navigate(c.go)}
             className={cn(
-              "inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3.5 text-[0.8125rem] whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 pointer-coarse:h-11",
-              c.pressed ? "bg-foreground font-semibold text-background" : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+              "inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[0.8125rem] font-bold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 pointer-coarse:h-11",
+              c.pressed ? "bg-foreground text-background" : "bg-card text-muted-foreground shadow-card hover:text-foreground",
             )}
           >
             {c.label}

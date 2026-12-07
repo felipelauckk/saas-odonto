@@ -24,7 +24,7 @@ export default async function Page() {
         <p className="text-sm text-muted-foreground">Baixe o extrato em OFX no internet banking. O sistema sugere o recebimento ou pagamento correspondente; você confirma.</p>
       </div>
       {transactions.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {transactions.map((t) => {
             const s = suggestions.get(t.id);
             return (

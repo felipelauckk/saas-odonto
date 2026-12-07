@@ -49,7 +49,7 @@ export function KitsEditor({ kits, procedures, products, canManage }: Props) {
       </div>
       {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
       {items.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {items.map((k) => {
             const p = productById.get(k.product_id);
             return (

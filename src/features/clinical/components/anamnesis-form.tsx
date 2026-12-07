@@ -76,7 +76,7 @@ export function AnamnesisForm({ patientId, templateId, initial, onDone, onCancel
           }
         />
       </div>
-      <ol className="divide-y rounded-xl border">
+      <ol className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
         {answers.map((a, index) => (
           <li key={a.id} className="space-y-2 px-4 py-3 sm:px-5">
             {a.type === "text" ? (

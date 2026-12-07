@@ -44,8 +44,8 @@ export default async function Page({ searchParams }: PageProps<"/orcamentos">) {
             href={f.value ? `/orcamentos?status=${f.value}` : "/orcamentos"}
             aria-current={current === f.value ? "page" : undefined}
             className={cn(
-              "inline-flex h-8 items-center rounded-full border px-3 text-sm transition-colors pointer-coarse:h-11",
-              current === f.value ? "border-foreground bg-foreground font-semibold text-background" : "text-muted-foreground hover:bg-muted",
+              "inline-flex h-10 items-center rounded-full px-4 text-[0.8125rem] font-bold transition-colors pointer-coarse:h-11",
+              current === f.value ? "bg-foreground text-background" : "bg-card text-muted-foreground shadow-card hover:text-foreground",
             )}
           >
             {f.label}

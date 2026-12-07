@@ -52,8 +52,8 @@ export function PatientsList({ patients, showBalance, sources }: { patients: Pat
   const sourceName = new Map(sources.map((s) => [s.id, s.name]));
   const grid = showBalance ? GRID : GRID_NO_BALANCE;
   return (
-    <div className="overflow-hidden rounded-card bg-card shadow-card">
-      <div aria-hidden className={cn("hidden border-b px-5 py-3 text-xs font-semibold text-muted-foreground", grid)}>
+    <div className="overflow-hidden rounded-card bg-card p-2 shadow-card sm:p-3">
+      <div aria-hidden className={cn("hidden rounded-xl bg-muted px-4 py-2.5 type-label text-subtle-foreground sm:px-5", grid)}>
         <span>Paciente</span>
         <span>Idade</span>
         <span>Última visita</span>
@@ -62,7 +62,7 @@ export function PatientsList({ patients, showBalance, sources }: { patients: Pat
         {showBalance ? <span className="text-right">Em aberto</span> : null}
         <span>Origem</span>
       </div>
-      <ul className="divide-y">
+      <ul className="divide-y divide-border-soft">
         {patients.map((p) => {
           const situation = patientSituation({
             overdueCents: Number(p.overdue_cents),
@@ -78,7 +78,7 @@ export function PatientsList({ patients, showBalance, sources }: { patients: Pat
             <li key={p.id}>
               <Link
                 href={`/pacientes/${p.id}`}
-                className={cn("flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted sm:px-5", grid)}
+                className={cn("flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 outline-none transition-colors rounded-xl hover:bg-accent/50 focus-visible:bg-accent sm:px-5", grid)}
               >
                 <span className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
                   <span aria-hidden className={cn("flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold", avatarTint(p.id))}>

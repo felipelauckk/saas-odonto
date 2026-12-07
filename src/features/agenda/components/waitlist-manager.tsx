@@ -43,7 +43,7 @@ export function WaitlistManager({ entries, professionals }: { entries: Entry[]; 
         </Button>
       </section>
       {entries.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {entries.map((e) => (
             <li key={e.id} className="flex items-center gap-3 px-4 py-3 text-sm sm:px-5">
               <div className="min-w-0 flex-1">

@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: PageProps<"/configuracoes/a
         ))}
       </nav>
       {rows.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {rows.map((r) => (
             <li key={r.id} className="flex flex-col gap-0.5 px-4 py-2.5 text-sm sm:flex-row sm:items-center sm:gap-4 sm:px-5">
               <span className="w-36 shrink-0 text-muted-foreground tabular-nums">{formatDateTime(r.at)}</span>

@@ -83,7 +83,7 @@ export default async function Page({ searchParams }: PageProps<"/agenda/faltas">
       ) : null}
 
       {report.events.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {report.events.map((r) => {
             const when = utcToZoned(r.starts_at);
             const phone = r.patients?.whatsapp ?? r.patients?.phone;

@@ -22,7 +22,7 @@ type Props = {
 
 function AnswerList({ answers }: { answers: Answer[] }) {
   return (
-    <dl className="divide-y rounded-xl border">
+    <dl className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
       {answers.map((a) => {
         const isAlert = a.alert && a.answer === "yes";
         return (
@@ -99,7 +99,7 @@ export function AnamnesisView({ patientId, versions, template, canWrite }: Props
             <History className="size-4" aria-hidden />
             Histórico de versões
           </h2>
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {versions.map((v, i) => (
               <li key={v.id}>
                 <button

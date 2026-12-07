@@ -54,7 +54,7 @@ export function PayablesList({ rows, paymentMethods }: { rows: Row[]; paymentMet
   return (
     <div className="space-y-3">
       {message ? <FormMessage state={message} /> : null}
-      <ul className="divide-y rounded-xl border" aria-busy={pending}>
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card" aria-busy={pending}>
         {rows.map((r) => (
           <li key={r.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
             <div className="min-w-0 flex-1">

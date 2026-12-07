@@ -44,7 +44,7 @@ export default async function Page({ params }: PageProps<"/admin/clinicas/[id]">
       <section className="space-y-2" aria-labelledby="eventos">
         <h2 id="eventos" className="text-sm font-medium text-muted-foreground">Eventos de cobrança</h2>
         {events.length ? (
-          <ul className="divide-y rounded-xl border text-sm">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card text-sm">
             {events.map((e) => (
               <li key={e.id} className="flex justify-between px-4 py-2.5">
                 <span>{e.event}</span>

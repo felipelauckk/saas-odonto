@@ -137,7 +137,7 @@ export function StockView({ tab, unitId, units, products, lots, movements, suppl
         products.length ? (
           <>
             <p className="text-sm text-muted-foreground">Valor em estoque nesta unidade: <span className="font-medium text-foreground tabular-nums">{formatCurrency(stockValueCents(lots, unitId))}</span></p>
-            <ul className="divide-y rounded-xl border">
+            <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
               {products.map((p) => {
                 const qty = balance.get(p.id) ?? 0;
                 const low = p.active && p.minQty > 0 && qty < p.minQty;
@@ -167,7 +167,7 @@ export function StockView({ tab, unitId, units, products, lots, movements, suppl
 
       {tab === "validade" ? (
         expiring.length ? (
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {expiring.map((l) => {
               const p = productById.get(l.productId);
               const expired = l.expiresOn! < today;
@@ -187,7 +187,7 @@ export function StockView({ tab, unitId, units, products, lots, movements, suppl
 
       {tab === "compras" ? (
         shopping.length ? (
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {shopping.map((s) => (
               <li key={s.product.id} className="flex items-center gap-3 px-4 py-3 text-sm sm:px-5">
                 <span className="flex-1">{s.product.name}<span className="text-muted-foreground"> · tem {formatQty(s.current, s.product.measure)}, mínimo {formatQty(s.product.minQty, s.product.measure)}</span></span>
@@ -202,7 +202,7 @@ export function StockView({ tab, unitId, units, products, lots, movements, suppl
 
       {tab === "movimentos" ? (
         movements.length ? (
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {movements.map((m) => (
               <li key={m.id} className="flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:gap-4 sm:px-5">
                 <span className="flex-1">

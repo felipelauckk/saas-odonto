@@ -97,7 +97,7 @@ export function ScheduleEditor({ professionalId, units, initial }: ScheduleEdito
   return (
     <div className="space-y-4">
       <FormMessage state={message} />
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
         {WEEKDAYS.map((day) => {
           const periods = entries.filter((e) => e.weekday === day.value);
           return (

@@ -176,7 +176,7 @@ export function ReceivablesList({ receivables, paymentMethods, canOperate, canMa
   return (
     <div className="space-y-3">
       {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
-      <ul className="divide-y rounded-xl border" aria-busy={pending}>
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card" aria-busy={pending}>
         {receivables.map((r) => {
           const pendingPayment = r.status === "open" || r.status === "overdue";
           const late = r.status === "overdue" || (r.status === "open" && r.due_date < today);

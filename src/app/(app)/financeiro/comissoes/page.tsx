@@ -97,7 +97,7 @@ export default async function Page({ searchParams }: PageProps<"/financeiro/comi
       {closings.length ? (
         <section className="space-y-2" aria-labelledby="fechamentos">
           <h2 id="fechamentos" className="text-sm font-medium text-muted-foreground">Meses fechados</h2>
-          <ul className="divide-y rounded-xl border text-sm">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card text-sm">
             {closings.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
                 <span className="first-letter:uppercase">{new Date(`${c.period_month}T12:00:00Z`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</span>

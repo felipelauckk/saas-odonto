@@ -93,7 +93,7 @@ export function ChairsList({ chairs, units }: { chairs: ChairItem[]; units: Unit
       {groups.map(({ unit, chairs: unitChairs }) => (
         <section key={unit.id} className="space-y-2" aria-label={unit.name}>
           {showUnit ? <h2 className="text-sm font-medium text-muted-foreground">{unit.name}</h2> : null}
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {unitChairs.map((chair) => (
               <li key={chair.id} className="flex items-center gap-4 px-4 py-3 sm:px-5">
                 <span className="flex flex-1 flex-wrap items-center gap-2">

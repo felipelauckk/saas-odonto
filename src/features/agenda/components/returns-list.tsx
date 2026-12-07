@@ -15,7 +15,7 @@ type Row = { id: string; patient_id: string; reason: string; due_date: string; n
 export function ReturnsList({ rows, today }: { rows: Row[]; today: string }) {
   const [pending, startTransition] = useTransition();
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
       {rows.map((r) => {
         const phone = r.patients?.whatsapp ?? r.patients?.phone;
         const overdue = r.due_date < today;

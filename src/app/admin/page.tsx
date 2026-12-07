@@ -24,7 +24,7 @@ export default async function Page() {
         <div className="rounded-xl border p-4"><dt className="text-sm text-muted-foreground">Receita mensal (ativas)</dt><dd className="text-2xl font-semibold tabular-nums">{formatCurrency(mrr)}</dd></div>
       </dl>
       {clinics.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {clinics.map((c) => (
             <li key={c.id}>
               <Link href={`/admin/clinicas/${c.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-muted/50 sm:px-5">

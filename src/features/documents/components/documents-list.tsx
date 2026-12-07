@@ -33,7 +33,7 @@ export function DocumentsList({ patientId, documents, requests }: Props) {
   return (
     <div className="space-y-4">
       {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
-      <ul className="divide-y rounded-xl border" aria-busy={pending}>
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card" aria-busy={pending}>
         {documents.map((d) => {
           const reqs = requests.filter((r) => r.document_id === d.id);
           const signed = reqs.find((r) => r.status === "signed");
@@ -100,7 +100,7 @@ export function DocumentsList({ patientId, documents, requests }: Props) {
           <h2 id="anamneses-link" className="text-sm font-medium text-muted-foreground">
             Anamneses enviadas por link
           </h2>
-          <ul className="divide-y rounded-xl border text-sm">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card text-sm">
             {anamnesisRequests.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-5">
                 <span>

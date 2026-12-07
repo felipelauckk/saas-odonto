@@ -35,7 +35,7 @@ export function InvoicesList({ invoices, clinicName, canManage }: { invoices: In
   return (
     <div className="space-y-3">
       {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
         {invoices.map((n) => {
           const wa = toWhatsAppNumber(n.patients?.whatsapp ?? n.patients?.phone);
           const text = `Olá, ${firstName(n.patients?.full_name ?? "")}! Segue a nota fiscal de ${formatCurrency(n.amount_cents)} da ${clinicName}: ${n.pdf_url}`;

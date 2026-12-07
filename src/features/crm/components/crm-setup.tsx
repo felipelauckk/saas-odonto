@@ -65,7 +65,7 @@ export function StagesSetup({ stages }: { stages: CrmStage[] }) {
   const open = stages.filter((s) => s.kind === "open");
   return (
     <div className="space-y-3">
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
         {stages.map((s) => (
           <StageRow key={`${s.id}-${s.name}`} stage={s} first={open[0]?.id === s.id} last={open.at(-1)?.id === s.id} />
         ))}
@@ -110,7 +110,7 @@ export function CampaignsSetup({ campaigns, sources }: { campaigns: Campaign[]; 
         {(state) => <CampaignFields values={state.values} errors={state.fieldErrors} sources={sources} />}
       </FormDialog>
       {campaigns.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {campaigns.map((c) => (
             <li key={c.id} className="flex items-center gap-3 px-4 py-2 text-sm">
               <span className="flex-1">
@@ -148,7 +148,7 @@ export function PartnersSetup({ partners }: { partners: Partner[] }) {
         {(state) => <PartnerFields values={state.values} errors={state.fieldErrors} />}
       </FormDialog>
       {partners.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {partners.map((p) => (
             <li key={p.id} className="flex items-center gap-3 px-4 py-2 text-sm">
               <span className="flex-1">{p.name}{p.phone ? <span className="text-muted-foreground"> · {formatPhone(p.phone)}</span> : null}</span>

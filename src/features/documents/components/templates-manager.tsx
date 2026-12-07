@@ -60,7 +60,7 @@ export function TemplatesManager({ templates, procedures }: { templates: Templat
       <FormDialog title="Novo modelo" action={saveDocumentTemplate} submitLabel="Criar modelo" trigger={<Button variant="outline"><Plus aria-hidden />Novo modelo</Button>}>
         {(state) => <TemplateFields procedures={procedures} state={state} />}
       </FormDialog>
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
         {templates.map((t) => (
           <li key={t.id} className="flex items-center gap-4 px-4 py-3 sm:px-5">
             <div className="min-w-0 flex-1">
@@ -102,7 +102,7 @@ export function MedicationsManager({ medications }: { medications: Medication[] 
       <FormDialog title="Novo medicamento" action={saveMedication} submitLabel="Cadastrar" trigger={<Button variant="outline"><Plus aria-hidden />Novo medicamento</Button>}>
         {(state) => <MedicationFields state={state} />}
       </FormDialog>
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
         {medications.map((m) => (
           <li key={m.id} className="flex items-center gap-4 px-4 py-2.5 sm:px-5">
             <div className="min-w-0 flex-1">

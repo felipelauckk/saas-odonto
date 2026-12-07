@@ -149,7 +149,7 @@ export function ClinicalNotes({ patientId, notes, canWrite, professionals }: Pro
       ) : null}
 
       {originals.length ? (
-        <div className="divide-y rounded-xl border">
+        <div className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {originals.map((note) =>
             complementing === note.id ? (
               <div key={note.id}>

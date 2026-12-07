@@ -74,7 +74,7 @@ export default async function Page({ searchParams }: PageProps<"/financeiro/caix
       ) : null}
 
       {cash.movements.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {cash.movements.map((m) => (
             <li key={m.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
               {m.type === "in" ? (

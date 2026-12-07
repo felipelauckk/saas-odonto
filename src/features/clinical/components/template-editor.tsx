@@ -54,7 +54,7 @@ export function TemplateEditor({ templateId, initial }: Props) {
   return (
     <div className="space-y-4">
       {message ? <FormMessage state={message} /> : null}
-      <ol className="divide-y rounded-xl border">
+      <ol className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
         {questions.map((q, index) => (
           <li key={q.id} className="space-y-3 px-4 py-4 sm:px-5">
             <div className="flex items-start gap-2">

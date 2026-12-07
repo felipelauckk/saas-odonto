@@ -51,7 +51,7 @@ export function PublicSigningForm({ token, purpose, questions }: Props) {
   return (
     <div className="space-y-6">
       {purpose === "anamnesis" ? (
-        <ol className="divide-y rounded-xl border">
+        <ol className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {answers.map((a, i) => (
             <li key={a.id} className="space-y-2 px-4 py-3">
               <p className="text-sm" id={`p-${a.id}`}>

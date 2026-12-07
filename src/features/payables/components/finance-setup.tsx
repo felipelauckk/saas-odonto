@@ -37,7 +37,7 @@ export function CategoriesSetup({ categories }: { categories: Category[] }) {
       {(["income", "expense"] as const).map((type) => (
         <div key={type} className="space-y-1">
           <p className="text-sm font-medium text-muted-foreground">{type === "income" ? "Receitas" : "Despesas"}</p>
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {categories.filter((c) => c.type === type).map((c) => (
               <li key={c.id} className="flex items-center gap-3 px-4 py-2 text-sm sm:px-5">
                 <span className="flex-1">{c.name}</span>
@@ -84,7 +84,7 @@ export function SuppliersSetup({ suppliers }: { suppliers: Supplier[] }) {
         {(state) => <SupplierFields values={state.status === "error" ? state.values : undefined} errors={state.fieldErrors} />}
       </FormDialog>
       {suppliers.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {suppliers.map((s) => (
             <li key={s.id} className="flex items-center gap-3 px-4 py-2 text-sm sm:px-5">
               <span className="flex-1">
@@ -116,7 +116,7 @@ export function CostCentersSetup({ costCenters }: { costCenters: CostCenter[] })
         )}
       </FormDialog>
       {costCenters.length ? (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {costCenters.map((c) => (
             <li key={c.id} className="flex items-center gap-3 px-4 py-2 text-sm sm:px-5">
               <span className="flex-1">{c.name}</span>

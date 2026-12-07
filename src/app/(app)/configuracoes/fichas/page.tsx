@@ -25,7 +25,7 @@ export default async function Page() {
       />
       <section className="space-y-3" aria-labelledby="modelos">
         <h2 id="modelos" className="text-base font-medium">Modelos</h2>
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
           {templates.map((t) => (
             <li key={t.id}>
               <Link href={`/configuracoes/fichas/${t.id}`} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-muted/50 sm:px-5">

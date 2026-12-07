@@ -63,7 +63,7 @@ export default async function Page() {
           Últimos envios
         </h2>
         {logs?.length ? (
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
             {logs.map((l) => (
               <li key={l.id} className="space-y-1 px-4 py-3 sm:px-5">
                 <div className="flex flex-wrap items-center gap-2 text-sm">

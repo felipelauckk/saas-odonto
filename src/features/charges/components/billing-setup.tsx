@@ -141,7 +141,7 @@ export function DunningSetup({ steps }: { steps: Step[] }) {
       <p className="text-sm text-muted-foreground">
         Mensagens automáticas pelo WhatsApp para parcelas em aberto. Param sozinhas quando a parcela é paga ou marcada como “em negociação”. Variáveis: {"{{paciente}}"}, {"{{clinica}}"}, {"{{valor}}"}, {"{{vencimento}}"} e {"{{link}}"} (link da cobrança online, quando houver).
       </p>
-      <ul className="divide-y rounded-xl border bg-card">
+      <ul className="divide-y divide-border-soft overflow-hidden rounded-card bg-card shadow-card">
         {steps.map((s) => (
           <StepRow key={`${s.id}-${s.body}-${s.active}`} step={s} />
         ))}
