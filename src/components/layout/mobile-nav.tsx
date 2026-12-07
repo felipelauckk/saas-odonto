@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Menu } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/sheet";
 
 import { Brand } from "./brand";
+import { openCommandMenu } from "./command-menu";
 import { SidebarContent } from "./sidebar";
 
 type MobileNavProps = {
@@ -27,7 +28,7 @@ export function MobileNav({ top, bottom, bell, hasNews, canManage, isDentist }: 
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-1.5 bg-background px-3 lg:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           render={<Button variant="ghost" size="icon" aria-label="Abrir menu" />}
@@ -50,7 +51,10 @@ export function MobileNav({ top, bottom, bell, hasNews, canManage, isDentist }: 
         </SheetContent>
       </Sheet>
       <Brand />
-      {bell ? <div className="ml-auto">{bell}</div> : null}
+      <Button variant="ghost" size="icon" aria-label="Buscar" onClick={openCommandMenu} className="ml-auto">
+        <Search />
+      </Button>
+      {bell}
     </header>
   );
 }

@@ -1,9 +1,10 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { CommandMenu } from "@/components/layout/command-menu";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { SubscriptionBanner } from "@/features/billing/components/subscription-banner";
-import { Sidebar } from "@/components/layout/sidebar";
+import { AppFrame } from "@/components/layout/sidebar";
 import { NoClinicAccess } from "@/features/tenancy/components/no-clinic-access";
 import { UserMenu } from "@/features/auth/components/user-menu";
 import { WorkspaceSwitcher } from "@/features/tenancy/components/workspace-switcher";
@@ -37,12 +38,21 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const userMenu = <UserMenu name={user.fullName} email={user.email} subtitle={userSubtitle} />;
   const hasNews = await hasUnseenNews(user.id);
 
+  const collapsed = (await cookies()).get("sidebar")?.value === "collapsed";
+
   return (
-    <div className="min-h-full">
-      <Sidebar top={switcher} bottom={userMenu} bell={<NotificationBell clinicId={clinic.id} className="max-lg:hidden" />} hasNews={hasNews} canManage={canManage} isDentist={isDentist} />
+    <AppFrame
+      initialCollapsed={collapsed}
+      top={switcher}
+      bottom={userMenu}
+      bell={<NotificationBell clinicId={clinic.id} className="max-lg:hidden" />}
+      hasNews={hasNews}
+      canManage={canManage}
+      isDentist={isDentist}
+    >
       <MobileNav top={switcher} bottom={userMenu} bell={<NotificationBell clinicId={clinic.id} className="lg:hidden" />} hasNews={hasNews} canManage={canManage} isDentist={isDentist} />
       <CommandMenu canManage={canManage} isDentist={isDentist} />
-      <main className="lg:pl-62">
+      <main>
         <SubscriptionBanner
           accessState={clinic.accessState}
           subscriptionStatus={clinic.subscriptionStatus}
@@ -50,8 +60,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           canManage={canManage}
         />
         {/* A agenda usa a largura toda (sem margens vazias dos lados). */}
-        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-10 has-[[data-agenda-wide]]:max-w-none lg:has-[[data-agenda-wide]]:py-6">{children}</div>
+        {/* Telas de trabalho (agenda, quadros) usam a largura toda. */}
+        <div className="mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-5.5 lg:py-5.5 has-[[data-agenda-wide]]:max-w-none">{children}</div>
       </main>
-    </div>
+    </AppFrame>
   );
 }

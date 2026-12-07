@@ -30,6 +30,11 @@ function useIsMac() {
 }
 
 /** Botão "Buscar ou ir para…" do menu lateral. Abre a busca global. */
+/** Abre a busca global (botão do menu recolhido e da barra do celular). */
+export function openCommandMenu() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
 export function CommandMenuTrigger({ className }: { className?: string }) {
   const isMac = useIsMac();
   return (
@@ -37,7 +42,7 @@ export function CommandMenuTrigger({ className }: { className?: string }) {
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
       className={cn(
-        "flex h-10 w-full items-center gap-2 rounded-lg border border-sidebar-border bg-muted/60 px-2.5 text-left text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-11",
+        "flex h-10 w-full items-center gap-2 rounded-xl bg-muted px-3 text-left text-[0.8125rem] font-medium whitespace-nowrap text-subtle-foreground outline-none transition-colors hover:bg-border-soft hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-11",
         className,
       )}
     >
