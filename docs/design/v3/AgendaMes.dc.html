@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agenda · mês</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:none}
+*{box-sizing:border-box}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 1000px; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; background: {{t.bg}}; color: {{t.ink}}; font-family: Manrope, system-ui, sans-serif; font-size: 14px; font-feature-settings: 'tnum'; -webkit-font-smoothing: antialiased;">
+
+  <!-- Menu recolhido -->
+  <aside aria-label="Menu" style="flex: 0 0 72px; align-self: flex-start; position: sticky; top: 12px; min-height: 1000px; background: {{t.card}}; border-radius: 22px; box-shadow: {{t.shadow}}; padding: 14px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+    <span style="width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(160deg, {{t.primaryBright}} 0%, {{t.primary}} 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px -6px {{t.primaryGlow}};">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 15a7 7 0 0 1 14 0"/><circle cx="12" cy="15" r="1.7" fill="#FFFFFF" stroke="none"/></svg>
+    </span>
+    <button aria-label="Expandir menu" style="width: 32px; height: 26px; border-radius: 8px; border: 0; background: transparent; color: {{t.ink3}}; display: flex; align-items: center; justify-content: center;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button aria-label="Clínica: Sorriso Odontologia, Unidade Centro" title="Sorriso Odontologia · Unidade Centro" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: {{t.warmSoft}}; color: {{t.warmInk}}; font-size: 12px; font-weight: 800;">SO</button>
+    <button aria-label="Buscar" title="Buscar (⌘K)" style="width: 44px; height: 40px; border-radius: 12px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink2}}; display: flex; align-items: center; justify-content: center;">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0M21 21l-4.3-4.3"/></svg>
+    </button>
+    <nav aria-label="Menu principal" style="display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px;">
+      <sc-for list="{{rail}}" as="g" hint-placeholder-count="4">
+        <span style="width: 28px; height: 1px; background: {{t.line}}; margin: 6px 0;"></span>
+        <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
+          <a href="#" aria-label="{{i.label}}" title="{{i.label}}" style="{{i.style}}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.d}}"/></svg>
+            <sc-if value="{{i.badge}}" hint-placeholder-val="{{ false }}"><span style="{{i.badgeStyle}}">{{i.badge}}</span></sc-if>
+          </a>
+        </sc-for>
+      </sc-for>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 10px; border-top: 1px solid {{t.line}}; width: 44px;">
+      <sc-for list="{{footIcons}}" as="f" hint-placeholder-count="4">
+        <button aria-label="{{f.label}}" title="{{f.label}}" style="width: 40px; height: 38px; border-radius: 11px; border: 0; background: transparent; color: {{t.ink2}}; display: flex; align-items: center; justify-content: center;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.d}}"/></svg>
+        </button>
+      </sc-for>
+    </div>
+  </aside>
+
+  <!-- Conteúdo -->
+  <main style="flex: 1 1 640px; min-width: 0; padding: 10px 4px 24px 6px; display: flex; flex-direction: column; gap: 14px;">
+
+    <!-- Cabeçalho -->
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px;">
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.035em;">Agenda</h1>
+          <span style="font-size: 13.5px; color: {{t.ink2}};">Dezembro de 2026</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 99px; background: {{t.card}}; box-shadow: {{t.shadow}};">
+          <button aria-label="Mês anterior" style="{{iconBtnRound}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button style="min-height: 36px; padding: 0 16px; border-radius: 99px; border: 0; background: {{t.sunk}}; color: {{t.ink}}; font-size: 13.5px; font-weight: 700;">Hoje</button>
+          <button aria-label="Próximo mês" style="{{iconBtnRound}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <div role="tablist" aria-label="Visualização" style="display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: {{t.card}}; box-shadow: {{t.shadow}};">
+          <button role="tab" aria-selected="false" style="min-height: 36px; padding: 0 18px; border-radius: 99px; border: 0; background: transparent; color: {{t.ink2}}; font-size: 13.5px; font-weight: 600;">Dia</button>
+          <button role="tab" aria-selected="false" style="min-height: 36px; padding: 0 18px; border-radius: 99px; border: 0; background: transparent; color: {{t.ink2}}; font-size: 13.5px; font-weight: 600;">Semana</button>
+          <button role="tab" aria-selected="true" style="min-height: 36px; padding: 0 18px; border-radius: 99px; border: 0; background: {{t.ink}}; color: {{t.card}}; font-size: 13.5px; font-weight: 700;">Mês</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+        <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; width: 240px; padding: 0 16px; border-radius: 99px; background: {{t.card}}; box-shadow: {{t.shadow}}; color: {{t.ink3}}; font-size: 13.5px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0M21 21l-4.3-4.3"/></svg>
+          <input placeholder="Buscar na agenda" aria-label="Buscar na agenda" style="border: 0; outline: 0; background: transparent; font: inherit; color: {{t.ink}}; flex: 1; min-width: 0;">
+        </label>
+        <button style="{{btnOutline}}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Bloquear horário
+        </button>
+        <button style="{{btnPrimary}}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+          Nova consulta
+        </button>
+      </div>
+    </header>
+
+    <!-- Filtros: dentistas e situações -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+      <sc-for list="{{proChips}}" as="c" hint-placeholder-count="4">
+        <button aria-pressed="true" style="{{c.style}}"><span style="{{c.dot}}">{{c.ini}}</span>{{c.name}}</button>
+      </sc-for>
+      <span style="width: 1px; height: 24px; background: {{t.lineStrong}}; margin: 0 6px;"></span>
+      <sc-for list="{{statusChips}}" as="s" hint-placeholder-count="5">
+        <button style="{{s.style}}"><span style="{{s.dot}}"></span>{{s.label}} <strong style="font-weight: 800; color: {{t.ink}};">{{s.count}}</strong></button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start;">
+
+      <!-- Grade do mês -->
+      <section aria-label="Dezembro de 2026" style="flex: 1 1 760px; min-width: 0; background: {{t.card}}; border-radius: 26px; box-shadow: {{t.shadow}}; padding: 10px; overflow-x: auto;">
+        <div style="min-width: 820px; display: grid; grid-template-columns: repeat(7, minmax(110px, 1fr)); gap: 6px;">
+          <sc-for list="{{weekdays}}" as="w" hint-placeholder-count="7">
+            <span style="padding: 10px 12px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{t.ink3}};">{{w.l}}</span>
+          </sc-for>
+          <sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+            <button style="{{c.style}}" aria-label="{{c.aria}}">
+              <span style="display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;">
+                <span style="{{c.numStyle}}">{{c.n}}</span>
+                <sc-if value="{{c.count}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11.5px; font-weight: 700; color: {{t.ink2}}; white-space: nowrap;">{{c.count}}</span></sc-if>
+              </span>
+              <sc-if value="{{c.hasBars}}" hint-placeholder-val="{{ true }}">
+                <span style="display: flex; flex-direction: column; gap: 3px; width: 100%; margin-top: auto;">
+                  <sc-for list="{{c.bars}}" as="b" hint-placeholder-count="4">
+                    <span style="height: 4px; border-radius: 99px; background: {{t.sunk}}; overflow: hidden; display: block;"><span style="{{b.style}}"></span></span>
+                  </sc-for>
+                </span>
+              </sc-if>
+              <sc-if value="{{c.note}}" hint-placeholder-val="{{ false }}"><span style="{{c.noteStyle}}">{{c.note}}</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 12px 6px; font-size: 12px; color: {{t.ink2}};">
+          <span style="font-weight: 700; color: {{t.ink3}};">Ocupação por dentista:</span>
+          <sc-for list="{{proLegend}}" as="l" hint-placeholder-count="4">
+            <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="{{l.dot}}"></span>{{l.name}}</span>
+          </sc-for>
+        </div>
+      </section>
+
+      <!-- Painel lateral -->
+      <aside style="flex: 0 1 300px; min-width: 0; position: sticky; top: 12px; display: flex; flex-direction: column; gap: 14px;">
+        <section aria-labelledby="mesnum" style="background: {{t.card}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+          <h2 id="mesnum" style="margin: 0; font-size: 15px; font-weight: 700;">Dezembro em números</h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <sc-for list="{{monthStats}}" as="s" hint-placeholder-count="4">
+              <div style="background: {{t.sunk}}; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px;">
+                <span style="font-size: 12px; color: {{t.ink3}};">{{s.label}}</span>
+                <span style="{{s.valueStyle}}">{{s.value}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 4px;">
+            <sc-for list="{{proOcc}}" as="p" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; gap: 5px;">
+                <div style="display: flex; justify-content: space-between; font-size: 12.5px;"><span style="font-weight: 600;">{{p.name}}</span><strong style="font-weight: 800;">{{p.pct}}</strong></div>
+                <span style="height: 6px; border-radius: 99px; background: {{t.sunk}}; overflow: hidden; display: block;"><span style="{{p.bar}}"></span></span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section aria-labelledby="dia" style="background: {{t.card}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 18px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span style="display: flex; flex-direction: column; gap: 4px;">
+              <h2 id="dia" style="margin: 0; font-size: 15px; font-weight: 700;">Quarta, 9 de dezembro</h2>
+              <span style="font-size: 12.5px; color: {{t.ink3}};">Hoje · 25 consultas · <strong style="color: {{t.warnInk}}; font-weight: 700;">5 a confirmar</strong></span>
+            </span>
+          </div>
+          <sc-for list="{{dayPros}}" as="p" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid {{t.line}};">
+              <span style="{{p.av}}">{{p.ini}}</span>
+              <span style="flex: 1; display: flex; flex-direction: column; min-width: 0;">
+                <span style="font-size: 13.5px; font-weight: 600;">{{p.name}}</span>
+                <span style="font-size: 12px; color: {{t.ink3}};">{{p.sub}}</span>
+              </span>
+              <span style="font-size: 14px; font-weight: 800;">{{p.count}}</span>
+            </div>
+          </sc-for>
+          <button style="margin-top: 6px; min-height: 42px; border-radius: 99px; border: 0; background: {{t.primary}}; color: {{t.primaryText}}; font-size: 13.5px; font-weight: 700; box-shadow: 0 10px 22px -12px {{t.primaryGlow}};">Abrir o dia</button>
+        </section>
+
+        <section aria-labelledby="feriados" style="background: {{t.card}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 18px; display: flex; flex-direction: column; gap: 4px;">
+          <h2 id="feriados" style="margin: 0 0 6px; font-size: 15px; font-weight: 700;">Feriados e bloqueios</h2>
+          <sc-for list="{{holidays}}" as="h" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid {{t.line}};">
+              <span style="width: 38px; height: 38px; border-radius: 12px; background: {{t.sunk}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800;">{{h.n}}</span>
+              <span style="flex: 1; display: flex; flex-direction: column;">
+                <span style="font-size: 13.5px; font-weight: 600;">{{h.name}}</span>
+                <span style="font-size: 12px; color: {{t.ink3}};">{{h.sub}}</span>
+              </span>
+            </div>
+          </sc-for>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Tema"},"$preview":{"width":1440,"height":1000}}'>
+const ICON = {
+  hoje: 'M22 12h-4l-3 9L9 3l-3 9H2',
+  agenda: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18',
+  atend: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  conversas: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
+  pacientes: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  crm: 'M3 5h4v14H3zM10 5h4v9h-4zM17 5h4v6h-4z',
+  retornos: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
+  proteses: 'M10 2v7.31M14 9.3V2M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0M5.52 16h12.96',
+  financeiro: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
+  orcamentos: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8',
+  estoque: 'M7.5 4.27l9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7l8.7 5 8.7-5M12 22V12',
+  relatorios: 'M3 3v18h18M18 17V9M13 17V5M8 17v-3',
+  config: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  tv: 'M4 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM17 2l-5 5-5-5',
+  site: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
+  tema: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
+  sair: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'
+};
+function theme(dark) {
+  const base = dark
+    ? { bg: '#0A0E12', card: '#12181D', sunk: '#192127', hover: '#1E272E', line: 'rgba(255,255,255,0.07)', lineStrong: 'rgba(255,255,255,0.16)',
+        ink: '#EEF2F5', ink2: '#B0BAC4', ink3: '#8893A0',
+        primary: '#10B981', primaryBright: '#34D399', primaryDeep: '#A7F3D0', primarySoft: '#10291F', primaryGlow: 'rgba(16,185,129,0.5)', primaryText: '#04281B',
+        info: '#7AA2FF', infoSoft: '#172346', infoInk: '#BFD3FF',
+        warn: '#FB923C', warnSoft: '#33210F', warnInk: '#FDBA74',
+        err: '#F87171', errSoft: '#331719', errInk: '#FCA5A5',
+        warmSoft: '#3A2A12', warmInk: '#FCD34D', violetSoft: '#271D45', violetInk: '#C4B5FD', pink: '#F472B6', pinkSoft: '#3A1530', pinkInk: '#F9A8D4',
+        shadow: '0 0 0 1px rgba(255,255,255,0.04)', shadowSm: '0 0 0 1px rgba(255,255,255,0.06)' }
+    : { bg: '#EDF0F4', card: '#FFFFFF', sunk: '#F4F6F9', hover: '#EEF2F6', line: 'rgba(13,20,36,0.07)', lineStrong: 'rgba(13,20,36,0.14)',
+        ink: '#0D1424', ink2: '#4C566B', ink3: '#636C80',
+        primary: '#00875A', primaryBright: '#12B886', primaryDeep: '#05603F', primarySoft: '#E3F6ED', primaryGlow: 'rgba(0,135,90,0.55)', primaryText: '#FFFFFF',
+        info: '#2563EB', infoSoft: '#E8EFFF', infoInk: '#1D4ED8',
+        warn: '#E07B1A', warnSoft: '#FFF3E6', warnInk: '#B45309',
+        err: '#E02D44', errSoft: '#FFEEF0', errInk: '#B91C3B',
+        warmSoft: '#FFF1D6', warmInk: '#8A5300', violetSoft: '#F1EBFF', violetInk: '#5B21B6', pink: '#DB2777', pinkSoft: '#FCE7F3', pinkInk: '#9D174D',
+        shadow: '0 1px 2px rgba(13,20,36,0.03), 0 10px 28px -16px rgba(13,20,36,0.14)', shadowSm: '0 1px 2px rgba(13,20,36,0.06)' };
+  return base;
+}
+function navGroups(t, active) {
+  const item = (key, label, badge) => ({
+    label, d: ICON[key], badge: badge || '',
+    badgeStyle: 'font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:2px 7px;border-radius:99px;' +
+      (key === active ? 'background:rgba(255,255,255,0.22);color:#FFFFFF;' : 'background:' + t.warmSoft + ';color:' + t.warmInk + ';'),
+    style: 'display:flex;align-items:center;gap:11px;min-height:36px;padding:0 10px;border-radius:11px;font-size:13.5px;' +
+      (key === active
+        ? 'background:' + t.primary + ';color:' + t.primaryText + ';font-weight:700;box-shadow:0 8px 18px -10px ' + t.primaryGlow + ';'
+        : 'color:' + t.ink2 + ';font-weight:500;')
+  });
+  return [
+    { title: 'Operação', items: [item('hoje', 'Painel do dia'), item('agenda', 'Agenda'), item('atend', 'Atendimentos'), item('conversas', 'Conversas', '4')] },
+    { title: 'Pacientes', items: [item('pacientes', 'Pacientes'), item('crm', 'CRM'), item('retornos', 'Retornos', '12'), item('proteses', 'Próteses')] },
+    { title: 'Gestão', items: [item('financeiro', 'Financeiro'), item('orcamentos', 'Orçamentos'), item('estoque', 'Estoque'), item('relatorios', 'Relatórios')] },
+    { title: 'Sistema', items: [item('config', 'Configurações')] }
+  ];
+}
+const FOOT = [['Modo TV da recepção', 'tv'], ['Site da clínica', 'site'], ['Mudar tema', 'tema'], ['Sair', 'sair']].map(([label, k]) => ({ label, d: ICON[k] }));
+function railGroups(t, activeLabel) {
+  return navGroups(t, '').map((g) => ({
+    items: g.items.map((i) => {
+      const on = i.label === activeLabel;
+      return {
+        label: i.label, d: i.d, badge: i.badge,
+        badgeStyle: 'position:absolute;top:2px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:99px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid ' + t.card + ';background:' + t.warn + ';color:#FFFFFF;',
+        style: 'position:relative;width:44px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;' +
+          (on ? 'background:' + t.primary + ';color:' + t.primaryText + ';box-shadow:0 8px 18px -10px ' + t.primaryGlow + ';' : 'color:' + t.ink2 + ';')
+      };
+    })
+  }));
+}
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+    return ((x ^ x >>> 14) >>> 0) / 4294967296;
+  };
+}
+const TODAY = 9;
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const t = theme(dark);
+    const PRO = [
+      { ini: 'AR', name: 'Dra. Ana Ribeiro', short: 'Dra. Ana', color: t.primary, soft: t.primarySoft, deep: t.primaryDeep, cap: 11, sat: true },
+      { ini: 'BA', name: 'Dr. Bruno Alves', short: 'Dr. Bruno', color: t.info, soft: t.infoSoft, deep: t.infoInk, cap: 6, sat: false },
+      { ini: 'CM', name: 'Dra. Carla Mendes', short: 'Dra. Carla', color: t.violetInk, soft: t.violetSoft, deep: t.violetInk, cap: 10, sat: true },
+      { ini: 'DM', name: 'Dr. Diego Martins', short: 'Dr. Diego', color: t.pink, soft: t.pinkSoft, deep: t.pinkInk, cap: 5, sat: false }
+    ];
+    const HOL = { 24: ['Véspera de Natal', 'Atendimento até 12h', 'half'], 25: ['Natal', 'Clínica fechada', 'closed'], 26: ['Recesso', 'Clínica fechada', 'closed'], 31: ['Véspera de Ano-Novo', 'Atendimento até 12h', 'half'] };
+    const r = rng(2026);
+    const fixedToday = [9, 5, 7, 4];
+    let sumAppts = 0, sumMiss = 0, sumPend = 0, sumDone = 0;
+    const proBusy = [0, 0, 0, 0], proCap = [0, 0, 0, 0];
+    const cells = [];
+    for (let i = 0; i < 35; i++) {
+      const n = i - 1; // 1º de dezembro de 2026 é uma terça
+      const inMonth = n >= 1 && n <= 31;
+      const label = inMonth ? n : (n < 1 ? 30 + n : n - 31);
+      const dow = i % 7; // 0 = domingo
+      const sun = dow === 0, sat = dow === 6;
+      const hol = inMonth ? HOL[n] : null;
+      const closed = sun || (hol && hol[2] === 'closed');
+      const isToday = n === TODAY;
+      const base = 'position:relative;min-height:118px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 10px 10px;border-radius:16px;text-align:left;font:inherit;color:' + t.ink + ';';
+      let style, count = '', bars = [], note = '', noteStyle = '';
+      const numStyle = isToday
+        ? 'width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:800;background:' + t.primary + ';color:' + t.primaryText + ';'
+        : 'font-size:15px;font-weight:700;padding:4px 2px;color:' + (!inMonth ? t.ink3 : n < TODAY ? t.ink2 : t.ink) + ';' + (!inMonth ? 'opacity:0.5;' : '');
+      if (!inMonth) {
+        style = base + 'border:0;background:transparent;';
+      } else if (closed) {
+        style = base + 'border:0;background:repeating-linear-gradient(135deg,' + t.sunk + ' 0 8px,transparent 8px 16px);';
+        note = hol ? hol[0] : 'Fechado';
+        noteStyle = 'margin-top:auto;font-size:11.5px;font-weight:700;color:' + t.ink3 + ';';
+      } else {
+        const half = sat || (hol && hol[2] === 'half');
+        const fade = n > 20 ? 0.55 : n > 15 ? 0.8 : 1;
+        let total = 0;
+        bars = PRO.map((p, k) => {
+          const off = (sat && !p.sat) || (k === 3 && dow === 1);
+          const capDay = off ? 0 : (half ? Math.ceil(p.cap / 2) : p.cap);
+          let c;
+          if (isToday) c = fixedToday[k];
+          else if (off) c = 0;
+          else c = Math.max(0, Math.round(capDay * (0.55 + r() * 0.45) * (n < TODAY ? 1 : fade)));
+          const pct = off ? 0 : Math.min(100, Math.round(c / capDay * 100));
+          total += c; proBusy[k] += c; proCap[k] += capDay;
+          return { style: 'display:block;height:4px;border-radius:99px;width:' + pct + '%;background:' + p.color + ';' };
+        });
+        count = total + (total === 1 ? ' consulta' : ' consultas');
+        sumAppts += total;
+        if (n < TODAY) {
+          const miss = r() < 0.45 ? (r() < 0.7 ? 1 : 2) : 0;
+          sumMiss += miss; sumDone += total - miss;
+          if (miss) { note = miss + (miss > 1 ? ' faltas' : ' falta'); noteStyle = 'font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:' + t.errSoft + ';color:' + t.errInk + ';'; }
+        } else {
+          const pend = isToday ? 5 : Math.round(r() * (n < 16 ? 6 : 3));
+          sumPend += pend;
+          if (pend) { note = pend + ' a confirmar'; noteStyle = 'font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:' + t.warnSoft + ';color:' + t.warnInk + ';'; }
+        }
+        if (hol) { note = hol[0]; noteStyle = 'font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:' + t.violetSoft + ';color:' + t.violetInk + ';'; }
+        style = base + (isToday
+          ? 'border:2px solid ' + t.primary + ';background:' + t.primarySoft + ';box-shadow:0 12px 24px -16px ' + t.primaryGlow + ';'
+          : 'border:1px solid ' + t.line + ';background:' + (n < TODAY ? t.sunk : t.card) + ';');
+      }
+      cells.push({ n: label, count, bars, hasBars: bars.length > 0, note, noteStyle, numStyle, style,
+        aria: inMonth ? (label + ' de dezembro' + (count ? ', ' + count : '') + (note ? ', ' + note : '')) : 'fora do mês' });
+    }
+    const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((l) => ({ l }));
+    const occAll = Math.round(proBusy.reduce((a, b) => a + b, 0) / proCap.reduce((a, b) => a + b, 0) * 100);
+    const big = (c) => 'font-size:20px;font-weight:700;letter-spacing:-0.03em;color:' + c + ';';
+    const fmt = (v) => v.toLocaleString('pt-BR');
+    const monthStats = [
+      { label: 'Consultas', value: fmt(sumAppts), valueStyle: big(t.ink) },
+      { label: 'Ocupação', value: occAll + '%', valueStyle: big(t.primaryDeep) },
+      { label: 'Faltas até hoje', value: String(sumMiss), valueStyle: big(t.errInk) },
+      { label: 'A confirmar', value: String(sumPend), valueStyle: big(t.warnInk) }
+    ];
+    const proOcc = PRO.map((p, k) => {
+      const pct = Math.round(proBusy[k] / proCap[k] * 100);
+      return { name: p.short, pct: pct + '%', bar: 'display:block;height:6px;border-radius:99px;width:' + pct + '%;background:' + p.color + ';' };
+    });
+    const proLegend = PRO.map((p) => ({ name: p.short, dot: 'width:14px;height:4px;border-radius:99px;background:' + p.color + ';' }));
+    const subs = ['7h de 10h · 2 a confirmar', '7h30 de 9h · 1 a confirmar', '6h de 9h · 1 a confirmar', '4h30 de 6h · 1 a confirmar'];
+    const dayPros = PRO.map((p, k) => ({ ini: p.ini, name: p.name, sub: subs[k], count: fixedToday[k],
+      av: 'width:34px;height:34px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;background:' + p.soft + ';color:' + p.deep + ';' }));
+    const holidays = [24, 25, 26, 31].map((n) => ({ n, name: HOL[n][0], sub: HOL[n][1] }));
+    const proChips = PRO.map((p) => ({ ini: p.ini, name: p.short,
+      dot: 'width:24px;height:24px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;background:' + p.soft + ';color:' + p.deep + ';',
+      style: 'display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 6px;border-radius:99px;border:0;background:' + t.card + ';color:' + t.ink + ';font-size:13px;font-weight:700;box-shadow:' + t.shadow + ';' }));
+    const st = (label, count, color) => ({ label, count,
+      dot: 'width:9px;height:9px;border-radius:99px;background:' + color + ';',
+      style: 'display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid ' + t.lineStrong + ';background:transparent;color:' + t.ink2 + ';font-size:13px;font-weight:600;white-space:nowrap;' });
+    const statusChips = [st('Concluídas', fmt(sumDone), t.ink3), st('Agendadas', fmt(sumAppts - sumDone - sumMiss), t.primary), st('A confirmar', sumPend, t.warn), st('Faltas', sumMiss, t.err)];
+    const btnBase = 'display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;font-size:14px;font-weight:700;';
+    return {
+      t, rail: railGroups(t, 'Agenda'), footIcons: FOOT, proChips, statusChips, weekdays, cells, monthStats, proOcc, proLegend, dayPros, holidays,
+      btnPrimary: btnBase + 'border:0;background:' + t.primary + ';color:' + t.primaryText + ';box-shadow:0 10px 22px -12px ' + t.primaryGlow + ';',
+      btnOutline: btnBase + 'border:0;background:' + t.card + ';color:' + t.ink + ';box-shadow:' + t.shadow + ';',
+      iconBtnRound: 'width:36px;height:36px;border-radius:99px;border:0;background:transparent;color:' + t.ink + ';display:flex;align-items:center;justify-content:center;'
+    };
+  }
+}
+</script>
+</body>
+</html>

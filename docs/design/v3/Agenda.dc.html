@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agenda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:none}
+*{box-sizing:border-box}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 1330px; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; background: {{t.bg}}; color: {{t.ink}}; font-family: Manrope, system-ui, sans-serif; font-size: 14px; font-feature-settings: 'tnum'; -webkit-font-smoothing: antialiased;">
+
+  <!-- Menu recolhido -->
+  <aside aria-label="Menu" style="flex: 0 0 72px; align-self: flex-start; position: sticky; top: 12px; min-height: 1000px; background: {{t.card}}; border-radius: 22px; box-shadow: {{t.shadow}}; padding: 14px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+    <span style="width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(160deg, {{t.primaryBright}} 0%, {{t.primary}} 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px -6px {{t.primaryGlow}};">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 15a7 7 0 0 1 14 0"/><circle cx="12" cy="15" r="1.7" fill="#FFFFFF" stroke="none"/></svg>
+    </span>
+    <button aria-label="Expandir menu" style="width: 32px; height: 26px; border-radius: 8px; border: 0; background: transparent; color: {{t.ink3}}; display: flex; align-items: center; justify-content: center;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button aria-label="Clínica: Sorriso Odontologia, Unidade Centro" title="Sorriso Odontologia · Unidade Centro" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: {{t.warmSoft}}; color: {{t.warmInk}}; font-size: 12px; font-weight: 800;">SO</button>
+    <button aria-label="Buscar" title="Buscar (⌘K)" style="width: 44px; height: 40px; border-radius: 12px; border: 1px solid {{t.line}}; background: transparent; color: {{t.ink2}}; display: flex; align-items: center; justify-content: center;">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0M21 21l-4.3-4.3"/></svg>
+    </button>
+    <nav aria-label="Menu principal" style="display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px;">
+      <sc-for list="{{rail}}" as="g" hint-placeholder-count="4">
+        <span style="width: 28px; height: 1px; background: {{t.line}}; margin: 6px 0;"></span>
+        <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
+          <a href="#" aria-label="{{i.label}}" title="{{i.label}}" style="{{i.style}}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.d}}"/></svg>
+            <sc-if value="{{i.badge}}" hint-placeholder-val="{{ false }}"><span style="{{i.badgeStyle}}">{{i.badge}}</span></sc-if>
+          </a>
+        </sc-for>
+      </sc-for>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 10px; border-top: 1px solid {{t.line}}; width: 44px;">
+      <sc-for list="{{footIcons}}" as="f" hint-placeholder-count="4">
+        <button aria-label="{{f.label}}" title="{{f.label}}" style="width: 40px; height: 38px; border-radius: 11px; border: 0; background: transparent; color: {{t.ink2}}; display: flex; align-items: center; justify-content: center;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.d}}"/></svg>
+        </button>
+      </sc-for>
+    </div>
+  </aside>
+
+  <!-- Conteúdo -->
+  <main style="flex: 1 1 640px; min-width: 0; padding: 10px 4px 24px 6px; display: flex; flex-direction: column; gap: 14px;">
+
+    <!-- Cabeçalho -->
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px;">
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.035em;">Agenda</h1>
+          <span style="font-size: 13.5px; color: {{t.ink2}};">Quarta, 9 de dezembro de 2026</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 99px; background: {{t.card}}; box-shadow: {{t.shadow}};">
+          <button aria-label="Dia anterior" style="{{iconBtnRound}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button style="min-height: 36px; padding: 0 16px; border-radius: 99px; border: 0; background: {{t.sunk}}; color: {{t.ink}}; font-size: 13.5px; font-weight: 700;">Hoje</button>
+          <button aria-label="Próximo dia" style="{{iconBtnRound}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <div role="tablist" aria-label="Visualização" style="display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: {{t.card}}; box-shadow: {{t.shadow}};">
+          <button role="tab" aria-selected="true" style="min-height: 36px; padding: 0 18px; border-radius: 99px; border: 0; background: {{t.ink}}; color: {{t.card}}; font-size: 13.5px; font-weight: 700;">Dia</button>
+          <button role="tab" aria-selected="false" style="min-height: 36px; padding: 0 18px; border-radius: 99px; border: 0; background: transparent; color: {{t.ink2}}; font-size: 13.5px; font-weight: 600;">Semana</button>
+          <button role="tab" aria-selected="false" style="min-height: 36px; padding: 0 18px; border-radius: 99px; border: 0; background: transparent; color: {{t.ink2}}; font-size: 13.5px; font-weight: 600;">Mês</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+        <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; width: 240px; padding: 0 16px; border-radius: 99px; background: {{t.card}}; box-shadow: {{t.shadow}}; color: {{t.ink3}}; font-size: 13.5px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0M21 21l-4.3-4.3"/></svg>
+          <input placeholder="Buscar na agenda" aria-label="Buscar na agenda" style="border: 0; outline: 0; background: transparent; font: inherit; color: {{t.ink}}; flex: 1; min-width: 0;">
+        </label>
+        <button style="{{btnOutline}}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Bloquear horário
+        </button>
+        <button style="{{btnPrimary}}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+          Nova consulta
+        </button>
+      </div>
+    </header>
+
+    <!-- Filtros: dentistas e situações -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+      <sc-for list="{{proChips}}" as="c" hint-placeholder-count="4">
+        <button aria-pressed="true" style="{{c.style}}"><span style="{{c.dot}}">{{c.ini}}</span>{{c.name}}</button>
+      </sc-for>
+      <span style="width: 1px; height: 24px; background: {{t.lineStrong}}; margin: 0 6px;"></span>
+      <sc-for list="{{statusChips}}" as="s" hint-placeholder-count="5">
+        <button style="{{s.style}}"><span style="{{s.dot}}"></span>{{s.label}} <strong style="font-weight: 800; color: {{t.ink}};">{{s.count}}</strong></button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start;">
+
+      <!-- Grade -->
+      <section aria-label="Agenda do dia por dentista" style="flex: 1 1 760px; min-width: 0; background: {{t.card}}; border-radius: 26px; box-shadow: {{t.shadow}}; overflow: hidden;">
+        <div style="overflow-x: auto;">
+          <div style="min-width: 900px;">
+            <div style="display: grid; grid-template-columns: 62px repeat(4, minmax(200px, 1fr)); border-bottom: 1px solid {{t.line}};">
+              <span style="display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; font-size: 11px; font-weight: 700; color: {{t.ink3}};">GMT-3</span>
+              <sc-for list="{{pros}}" as="p" hint-placeholder-count="4">
+                <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 12px; border-left: 1px solid {{t.line}};">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="{{p.avatar}}">{{p.ini}}</span>
+                    <span style="display: flex; flex-direction: column; min-width: 0; flex: 1;">
+                      <span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{p.name}}</span>
+                      <span style="font-size: 12px; color: {{t.ink3}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{p.role}}</span>
+                    </span>
+                    <span title="{{p.count}} consultas" style="flex-shrink: 0; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 99px; background: {{t.sunk}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;">{{p.count}}</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="flex: 1; height: 6px; border-radius: 99px; background: {{t.sunk}}; overflow: hidden;"><span style="{{p.bar}}"></span></span>
+                    <span style="font-size: 11.5px; font-weight: 700; color: {{t.ink2}};">{{p.occ}}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="position: relative; display: grid; grid-template-columns: 62px repeat(4, minmax(200px, 1fr)); padding: 12px 0 16px;">
+              <div style="position: relative; height: {{gridH}};">
+                <sc-for list="{{hours}}" as="h" hint-placeholder-count="12">
+                  <span style="{{h.style}}">{{h.label}}</span>
+                </sc-for>
+              </div>
+              <sc-for list="{{pros}}" as="p" hint-placeholder-count="4">
+                <div style="{{p.colStyle}}">
+                  <sc-for list="{{p.items}}" as="e" hint-placeholder-count="6">
+                    <div style="{{e.style}}">
+                      <sc-if value="{{e.time}}" hint-placeholder-val="{{ true }}">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                          <span style="font-size: 11.5px; font-weight: 700; opacity: 0.8; white-space: nowrap;">{{e.time}}</span>
+                          <sc-if value="{{e.tag}}" hint-placeholder-val="{{ true }}"><span style="{{e.tagStyle}}">{{e.tag}}</span></sc-if>
+                        </div>
+                      </sc-if>
+                      <span style="font-size: 13.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><sc-if value="{{e.inlineTime}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; opacity: 0.8; margin-right: 6px;">{{e.inlineTime}}</span></sc-if>{{e.name}}</span>
+                      <sc-if value="{{e.proc}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; opacity: 0.85;">{{e.proc}}</span></sc-if>
+                      <sc-if value="{{e.extra}}" hint-placeholder-val="{{ false }}"><span style="{{e.extraStyle}}">{{e.extra}}</span></sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+              <div aria-hidden="true" style="position: absolute; left: 50px; right: 0; top: {{nowTop}}; height: 0; border-top: 2px solid {{t.err}}; pointer-events: none;">
+                <span style="position: absolute; left: -48px; top: -11px; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 99px; background: {{t.err}}; color: #FFFFFF;">10:12</span>
+                <span style="position: absolute; left: 6px; top: -6px; width: 10px; height: 10px; border-radius: 99px; background: {{t.err}};"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Painel lateral -->
+      <aside style="flex: 0 1 300px; min-width: 0; position: sticky; top: 12px; display: flex; flex-direction: column; gap: 14px;">
+
+        <section aria-labelledby="sel" style="background: {{t.card}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <h2 id="sel" style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.ink3}};">Selecionada</h2>
+            <span style="white-space: nowrap; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: {{t.infoSoft}}; color: {{t.infoInk}};">Em atendimento</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="width: 46px; height: 46px; border-radius: 15px; background: linear-gradient(160deg, {{t.warmSoft}} 0%, {{t.primarySoft}} 100%); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800;">JP</span>
+            <span style="display: flex; flex-direction: column; gap: 2px;">
+              <span style="font-size: 16px; font-weight: 700; letter-spacing: -0.01em;">João Pedro Lima</span>
+              <span style="font-size: 12.5px; color: {{t.ink3}};">(51) 99812-4410</span>
+            </span>
+          </div>
+          <div style="display: flex; flex-direction: column;">
+            <sc-for list="{{selRows}}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid {{t.line}}; font-size: 13px;">
+                <span style="color: {{t.ink3}};">{{r.k}}</span>
+                <span style="font-weight: 700; text-align: right;">{{r.v}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <span style="{{chipPaid}}">Pago · R$ 380,00</span>
+            <span style="{{chipAllergy}}">Alergia a dipirona</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button style="flex: 1; min-height: 42px; border-radius: 99px; border: 0; background: {{t.primary}}; color: {{t.primaryText}}; font-size: 13.5px; font-weight: 700; box-shadow: 0 10px 22px -12px {{t.primaryGlow}};">Abrir ficha</button>
+            <button style="flex: 1; min-height: 42px; border-radius: 99px; border: 1px solid {{t.lineStrong}}; background: {{t.card}}; color: {{t.ink}}; font-size: 13.5px; font-weight: 700;">Remarcar</button>
+            <button aria-label="Mais ações" style="width: 42px; height: 42px; border-radius: 99px; border: 1px solid {{t.lineStrong}}; background: {{t.card}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+          </div>
+        </section>
+
+        <section aria-labelledby="mes" style="background: {{t.card}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <h2 id="mes" style="margin: 0; font-size: 15px; font-weight: 700;">Dezembro 2026</h2>
+            <div style="display: flex; gap: 2px;">
+              <button aria-label="Mês anterior" style="{{iconBtnSm}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+              <button aria-label="Próximo mês" style="{{iconBtnSm}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center;">
+            <sc-for list="{{weekdays}}" as="w" hint-placeholder-count="7">
+              <span style="font-size: 11px; font-weight: 700; color: {{t.ink3}}; padding: 4px 0;">{{w.l}}</span>
+            </sc-for>
+            <sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+              <button style="{{d.style}}" aria-label="{{d.aria}}">{{d.n}}<span style="{{d.dot}}"></span></button>
+            </sc-for>
+          </div>
+        </section>
+
+        <section aria-labelledby="encaixe" style="background: {{t.card}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 18px; display: flex; flex-direction: column; gap: 4px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+            <h2 id="encaixe" style="margin: 0; font-size: 15px; font-weight: 700;">Lista de espera</h2>
+            <span style="font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: {{t.warmSoft}}; color: {{t.warmInk}};">3</span>
+          </div>
+          <sc-for list="{{waitlist}}" as="w" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid {{t.line}};">
+              <span style="display: flex; flex-direction: column; flex: 1; min-width: 0;">
+                <span style="font-size: 13.5px; font-weight: 600;">{{w.name}}</span>
+                <span style="font-size: 12px; color: {{t.ink3}};">{{w.sub}}</span>
+              </span>
+              <button style="min-height: 34px; padding: 0 12px; border-radius: 99px; border: 1.5px solid {{t.primary}}; background: {{t.card}}; color: {{t.primaryDeep}}; font-size: 12.5px; font-weight: 700;">Encaixar</button>
+            </div>
+          </sc-for>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Tema"},"$preview":{"width":1440,"height":1330}}'>
+const ICON = {
+  hoje: 'M22 12h-4l-3 9L9 3l-3 9H2',
+  agenda: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18',
+  atend: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  conversas: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
+  pacientes: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  crm: 'M3 5h4v14H3zM10 5h4v9h-4zM17 5h4v6h-4z',
+  retornos: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
+  proteses: 'M10 2v7.31M14 9.3V2M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0M5.52 16h12.96',
+  financeiro: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
+  orcamentos: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8',
+  estoque: 'M7.5 4.27l9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7l8.7 5 8.7-5M12 22V12',
+  relatorios: 'M3 3v18h18M18 17V9M13 17V5M8 17v-3',
+  config: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  tv: 'M4 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM17 2l-5 5-5-5',
+  site: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
+  tema: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
+  sair: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'
+};
+function theme(dark) {
+  const base = dark
+    ? { bg: '#0A0E12', card: '#12181D', sunk: '#192127', hover: '#1E272E', line: 'rgba(255,255,255,0.07)', lineStrong: 'rgba(255,255,255,0.16)',
+        ink: '#EEF2F5', ink2: '#B0BAC4', ink3: '#8893A0',
+        primary: '#10B981', primaryBright: '#34D399', primaryDeep: '#A7F3D0', primarySoft: '#10291F', primaryGlow: 'rgba(16,185,129,0.5)', primaryText: '#04281B',
+        info: '#7AA2FF', infoSoft: '#172346', infoInk: '#BFD3FF',
+        warn: '#FB923C', warnSoft: '#33210F', warnInk: '#FDBA74',
+        err: '#F87171', errSoft: '#331719', errInk: '#FCA5A5',
+        warmSoft: '#3A2A12', warmInk: '#FCD34D', violetSoft: '#271D45', violetInk: '#C4B5FD', pink: '#F472B6', pinkSoft: '#3A1530', pinkInk: '#F9A8D4',
+        shadow: '0 0 0 1px rgba(255,255,255,0.04)', shadowSm: '0 0 0 1px rgba(255,255,255,0.06)' }
+    : { bg: '#EDF0F4', card: '#FFFFFF', sunk: '#F4F6F9', hover: '#EEF2F6', line: 'rgba(13,20,36,0.07)', lineStrong: 'rgba(13,20,36,0.14)',
+        ink: '#0D1424', ink2: '#4C566B', ink3: '#636C80',
+        primary: '#00875A', primaryBright: '#12B886', primaryDeep: '#05603F', primarySoft: '#E3F6ED', primaryGlow: 'rgba(0,135,90,0.55)', primaryText: '#FFFFFF',
+        info: '#2563EB', infoSoft: '#E8EFFF', infoInk: '#1D4ED8',
+        warn: '#E07B1A', warnSoft: '#FFF3E6', warnInk: '#B45309',
+        err: '#E02D44', errSoft: '#FFEEF0', errInk: '#B91C3B',
+        warmSoft: '#FFF1D6', warmInk: '#8A5300', violetSoft: '#F1EBFF', violetInk: '#5B21B6', pink: '#DB2777', pinkSoft: '#FCE7F3', pinkInk: '#9D174D',
+        shadow: '0 1px 2px rgba(13,20,36,0.03), 0 10px 28px -16px rgba(13,20,36,0.14)', shadowSm: '0 1px 2px rgba(13,20,36,0.06)' };
+  return base;
+}
+function navGroups(t, active) {
+  const item = (key, label, badge) => ({
+    label, d: ICON[key], badge: badge || '',
+    badgeStyle: 'font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:2px 7px;border-radius:99px;' +
+      (key === active ? 'background:rgba(255,255,255,0.22);color:#FFFFFF;' : 'background:' + t.warmSoft + ';color:' + t.warmInk + ';'),
+    style: 'display:flex;align-items:center;gap:11px;min-height:36px;padding:0 10px;border-radius:11px;font-size:13.5px;' +
+      (key === active
+        ? 'background:' + t.primary + ';color:' + t.primaryText + ';font-weight:700;box-shadow:0 8px 18px -10px ' + t.primaryGlow + ';'
+        : 'color:' + t.ink2 + ';font-weight:500;')
+  });
+  return [
+    { title: 'Operação', items: [item('hoje', 'Painel do dia'), item('agenda', 'Agenda'), item('atend', 'Atendimentos'), item('conversas', 'Conversas', '4')] },
+    { title: 'Pacientes', items: [item('pacientes', 'Pacientes'), item('crm', 'CRM'), item('retornos', 'Retornos', '12'), item('proteses', 'Próteses')] },
+    { title: 'Gestão', items: [item('financeiro', 'Financeiro'), item('orcamentos', 'Orçamentos'), item('estoque', 'Estoque'), item('relatorios', 'Relatórios')] },
+    { title: 'Sistema', items: [item('config', 'Configurações')] }
+  ];
+}
+const FOOT = [['Modo TV da recepção', 'tv'], ['Site da clínica', 'site'], ['Mudar tema', 'tema'], ['Sair', 'sair']].map(([label, k]) => ({ label, d: ICON[k] }));
+
+function railGroups(t, activeLabel) {
+  return navGroups(t, '').map((g) => ({
+    items: g.items.map((i) => {
+      const on = i.label === activeLabel;
+      return {
+        label: i.label, d: i.d, badge: i.badge,
+        badgeStyle: 'position:absolute;top:2px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:99px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid ' + t.card + ';background:' + t.warn + ';color:#FFFFFF;',
+        style: 'position:relative;width:44px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;' +
+          (on ? 'background:' + t.primary + ';color:' + t.primaryText + ';box-shadow:0 8px 18px -10px ' + t.primaryGlow + ';' : 'color:' + t.ink2 + ';')
+      };
+    })
+  }));
+}
+const HOUR = 84;
+const START = 7;
+const END = 19;
+function toMin(s) { const [h, m] = s.split(':').map(Number); return h * 60 + m; }
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const t = theme(dark);
+    const PRO = [
+      { ini: 'AR', name: 'Dra. Ana Ribeiro', role: 'Clínica geral · Cad. 1', color: t.primary, soft: t.primarySoft, deep: t.primaryDeep },
+      { ini: 'BA', name: 'Dr. Bruno Alves', role: 'Endodontia · Cad. 2', color: t.info, soft: t.infoSoft, deep: t.infoInk },
+      { ini: 'CM', name: 'Dra. Carla Mendes', role: 'Ortodontia · Cad. 3', color: t.violetInk, soft: t.violetSoft, deep: t.violetInk },
+      { ini: 'DM', name: 'Dr. Diego Martins', role: 'Estética · Cad. 4', color: t.pink, soft: t.pinkSoft, deep: t.pinkInk }
+    ];
+    const kinds = {
+      done: { bg: t.sunk, ink: t.ink2, bd: '1px solid ' + t.line },
+      now: { bg: t.infoSoft, ink: t.infoInk, bd: '2px solid ' + t.info },
+      ok: { bg: t.primarySoft, ink: t.primaryDeep, bd: '1px solid transparent' },
+      here: { bg: t.violetSoft, ink: t.violetInk, bd: '1px solid transparent' },
+      pend: { bg: t.warnSoft, ink: t.warnInk, bd: '1px dashed ' + t.warn }
+    };
+    const tagS = (ink) => 'font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap;background:' + t.card + ';color:' + ink + ';';
+    const block = (start, end, name, proc, k, tag, extra, selected) => {
+      const top = (toMin(start) - START * 60) / 60 * HOUR + 2;
+      const h = (toMin(end) - toMin(start)) / 60 * HOUR - 4;
+      const dur = toMin(end) - toMin(start);
+      const pad = dur <= 30 ? '0 11px' : dur <= 45 ? '0 11px' : '9px 12px';
+      const box = 'position:absolute;left:6px;right:6px;top:' + top + 'px;height:' + h + 'px;border-radius:14px;padding:' + pad + ';display:flex;flex-direction:column;gap:2px;overflow:hidden;' + (dur <= 45 ? 'justify-content:center;' : '');
+      const compact = dur <= 30;
+      const base = { time: compact ? '' : start + '–' + end, inlineTime: compact ? start : '', name, proc: dur <= 45 ? '' : proc, tag: '', tagStyle: '', extra: '', extraStyle: '' };
+      if (k === 'block') {
+        return { ...base, style: box + 'color:' + t.ink2 + ';background:repeating-linear-gradient(135deg,' + t.sunk + ' 0 7px,' + t.card + ' 7px 14px);border:1px dashed ' + t.lineStrong + ';' };
+      }
+      if (k === 'off') {
+        return { ...base, time: '', inlineTime: '', name: '', proc: '', extra: 'Fora do expediente', extraStyle: 'margin:auto;font-size:12px;font-weight:700;color:' + t.ink3 + ';',
+          style: box + 'left:0;right:0;border-radius:0;background:repeating-linear-gradient(135deg,' + t.sunk + ' 0 10px,transparent 10px 20px);' };
+      }
+      const c = kinds[k];
+      const sel = selected ? 'box-shadow:0 0 0 3px ' + t.card + ',0 0 0 5px ' + t.ink + ',0 14px 28px -14px rgba(13,20,36,0.45);z-index:2;' : '';
+      return { ...base, tag: tag || '', tagStyle: tagS(c.ink),
+        extra: dur >= 75 && extra ? extra : '', extraStyle: 'align-self:flex-start;margin-top:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:' + t.card + ';color:' + c.ink + ';',
+        style: box + 'background:' + c.bg + ';color:' + c.ink + ';border:' + c.bd + ';' + sel };
+    };
+    const data = [
+      [
+        ['07:30', '08:00', 'Helena Prado', 'Limpeza', 'done', 'Pago'],
+        ['08:00', '08:45', 'Mariana Souza', 'Limpeza', 'done', 'Pago'],
+        ['09:00', '10:00', 'Ana Clara Rocha', 'Avaliação', 'done', 'Pago'],
+        ['10:30', '11:15', 'Roberto Teixeira', 'Retorno', 'ok', 'R$ 150'],
+        ['11:30', '12:00', 'Luiza Martins', 'Clareamento', 'pend'],
+        ['12:00', '13:30', 'Almoço', 'Horário bloqueado', 'block'],
+        ['13:30', '14:30', 'Fernanda Lopes', 'Restauração no 24', 'ok'],
+        ['14:30', '15:00', 'Tiago Moura', 'Avaliação', 'pend', '1ª'],
+        ['15:30', '16:30', 'Patrícia Gomes', 'Clareamento · sessão 2', 'ok', 'Pago'],
+        ['17:00', '17:45', 'Marcos Vieira', 'Limpeza', 'ok']
+      ],
+      [
+        ['08:30', '09:30', 'Paulo Henrique', 'Canal · sessão 2', 'done', 'Pago'],
+        ['10:00', '11:00', 'João Pedro Lima', 'Restauração no 36', 'now', 'Pago', '', true],
+        ['11:00', '12:30', 'Carlos Henrique', 'Implante · etapa 2', 'ok', '', 'Guia cirúrgico pronto'],
+        ['12:30', '14:00', 'Almoço', 'Horário bloqueado', 'block'],
+        ['14:00', '15:30', 'Renata Duarte', 'Canal · sessão 1', 'ok', 'Pago', 'Raio-X anexado'],
+        ['16:00', '17:00', 'Eduardo Nunes', 'Extração de siso', 'pend'],
+        ['17:30', '18:30', 'Reunião com laboratório', 'Horário bloqueado', 'block']
+      ],
+      [
+        ['08:00', '09:00', 'Curso interno', 'Horário bloqueado', 'block'],
+        ['09:30', '10:00', 'Sofia Nunes', 'Manutenção ortodôntica', 'here', 'Pago'],
+        ['10:15', '11:00', 'Beatriz Carvalho', 'Avaliação', 'here', '1ª'],
+        ['11:30', '12:30', 'Gustavo Ramos', 'Prótese · prova', 'pend'],
+        ['13:00', '14:00', 'Almoço', 'Horário bloqueado', 'block'],
+        ['14:00', '14:30', 'Lucas Prado', 'Manutenção', 'ok'],
+        ['14:30', '15:00', 'Júlia Prado', 'Manutenção', 'ok'],
+        ['15:00', '15:30', 'Pedro Alves', 'Manutenção', 'ok', 'Pago'],
+        ['16:00', '17:00', 'Camila Reis', 'Instalação de aparelho', 'ok', 'Pago']
+      ],
+      [
+        ['07:00', '13:00', '', '', 'off'],
+        ['13:00', '14:30', 'Vanessa Lima', 'Lentes · prova', 'ok', 'Pago', 'Moldagem do laboratório'],
+        ['15:00', '16:00', 'Ricardo Souza', 'Implante · avaliação', 'pend', '1ª'],
+        ['16:30', '18:00', 'Aline Castro', 'Facetas em resina', 'ok', '', 'Sinal pago · R$ 500'],
+        ['18:00', '18:30', 'Bruno Costa', 'Retorno', 'ok']
+      ]
+    ];
+    const nowMin = toMin('10:12');
+    const nowTop = (nowMin - START * 60) / 60 * HOUR + 12;
+    const past = (nowMin - START * 60) / 60 * HOUR;
+    const halfLine = dark ? 'rgba(255,255,255,0.03)' : 'rgba(13,20,36,0.035)';
+    const lines2 = 'repeating-linear-gradient(to bottom,' + t.line + ' 0 1px,transparent 1px ' + (HOUR / 2) + 'px,' + halfLine + ' ' + (HOUR / 2) + 'px ' + (HOUR / 2 + 1) + 'px,transparent ' + (HOUR / 2 + 1) + 'px ' + HOUR + 'px)';
+    const pastShade = 'linear-gradient(to bottom,' + (dark ? 'rgba(255,255,255,0.025)' : 'rgba(13,20,36,0.025)') + ' 0 ' + past + 'px,transparent ' + past + 'px)';
+    const occ = ['7h de 10h', '7h30 de 9h', '6h de 9h', '4h30 de 6h'];
+    const occPct = [70, 83, 67, 75];
+    const pros = PRO.map((p, i) => ({
+      ...p,
+      count: data[i].filter((r) => r[4] !== 'block' && r[4] !== 'off').length,
+      avatar: 'width:36px;height:36px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:' + p.soft + ';color:' + p.deep + ';',
+      bar: 'display:block;height:6px;border-radius:99px;width:' + occPct[i] + '%;background:' + p.color + ';',
+      occ: occ[i],
+      colStyle: 'position:relative;height:' + ((END - START) * HOUR) + 'px;border-left:1px solid ' + t.line + ';background-image:' + pastShade + ',' + lines2 + ';',
+      items: data[i].map((r) => block(...r))
+    }));
+    const hours = [];
+    for (let h = START; h <= END; h++) {
+      hours.push({ label: String(h).padStart(2, '0') + ':00', style: 'position:absolute;left:0;right:12px;text-align:right;top:' + ((h - START) * HOUR - 7) + 'px;font-size:11.5px;font-weight:600;color:' + t.ink3 + ';' });
+    }
+    const proChips = PRO.map((p) => ({ ini: p.ini, name: p.name.split(' ').slice(0, 2).join(' '),
+      dot: 'width:24px;height:24px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;background:' + p.soft + ';color:' + p.deep + ';',
+      style: 'display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 6px;border-radius:99px;border:0;background:' + t.card + ';color:' + t.ink + ';font-size:13px;font-weight:700;box-shadow:' + t.shadow + ';' }));
+    const st = (label, count, color, bd) => ({ label, count,
+      dot: 'width:9px;height:9px;border-radius:99px;background:' + color + ';',
+      style: 'display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid ' + t.lineStrong + ';background:transparent;color:' + t.ink2 + ';font-size:13px;font-weight:600;white-space:nowrap;' });
+    const statusChips = [
+      st('Concluídas', 4, t.ink3),
+      st('Em atendimento', 1, t.info),
+      st('Na clínica', 2, t.violetInk),
+      st('Confirmadas', 13, t.primary),
+      st('A confirmar', 5, t.warn)
+    ];
+    const selRows = [
+      { k: 'Horário', v: '10:00–11:00 · 60 min' },
+      { k: 'Procedimento', v: 'Restauração no 36' },
+      { k: 'Dentista', v: 'Dr. Bruno · Cadeira 2' },
+      { k: 'Chegou', v: '09:52 · esperou 13 min' }
+    ];
+    const weekdays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((l) => ({ l }));
+    const busy = { 1: 1, 2: 2, 3: 2, 4: 1, 7: 2, 8: 2, 9: 3, 10: 2, 11: 1, 14: 1, 15: 2, 16: 1, 17: 2, 18: 1 };
+    const days = [];
+    for (let i = 0; i < 35; i++) {
+      const n = i - 1;
+      const inMonth = n >= 1 && n <= 31;
+      const label = inMonth ? n : (n < 1 ? 30 + n : n - 31);
+      const sel = n === 9;
+      const dotC = busy[n] === 3 ? t.err : busy[n] === 2 ? t.warn : t.primary;
+      days.push({
+        n: label, aria: (inMonth ? label + ' de dezembro' : 'fora do mês'),
+        style: 'position:relative;height:34px;border-radius:11px;border:0;font-size:12.5px;font-weight:' + (sel ? '800' : '600') + ';' +
+          (sel ? 'background:' + t.primary + ';color:' + t.primaryText + ';box-shadow:0 8px 16px -10px ' + t.primaryGlow + ';' : 'background:transparent;color:' + (inMonth ? t.ink : t.ink3) + ';' + (inMonth ? '' : 'opacity:0.45;')),
+        dot: 'position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:4px;height:4px;border-radius:99px;background:' + (sel ? '#FFFFFF' : dotC) + ';' + (inMonth && busy[n] ? '' : 'display:none;')
+      });
+    }
+    const waitlist = [
+      { name: 'Helena Prado', sub: 'Quer antecipar · qualquer manhã' },
+      { name: 'Otávio Lima', sub: 'Dor no 47 · urgência' },
+      { name: 'Cíntia Barros', sub: 'Limpeza · depois das 17h' }
+    ];
+    const chip = (bg, ink) => 'display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:' + bg + ';color:' + ink + ';';
+    const btnBase = 'display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;font-size:14px;font-weight:700;';
+    return {
+      t, rail: railGroups(t, 'Agenda'), footIcons: FOOT, proChips, statusChips, pros, hours,
+      gridH: ((END - START) * HOUR) + 'px', nowTop: nowTop + 'px', selRows, weekdays, days, waitlist,
+      chipPaid: chip(t.primarySoft, t.primaryDeep), chipAllergy: chip(t.errSoft, t.errInk),
+      btnPrimary: btnBase + 'border:0;background:' + t.primary + ';color:' + t.primaryText + ';box-shadow:0 10px 22px -12px ' + t.primaryGlow + ';',
+      btnOutline: btnBase + 'border:0;background:' + t.card + ';color:' + t.ink + ';box-shadow:' + t.shadow + ';',
+      iconBtnRound: 'width:36px;height:36px;border-radius:99px;border:0;background:transparent;color:' + t.ink + ';display:flex;align-items:center;justify-content:center;',
+      iconBtnSm: 'width:30px;height:30px;border-radius:9px;border:0;background:transparent;color:' + t.ink2 + ';display:flex;align-items:center;justify-content:center;'
+    };
+  }
+}
+</script>
+</body>
+</html>

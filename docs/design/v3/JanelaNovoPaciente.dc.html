@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Novo paciente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+*{box-sizing:border-box}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; min-height: 1120px; background: {{t.bg}}; color: {{t.ink}}; font-family: Manrope, system-ui, sans-serif; font-size: 14px; font-feature-settings: 'tnum'; -webkit-font-smoothing: antialiased;">
+
+  <!-- Tela por trás (esboço) -->
+  <div aria-hidden="true" style="position: absolute; inset: 0; display: flex; gap: 12px; padding: 12px;">
+    <span style="flex: 0 0 232px; height: 960px; border-radius: 22px; background: {{t.card}};"></span>
+    <span style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 18px 10px;">
+      <span style="width: 280px; height: 30px; border-radius: 10px; background: {{t.card}};"></span>
+      <span style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;"><span style="height: 150px; border-radius: 24px; background: {{t.card}};"></span><span style="height: 150px; border-radius: 24px; background: {{t.card}};"></span><span style="height: 150px; border-radius: 24px; background: {{t.card}};"></span><span style="height: 150px; border-radius: 24px; background: {{t.card}};"></span></span>
+      <span style="flex: 1; border-radius: 26px; background: {{t.card}};"></span>
+    </span>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: {{t.backdrop}};"></div>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="np" style="position: absolute; top: 12px; right: 12px; bottom: 12px; width: min(620px, calc(100% - 24px)); background: {{t.card}}; border-radius: 28px; box-shadow: -30px 0 80px -30px rgba(13,20,36,0.5); display: flex; flex-direction: column; overflow: hidden;">
+    <div style="padding: 26px 28px 16px; display: flex; flex-direction: column; gap: 16px; border-bottom: 1px solid {{t.line}};">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+        <span style="display: flex; flex-direction: column; gap: 4px;">
+          <h2 id="np" style="margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.025em;">Novo paciente</h2>
+          <span style="font-size: 13.5px; color: {{t.ink3}};">Só o nome e o celular são obrigatórios. O resto dá para completar depois.</span>
+        </span>
+        <button aria-label="Fechar" style="{{closeBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+
+      <nav aria-label="Seções" style="display: flex; flex-wrap: wrap; gap: 6px;">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+          <a href="#" style="{{s.style}}"><span style="{{s.numStyle}}">{{s.n}}</span>{{s.label}}</a>
+        </sc-for>
+      </nav>
+    </div>
+
+    <div style="flex: 1; overflow: hidden; padding: 22px 28px; display: flex; flex-direction: column; gap: 26px;">
+      <section aria-labelledby="dp" style="display: flex; flex-direction: column; gap: 14px;">
+        <h3 id="dp" style="margin: 0; font-size: 16px; font-weight: 700;">Dados pessoais</h3>
+        <label style="display: flex; flex-direction: column; gap: 7px;">
+          <span style="{{label}}">Nome completo <span style="color: {{t.errInk}};">*</span></span>
+          <span style="{{fieldFocus}}"><input value="Larissa Weber" style="border: 0; outline: 0; background: transparent; color: inherit; flex: 1; min-width: 0;"></span>
+        </label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <label style="display: flex; flex-direction: column; gap: 7px;"><span style="{{label}}">CPF</span><span style="{{field}}">042.118.930-55</span></label>
+          <label style="display: flex; flex-direction: column; gap: 7px;"><span style="{{label}}">Data de nascimento</span><span style="{{field}}justify-content: space-between;">14/03/2004 <span style="font-size: 12px; font-weight: 700; color: {{t.ink3}};">22 anos</span></span></label>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 7px;">
+          <span style="{{label}}">Gênero</span>
+          <div role="radiogroup" aria-label="Gênero" style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <sc-for list="{{genders}}" as="g" hint-placeholder-count="4">
+              <button role="radio" aria-checked="{{g.on}}" style="{{g.style}}">{{g.l}}</button>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="ct" style="display: flex; flex-direction: column; gap: 14px;">
+        <h3 id="ct" style="margin: 0; font-size: 16px; font-weight: 700;">Contato</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <label style="display: flex; flex-direction: column; gap: 7px;"><span style="{{label}}">Celular <span style="color: {{t.errInk}};">*</span></span><span style="{{field}}">(51) 98877-3051</span></label>
+          <label style="display: flex; flex-direction: column; gap: 7px;"><span style="{{label}}">E-mail</span><span style="{{field}}color: {{t.ink3}};">nome@email.com</span></label>
+        </div>
+        <label style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600;"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: {{t.primary}};">O celular também é WhatsApp</label>
+      </section>
+
+      <section aria-labelledby="sa" style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: {{t.errSoft}};">
+        <span style="display: flex; flex-direction: column; gap: 3px;">
+          <h3 id="sa" style="margin: 0; font-size: 16px; font-weight: 700; color: {{t.errInk}};">Saúde e alertas</h3>
+          <span style="font-size: 12.5px; color: {{t.ink2}};">Vai para a anamnese e aparece em vermelho no topo da ficha.</span>
+        </span>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <sc-for list="{{alerts}}" as="a" hint-placeholder-count="6">
+            <button aria-pressed="{{a.on}}" style="{{a.style}}">{{a.l}}</button>
+          </sc-for>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 7px;"><span style="{{label}}">Alergia a quê?</span><span style="{{field}}background: {{t.card}};">Dipirona</span></label>
+      </section>
+
+      <section aria-labelledby="og" style="display: flex; flex-direction: column; gap: 10px;">
+        <h3 id="og" style="margin: 0; font-size: 16px; font-weight: 700;">Como conheceu a clínica</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <sc-for list="{{origins}}" as="o" hint-placeholder-count="5">
+            <button aria-pressed="{{o.on}}" style="{{o.style}}">{{o.l}}</button>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+
+    <div style="padding: 16px 28px 22px; border-top: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 14px; background: {{t.card}};">
+      <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; color: {{t.ink2}}; line-height: 1.45;"><input type="checkbox" checked style="width: 18px; height: 18px; margin: 0; accent-color: {{t.primary}}; flex-shrink: 0;">O paciente concorda com o uso dos dados para o atendimento (LGPD).</label>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: {{t.ink3}};"><span style="{{kbd}}">Ctrl</span>+<span style="{{kbd}}">Enter</span> salva</span>
+        <span style="display: flex; flex-wrap: wrap; gap: 8px;"><button style="{{k.btnLine}}">Salvar e agendar</button><button style="{{k.btnPrimary}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Salvar paciente</button></span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Tema"},"$preview":{"width":1440,"height":1120}}'>
+const ICON = {
+  hoje: 'M22 12h-4l-3 9L9 3l-3 9H2',
+  agenda: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18',
+  atend: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  conversas: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
+  pacientes: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  crm: 'M3 5h4v14H3zM10 5h4v9h-4zM17 5h4v6h-4z',
+  retornos: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
+  proteses: 'M10 2v7.31M14 9.3V2M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0M5.52 16h12.96',
+  financeiro: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
+  orcamentos: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8',
+  estoque: 'M7.5 4.27l9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7l8.7 5 8.7-5M12 22V12',
+  relatorios: 'M3 3v18h18M18 17V9M13 17V5M8 17v-3',
+  config: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  tv: 'M4 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM17 2l-5 5-5-5',
+  site: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
+  tema: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
+  sair: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'
+};
+function theme(dark) {
+  const base = dark
+    ? { bg: '#0A0E12', card: '#12181D', sunk: '#192127', hover: '#1E272E', line: 'rgba(255,255,255,0.07)', lineStrong: 'rgba(255,255,255,0.16)',
+        ink: '#EEF2F5', ink2: '#B0BAC4', ink3: '#8893A0',
+        primary: '#10B981', primaryBright: '#34D399', primaryDeep: '#A7F3D0', primarySoft: '#10291F', primaryGlow: 'rgba(16,185,129,0.5)', primaryText: '#04281B',
+        info: '#7AA2FF', infoSoft: '#172346', infoInk: '#BFD3FF',
+        warn: '#FB923C', warnSoft: '#33210F', warnInk: '#FDBA74',
+        err: '#F87171', errSoft: '#331719', errInk: '#FCA5A5',
+        warmSoft: '#3A2A12', warmInk: '#FCD34D', violetSoft: '#271D45', violetInk: '#C4B5FD', pink: '#F472B6', pinkSoft: '#3A1530', pinkInk: '#F9A8D4',
+        shadow: '0 0 0 1px rgba(255,255,255,0.04)', shadowSm: '0 0 0 1px rgba(255,255,255,0.06)', backdrop: 'rgba(3,5,10,0.66)' }
+    : { bg: '#EDF0F4', card: '#FFFFFF', sunk: '#F4F6F9', hover: '#EEF2F6', line: 'rgba(13,20,36,0.07)', lineStrong: 'rgba(13,20,36,0.14)',
+        ink: '#0D1424', ink2: '#4C566B', ink3: '#636C80',
+        primary: '#00875A', primaryBright: '#12B886', primaryDeep: '#05603F', primarySoft: '#E3F6ED', primaryGlow: 'rgba(0,135,90,0.55)', primaryText: '#FFFFFF',
+        info: '#2563EB', infoSoft: '#E8EFFF', infoInk: '#1D4ED8',
+        warn: '#E07B1A', warnSoft: '#FFF3E6', warnInk: '#B45309',
+        err: '#E02D44', errSoft: '#FFEEF0', errInk: '#B91C3B',
+        warmSoft: '#FFF1D6', warmInk: '#8A5300', violetSoft: '#F1EBFF', violetInk: '#5B21B6', pink: '#DB2777', pinkSoft: '#FCE7F3', pinkInk: '#9D174D',
+        shadow: '0 1px 2px rgba(13,20,36,0.03), 0 10px 28px -16px rgba(13,20,36,0.14)', shadowSm: '0 1px 2px rgba(13,20,36,0.06)', backdrop: 'rgba(10,16,32,0.46)' };
+  return base;
+}
+function navGroups(t, active) {
+  const item = (key, label, badge) => ({
+    label, d: ICON[key], badge: badge || '',
+    badgeStyle: 'font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:2px 7px;border-radius:99px;' +
+      (key === active ? 'background:rgba(255,255,255,0.22);color:#FFFFFF;' : 'background:' + t.warmSoft + ';color:' + t.warmInk + ';'),
+    style: 'display:flex;align-items:center;gap:11px;min-height:36px;padding:0 10px;border-radius:11px;font-size:13.5px;' +
+      (key === active
+        ? 'background:' + t.primary + ';color:' + t.primaryText + ';font-weight:700;box-shadow:0 8px 18px -10px ' + t.primaryGlow + ';'
+        : 'color:' + t.ink2 + ';font-weight:500;')
+  });
+  return [
+    { title: 'Operação', items: [item('hoje', 'Painel do dia'), item('agenda', 'Agenda'), item('atend', 'Atendimentos'), item('conversas', 'Conversas', '4')] },
+    { title: 'Pacientes', items: [item('pacientes', 'Pacientes'), item('crm', 'CRM'), item('retornos', 'Retornos', '12'), item('proteses', 'Próteses')] },
+    { title: 'Gestão', items: [item('financeiro', 'Financeiro'), item('orcamentos', 'Orçamentos'), item('estoque', 'Estoque'), item('relatorios', 'Relatórios')] },
+    { title: 'Sistema', items: [item('config', 'Configurações')] }
+  ];
+}
+const FOOT = [['Modo TV da recepção', 'tv'], ['Site da clínica', 'site'], ['Mudar tema', 'tema'], ['Sair', 'sair']].map(([label, k]) => ({ label, d: ICON[k] }));
+
+function kit(t) {
+  const btnBase = 'display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;font-size:14px;font-weight:700;';
+  return {
+    pill: (bg, ink) => 'display:inline-flex;align-items:center;gap:5px;flex-shrink:0;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;background:' + bg + ';color:' + ink + ';',
+    av: (i, size) => {
+      const AV = [[t.primarySoft, t.primaryDeep], [t.infoSoft, t.infoInk], [t.violetSoft, t.violetInk], [t.warmSoft, t.warmInk], [t.pinkSoft, t.pinkInk]];
+      const s = size || 38;
+      return 'width:' + s + 'px;height:' + s + 'px;border-radius:' + Math.round(s * 0.32) + 'px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:' + Math.round(s * 0.33) + 'px;font-weight:800;background:' + AV[i % 5][0] + ';color:' + AV[i % 5][1] + ';';
+    },
+    ini: (name) => name.replace(/^(Dra?\.)\s/, '').split(' ').map((w) => w[0]).slice(0, 2).join(''),
+    btnPrimary: btnBase + 'border:0;background:' + t.primary + ';color:' + t.primaryText + ';box-shadow:0 10px 22px -12px ' + t.primaryGlow + ';',
+    btnOutline: btnBase + 'border:0;background:' + t.card + ';color:' + t.ink + ';box-shadow:' + t.shadow + ';',
+    btnLine: btnBase + 'border:1px solid ' + t.lineStrong + ';background:' + t.card + ';color:' + t.ink + ';',
+    btnSm: 'display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid ' + t.lineStrong + ';background:' + t.card + ';color:' + t.ink + ';font-size:13px;font-weight:700;',
+    btnSmPrimary: 'display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:99px;border:0;background:' + t.primary + ';color:' + t.primaryText + ';font-size:13px;font-weight:700;',
+    btnSmGreen: 'display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border-radius:99px;border:1.5px solid ' + t.primary + ';background:' + t.card + ';color:' + t.primaryDeep + ';font-size:12.5px;font-weight:700;',
+    iconBtn: 'width:38px;height:38px;border-radius:12px;border:0;background:transparent;color:' + t.ink2 + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;',
+    tabs: (list, active) => list.map(([label, count]) => {
+      const on = label === active;
+      return { label, count: count || '', sel: on ? 'true' : 'false',
+        countStyle: 'font-size:12px;font-weight:800;' + (on ? 'opacity:0.7;' : 'color:' + t.ink3 + ';'),
+        style: 'display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:700;border:0;' +
+          (on ? 'background:' + t.ink + ';color:' + t.card + ';' : 'background:transparent;color:' + t.ink2 + ';') };
+    })
+  };
+}
+
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const t = theme(dark);
+    const k = kit(t);
+    const field = 'display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:' + t.sunk + ';border:1px solid transparent;font-size:14px;color:' + t.ink + ';';
+    const fieldFocus = 'display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:' + t.card + ';border:1.5px solid ' + t.primary + ';box-shadow:0 0 0 4px ' + t.primarySoft + ';font-size:14px;color:' + t.ink + ';';
+    const label = 'font-size:13px;font-weight:700;color:' + t.ink2 + ';';
+    const chipOn = 'display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:700;border:0;background:' + t.ink + ';color:' + t.card + ';';
+    const chipOff = 'display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid ' + t.lineStrong + ';background:' + t.card + ';color:' + t.ink2 + ';';
+    const dialog = 'background:' + t.card + ';border-radius:28px;box-shadow:0 40px 90px -30px rgba(13,20,36,0.55);display:flex;flex-direction:column;';
+    const closeBtn = 'width:40px;height:40px;flex-shrink:0;border-radius:99px;border:1px solid ' + t.lineStrong + ';background:' + t.card + ';color:' + t.ink + ';display:flex;align-items:center;justify-content:center;';
+    const kbd = 'font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:' + t.sunk + ';color:' + t.ink2 + ';border:1px solid ' + t.line + ';';
+    const base = { t, k, field, fieldFocus, label, chipOn, chipOff, dialog, closeBtn, kbd };
+
+    const S = ['Dados', 'Contato', 'Endereço', 'Saúde', 'Origem'];
+    const steps = S.map((label, i) => ({ label, n: i + 1,
+      numStyle: 'width:20px;height:20px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;' + (i === 0 ? 'background:rgba(255,255,255,0.2);' : i < 2 ? 'background:' + t.primarySoft + ';color:' + t.primaryDeep + ';' : 'background:' + t.sunk + ';color:' + t.ink3 + ';'),
+      style: 'display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px 0 7px;border-radius:99px;font-size:12.5px;font-weight:700;' + (i === 0 ? 'background:' + t.ink + ';color:' + t.card + ';' : 'background:transparent;color:' + t.ink2 + ';box-shadow:inset 0 0 0 1px ' + t.lineStrong + ';') }));
+    const pick = (list, sel, onStyle) => list.map((l) => ({ l, on: sel.includes(l) ? 'true' : 'false', style: sel.includes(l) ? onStyle : chipOff }));
+    const genders = pick(['Feminino', 'Masculino', 'Outro', 'Prefere não informar'], ['Feminino'], chipOn);
+    const redOn = 'display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border-radius:99px;font-size:13px;font-weight:700;border:0;background:' + t.err + ';color:#FFFFFF;';
+    const alerts = pick(['Alergia', 'Diabetes', 'Pressão alta', 'Problema cardíaco', 'Usa anticoagulante', 'Gestante'], ['Alergia'], redOn).map((a) => a.on === 'true' ? a : { ...a, style: chipOff + 'background:' + t.card + ';min-height:38px;' });
+    const origins = pick(['Indicação', 'Instagram', 'Google', 'Site', 'Outro'], ['Instagram'], chipOn);
+    return { ...base, steps, genders, alerts, origins };
+
+  }
+}
+</script>
+</body>
+</html>

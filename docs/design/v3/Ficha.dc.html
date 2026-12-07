@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ficha do paciente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:none}
+*{box-sizing:border-box}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 1600px; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; background: {{t.bg}}; color: {{t.ink}}; font-family: Manrope, system-ui, sans-serif; font-size: 14px; font-feature-settings: 'tnum'; -webkit-font-smoothing: antialiased;">
+
+  <!-- Lateral flutuante -->
+  <aside style="flex: 0 0 232px; max-width: 100%; align-self: flex-start; position: sticky; top: 12px; min-height: 980px; background: {{t.card}}; border-radius: 22px; box-shadow: {{t.shadow}}; padding: 16px 12px 12px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 2px 6px;">
+      <span style="width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(160deg, {{t.primaryBright}} 0%, {{t.primary}} 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px -6px {{t.primaryGlow}};">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 15a7 7 0 0 1 14 0"/><circle cx="12" cy="15" r="1.7" fill="#FFFFFF" stroke="none"/></svg>
+      </span>
+      <span style="font-weight: 700; font-size: 18px; letter-spacing: -0.03em; flex: 1;">Arcada</span>
+      <button aria-label="Recolher menu" style="width: 32px; height: 32px; border-radius: 9px; border: 0; background: transparent; color: {{t.ink3}}; display: flex; align-items: center; justify-content: center;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+    </div>
+
+    <button style="display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 7px 9px; border-radius: 14px; border: 0; background: {{t.sunk}}; color: {{t.ink}}; text-align: left;">
+      <span style="width: 30px; height: 30px; border-radius: 9px; background: {{t.warmSoft}}; color: {{t.warmInk}}; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; flex-shrink: 0;">SO</span>
+      <span style="display: flex; flex-direction: column; flex: 1; min-width: 0;">
+        <span style="font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Sorriso Odontologia</span>
+        <span style="font-size: 11.5px; color: {{t.ink3}}; white-space: nowrap;">Unidade Centro</span>
+      </span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+
+    <label style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; border-radius: 11px; border: 1px solid {{t.line}}; color: {{t.ink3}}; font-size: 13px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0M21 21l-4.3-4.3"/></svg>
+      <input placeholder="Buscar" aria-label="Buscar no sistema" style="border: 0; outline: 0; background: transparent; font: inherit; color: {{t.ink}}; flex: 1; min-width: 0;">
+      <span style="font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: {{t.sunk}}; color: {{t.ink2}};">⌘K</span>
+    </label>
+
+    <div role="tablist" aria-label="Visão do sistema" style="display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: {{t.sunk}};">
+      <button role="tab" aria-selected="true" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; border-radius: 9px; border: 0; background: {{t.card}}; color: {{t.ink}}; font-size: 12.5px; font-weight: 700; box-shadow: {{t.shadowSm}};"><span style="width: 7px; height: 7px; border-radius: 99px; background: {{t.primary}};"></span>Recepção</button>
+      <button role="tab" aria-selected="false" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; border-radius: 9px; border: 0; background: transparent; color: {{t.ink2}}; font-size: 12.5px; font-weight: 600;"><span style="width: 7px; height: 7px; border-radius: 99px; background: {{t.info}};"></span>Dentista</button>
+    </div>
+
+    <nav aria-label="Menu principal" style="display: flex; flex-direction: column; gap: 12px; margin-top: 4px;">
+      <sc-for list="{{nav}}" as="g" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 1px;">
+          <span style="font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: {{t.ink3}}; padding: 0 10px 5px;">{{g.title}}</span>
+          <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
+            <a href="#" style="{{i.style}}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.d}}"/></svg>
+              <span style="flex: 1;">{{i.label}}</span>
+              <sc-if value="{{i.badge}}" hint-placeholder-val="{{ false }}"><span style="{{i.badgeStyle}}">{{i.badge}}</span></sc-if>
+            </a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+
+    <div style="margin-top: auto; display: flex; justify-content: space-between; padding: 10px 6px 0; border-top: 1px solid {{t.line}};">
+      <sc-for list="{{footIcons}}" as="f" hint-placeholder-count="4">
+        <button aria-label="{{f.label}}" title="{{f.label}}" style="width: 38px; height: 38px; border-radius: 11px; border: 0; background: transparent; color: {{t.ink2}}; display: flex; align-items: center; justify-content: center;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.d}}"/></svg>
+        </button>
+      </sc-for>
+    </div>
+  </aside>
+
+  <!-- Conteúdo -->
+  <main style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column;">
+    <div style="flex: 1; background: {{t.card}}; border-radius: 26px; box-shadow: {{t.shadow}}; display: flex; flex-direction: column; overflow: hidden;">
+
+      <!-- Cabeçalho -->
+      <header style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 26px 28px 18px;">
+        <div style="display: flex; gap: 18px; align-items: center; min-width: 0;">
+          <span style="width: 68px; height: 68px; border-radius: 22px; background: linear-gradient(160deg, {{t.warmSoft}} 0%, {{t.primarySoft}} 100%); color: {{t.ink}}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; flex-shrink: 0;">JP</span>
+          <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;">
+            <h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.035em;">João Pedro Lima</h1>
+            <span style="font-size: 13.5px; color: {{t.ink2}};">41 anos · (51) 99812-4410 · joao.lima@email.com · CPF 389.210.440-17</span>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+              <span style="font-size: 13px; font-weight: 600; color: {{t.ink2}};">Etapa:</span>
+              <button style="display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid {{t.lineStrong}}; background: {{t.card}}; color: {{t.ink}}; font-size: 13px; font-weight: 700;">Em tratamento
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <sc-for list="{{tags}}" as="g" hint-placeholder-count="3">
+                <span style="{{g.style}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.d}}"/></svg>{{g.label}}</span>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button style="{{btnOutline}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Voltar para a agenda
+          </button>
+          <button style="{{btnOutline}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+            WhatsApp
+          </button>
+        </div>
+      </header>
+
+      <!-- Abas -->
+      <nav aria-label="Seções da ficha" style="display: flex; gap: 2px; padding: 0 20px; border-bottom: 1px solid {{t.line}}; overflow-x: auto;">
+        <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="8">
+          <a href="#" style="{{tab.style}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tab.d}}"/></svg>{{tab.label}}</a>
+        </sc-for>
+      </nav>
+
+      <div style="display: flex; flex-wrap: wrap; flex: 1;">
+
+        <!-- Coluna principal -->
+        <div style="flex: 2 1 620px; min-width: 0; padding: 24px 28px 28px; display: flex; flex-direction: column; gap: 26px;">
+
+          <section aria-label="Resumo" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+            <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+              <div style="background: {{t.sunk}}; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;">
+                <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.ink3}};">{{s.label}}</span>
+                <span style="{{s.valueStyle}}">{{s.value}}</span>
+              </div>
+            </sc-for>
+          </section>
+
+          <!-- Odontograma -->
+          <section aria-labelledby="odonto" style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+              <h2 id="odonto" style="margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em;">Odontograma</h2>
+              <div role="tablist" aria-label="Dentição" style="display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: {{t.sunk}};">
+                <button role="tab" aria-selected="true" style="min-height: 32px; padding: 0 14px; border-radius: 9px; border: 0; background: {{t.card}}; color: {{t.ink}}; font-size: 13px; font-weight: 700; box-shadow: {{t.shadowSm}};">Permanente</button>
+                <button role="tab" aria-selected="false" style="min-height: 32px; padding: 0 14px; border-radius: 9px; border: 0; background: transparent; color: {{t.ink2}}; font-size: 13px; font-weight: 600;">Decídua</button>
+                <button role="tab" aria-selected="false" style="min-height: 32px; padding: 0 14px; border-radius: 9px; border: 0; background: transparent; color: {{t.ink2}}; font-size: 13px; font-weight: 600;">Mista</button>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 18px; padding: 18px; border-radius: 22px; background: radial-gradient(420px 260px at 30% 50%, {{t.card}} 0%, {{t.sunk}} 75%);">
+              <div style="flex: 0 0 auto; margin: 0 auto; position: relative; width: 400px; height: 524px;" role="group" aria-label="Arcadas superior e inferior">
+                <span style="position: absolute; left: 0; top: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.ink3}};">Superior</span>
+                <span style="position: absolute; left: 0; bottom: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.ink3}};">Inferior</span>
+                <sc-for list="{{teeth}}" as="d" hint-placeholder-count="32">
+                  <button style="{{d.btn}}" aria-label="{{d.aria}}"><span style="{{d.shape}}"></span></button>
+                  <span style="{{d.num}}" aria-hidden="true">{{d.n}}</span>
+                </sc-for>
+              </div>
+
+              <div style="flex: 1 1 240px; min-width: 0; align-self: center; background: {{t.card}}; border-radius: 20px; box-shadow: {{t.shadow}}; padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <span style="width: 44px; height: 44px; border-radius: 14px; background: {{t.infoSoft}}; color: {{t.infoInk}}; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800;">36</span>
+                  <span style="display: flex; flex-direction: column;">
+                    <span style="font-size: 15px; font-weight: 700;">1º molar inferior esquerdo</span>
+                    <span style="font-size: 12.5px; color: {{t.ink3}};">Faces: oclusal e distal</span>
+                  </span>
+                </div>
+                <sc-for list="{{toothHist}}" as="h" hint-placeholder-count="2">
+                  <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid {{t.line}};">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <span style="font-size: 13.5px; font-weight: 700;">{{h.proc}}</span>
+                      <span style="{{h.pill}}">{{h.status}}</span>
+                    </div>
+                    <span style="font-size: 12.5px; color: {{t.ink3}};">{{h.meta}}</span>
+                  </div>
+                </sc-for>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px;">
+                  <button style="{{btnPrimarySm}}">Registrar procedimento</button>
+                  <button style="{{btnOutlineSm}}">Fotos (3)</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12.5px; color: {{t.ink2}};">
+              <sc-for list="{{legend}}" as="l" hint-placeholder-count="5">
+                <span style="display: inline-flex; align-items: center; gap: 7px;"><span style="{{l.dot}}"></span>{{l.label}}</span>
+              </sc-for>
+            </div>
+          </section>
+
+          <!-- Plano -->
+          <section aria-labelledby="plano" style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+              <div style="display: flex; flex-direction: column; gap: 2px;">
+                <h2 id="plano" style="margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em;">Plano de tratamento</h2>
+                <span style="font-size: 12.5px; color: {{t.ink3}};">Aprovado em 02/12/2026 · 2 de 5 feitos</span>
+              </div>
+              <button style="{{btnOutlineSm}}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+                Procedimento
+              </button>
+            </div>
+            <div style="height: 8px; border-radius: 99px; background: {{t.sunk}}; overflow: hidden; display: flex;">
+              <span style="width: 21%; background: {{t.primary}};"></span>
+              <span style="width: 13%; background: {{t.info}};"></span>
+            </div>
+            <div style="display: flex; flex-direction: column;">
+              <sc-for list="{{plan}}" as="r" hint-placeholder-count="5">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 4px; border-bottom: 1px solid {{t.line}};">
+                  <span style="width: 44px; height: 36px; border-radius: 11px; background: {{t.sunk}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;">{{r.tooth}}</span>
+                  <span style="flex: 1 1 200px; display: flex; flex-direction: column; min-width: 0;">
+                    <span style="font-size: 14px; font-weight: 700;">{{r.proc}}</span>
+                    <span style="font-size: 12.5px; color: {{t.ink3}};">{{r.pro}}</span>
+                  </span>
+                  <span style="{{r.pill}}">{{r.status}}</span>
+                  <span style="min-width: 96px; text-align: right; font-size: 14px; font-weight: 700;">{{r.value}}</span>
+                </div>
+              </sc-for>
+              <div style="display: flex; justify-content: space-between; padding: 14px 4px 0; font-size: 14px;">
+                <span style="font-weight: 600; color: {{t.ink2}};">Total do plano</span>
+                <span style="font-size: 16px; font-weight: 800;">R$ 2.970,00</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Coluna lateral -->
+        <aside style="flex: 1 1 300px; min-width: 0; padding: 24px 24px 28px; border-left: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 22px;">
+
+          <section aria-labelledby="prox" style="position: relative; overflow: hidden; border-radius: 22px; padding: 22px; color: #FFFFFF; background: linear-gradient(150deg, {{heroA}} 0%, {{heroB}} 100%); box-shadow: 0 20px 40px -22px {{t.primaryGlow}}; display: flex; flex-direction: column; gap: 12px;">
+            <span style="position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 99px; background: rgba(255,255,255,0.08);"></span>
+            <h2 id="prox" style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.88);">Próxima consulta</h2>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 26px; font-weight: 700; letter-spacing: -0.035em;">Qui, 17 de dez</span>
+              <span style="font-size: 15px; font-weight: 600;">14:00 · Canal no 46</span>
+              <span style="font-size: 13px; color: rgba(255,255,255,0.9);">Dr. Bruno Alves · Cadeira 2</span>
+            </div>
+            <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,0.18);">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg>
+              Lembrete sai dia 16 às 9h
+            </span>
+            <button style="min-height: 44px; border-radius: 99px; border: 0; background: #FFFFFF; color: {{heroB}}; font-size: 14px; font-weight: 700;">Confirmar pelo WhatsApp</button>
+          </section>
+
+          <section aria-labelledby="anam" style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <h2 id="anam" style="margin: 0; font-size: 15px; font-weight: 700;">Anamnese</h2>
+              <a href="#" style="font-size: 13px; font-weight: 700; color: {{t.primaryDeep}}; min-height: 32px; display: inline-flex; align-items: center;">Ver completa</a>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <sc-for list="{{health}}" as="h" hint-placeholder-count="3">
+                <span style="{{h.style}}">{{h.label}}</span>
+              </sc-for>
+            </div>
+            <span style="font-size: 12.5px; color: {{t.ink3}};">Atualizada em 12/03/2026</span>
+          </section>
+
+          <section aria-labelledby="notas" style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid {{t.line}};">
+            <h2 id="notas" style="margin: 0; font-size: 15px; font-weight: 700;">Notas</h2>
+            <sc-for list="{{notes}}" as="n" hint-placeholder-count="2">
+              <div style="display: flex; gap: 10px;">
+                <span style="{{n.av}}">{{n.ini}}</span>
+                <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                  <span style="font-size: 13.5px; line-height: 1.45;">{{n.text}}</span>
+                  <span style="font-size: 12px; color: {{t.ink3}};">{{n.meta}}</span>
+                </span>
+              </div>
+            </sc-for>
+            <label style="position: relative; display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 6px 0 14px; border-radius: 99px; background: {{t.sunk}};">
+              <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Nova nota</span>
+              <input placeholder="Escrever uma nota…" style="border: 0; outline: 0; background: transparent; font: inherit; font-size: 13.5px; color: {{t.ink}}; flex: 1; min-width: 0;">
+              <span style="width: 32px; height: 32px; border-radius: 99px; background: {{t.primary}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center;" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </label>
+          </section>
+
+          <section aria-labelledby="retorno" style="display: flex; flex-direction: column; gap: 6px; padding-top: 20px; border-top: 1px solid {{t.line}};">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <h2 id="retorno" style="margin: 0; font-size: 15px; font-weight: 700;">Retorno</h2>
+              <a href="#" style="font-size: 13px; font-weight: 700; color: {{t.primaryDeep}}; min-height: 32px; display: inline-flex; align-items: center;">Ajustar</a>
+            </div>
+            <span style="font-size: 13.5px; font-weight: 600;">Limpeza a cada 6 meses</span>
+            <span style="font-size: 12.5px; color: {{t.ink3}};">Próxima em junho de 2027 · aviso automático no WhatsApp</span>
+          </section>
+        </aside>
+      </div>
+
+      <!-- Barra de atendimento -->
+      <div style="position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 14px 28px; background: {{t.card}}; border-top: 1px solid {{t.line}}; box-shadow: 0 -12px 28px -20px rgba(13,20,36,0.25);">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span style="width: 12px; height: 12px; border-radius: 99px; background: {{t.info}}; box-shadow: 0 0 0 5px {{t.infoSoft}};"></span>
+          <span style="display: flex; flex-direction: column; gap: 1px;">
+            <span style="font-size: 14px; font-weight: 700;">Em atendimento desde 10:05</span>
+            <span style="font-size: 12.5px; color: {{t.ink3}};">Dr. Bruno Alves · Cadeira 2 · Restauração no 36</span>
+          </span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button style="{{btnOutline}}">Registrar evolução</button>
+          <button style="{{btnPrimary}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Finalizar atendimento
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Tema"},"$preview":{"width":1440,"height":1600}}'>
+const ICON = {
+  hoje: 'M22 12h-4l-3 9L9 3l-3 9H2',
+  agenda: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18',
+  atend: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  conversas: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
+  pacientes: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  crm: 'M3 5h4v14H3zM10 5h4v9h-4zM17 5h4v6h-4z',
+  retornos: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
+  proteses: 'M10 2v7.31M14 9.3V2M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0M5.52 16h12.96',
+  financeiro: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
+  orcamentos: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8',
+  estoque: 'M7.5 4.27l9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7l8.7 5 8.7-5M12 22V12',
+  relatorios: 'M3 3v18h18M18 17V9M13 17V5M8 17v-3',
+  config: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  tv: 'M4 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM17 2l-5 5-5-5',
+  site: 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
+  tema: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
+  sair: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'
+};
+function theme(dark) {
+  const base = dark
+    ? { bg: '#0A0E12', card: '#12181D', sunk: '#192127', hover: '#1E272E', line: 'rgba(255,255,255,0.07)', lineStrong: 'rgba(255,255,255,0.16)',
+        ink: '#EEF2F5', ink2: '#B0BAC4', ink3: '#8893A0',
+        primary: '#10B981', primaryBright: '#34D399', primaryDeep: '#A7F3D0', primarySoft: '#10291F', primaryGlow: 'rgba(16,185,129,0.5)', primaryText: '#04281B',
+        info: '#7AA2FF', infoSoft: '#172346', infoInk: '#BFD3FF',
+        warn: '#FB923C', warnSoft: '#33210F', warnInk: '#FDBA74',
+        err: '#F87171', errSoft: '#331719', errInk: '#FCA5A5',
+        warmSoft: '#3A2A12', warmInk: '#FCD34D', violetSoft: '#271D45', violetInk: '#C4B5FD', pink: '#F472B6', pinkSoft: '#3A1530', pinkInk: '#F9A8D4',
+        shadow: '0 0 0 1px rgba(255,255,255,0.04)', shadowSm: '0 0 0 1px rgba(255,255,255,0.06)' }
+    : { bg: '#EDF0F4', card: '#FFFFFF', sunk: '#F4F6F9', hover: '#EEF2F6', line: 'rgba(13,20,36,0.07)', lineStrong: 'rgba(13,20,36,0.14)',
+        ink: '#0D1424', ink2: '#4C566B', ink3: '#636C80',
+        primary: '#00875A', primaryBright: '#12B886', primaryDeep: '#05603F', primarySoft: '#E3F6ED', primaryGlow: 'rgba(0,135,90,0.55)', primaryText: '#FFFFFF',
+        info: '#2563EB', infoSoft: '#E8EFFF', infoInk: '#1D4ED8',
+        warn: '#E07B1A', warnSoft: '#FFF3E6', warnInk: '#B45309',
+        err: '#E02D44', errSoft: '#FFEEF0', errInk: '#B91C3B',
+        warmSoft: '#FFF1D6', warmInk: '#8A5300', violetSoft: '#F1EBFF', violetInk: '#5B21B6', pink: '#DB2777', pinkSoft: '#FCE7F3', pinkInk: '#9D174D',
+        shadow: '0 1px 2px rgba(13,20,36,0.03), 0 10px 28px -16px rgba(13,20,36,0.14)', shadowSm: '0 1px 2px rgba(13,20,36,0.06)' };
+  return base;
+}
+function navGroups(t, active) {
+  const item = (key, label, badge) => ({
+    label, d: ICON[key], badge: badge || '',
+    badgeStyle: 'font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:2px 7px;border-radius:99px;' +
+      (key === active ? 'background:rgba(255,255,255,0.22);color:#FFFFFF;' : 'background:' + t.warmSoft + ';color:' + t.warmInk + ';'),
+    style: 'display:flex;align-items:center;gap:11px;min-height:36px;padding:0 10px;border-radius:11px;font-size:13.5px;' +
+      (key === active
+        ? 'background:' + t.primary + ';color:' + t.primaryText + ';font-weight:700;box-shadow:0 8px 18px -10px ' + t.primaryGlow + ';'
+        : 'color:' + t.ink2 + ';font-weight:500;')
+  });
+  return [
+    { title: 'Operação', items: [item('hoje', 'Painel do dia'), item('agenda', 'Agenda'), item('atend', 'Atendimentos'), item('conversas', 'Conversas', '4')] },
+    { title: 'Pacientes', items: [item('pacientes', 'Pacientes'), item('crm', 'CRM'), item('retornos', 'Retornos', '12'), item('proteses', 'Próteses')] },
+    { title: 'Gestão', items: [item('financeiro', 'Financeiro'), item('orcamentos', 'Orçamentos'), item('estoque', 'Estoque'), item('relatorios', 'Relatórios')] },
+    { title: 'Sistema', items: [item('config', 'Configurações')] }
+  ];
+}
+const FOOT = [['Modo TV da recepção', 'tv'], ['Site da clínica', 'site'], ['Mudar tema', 'tema'], ['Sair', 'sair']].map(([label, k]) => ({ label, d: ICON[k] }));
+
+const TAB_ICON = {
+  geral: 'M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z',
+  pront: 'M9 2h6v4H9zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4',
+  orc: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8',
+  fin: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
+  fotos: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8.5 10.5a1.5 1.5 0 1 0 0-.01M21 15l-5-5L5 19',
+  docs: 'M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7',
+  exames: 'M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3',
+  agend: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18'
+};
+const NAMES = { 1: 'incisivo central', 2: 'incisivo lateral', 3: 'canino', 4: '1º pré-molar', 5: '2º pré-molar', 6: '1º molar', 7: '2º molar', 8: '3º molar' };
+const W = { 1: 30, 2: 25, 3: 26, 4: 26, 5: 26, 6: 37, 7: 35, 8: 32 };
+const D = { 1: 22, 2: 21, 3: 25, 4: 27, 5: 27, 6: 35, 7: 34, 8: 32 };
+class Component extends DCLogic {
+  renderVals() {
+    const t = theme(this.props.dark ?? false);
+    const chip = (bg, ink) => 'display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:' + bg + ';color:' + ink + ';';
+    const pill = (bg, ink) => 'display:inline-flex;flex-shrink:0;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;background:' + bg + ';color:' + ink + ';';
+    const tags = [
+      { label: 'Financeiro em dia', d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4', style: chip(t.primarySoft, t.primaryDeep) },
+      { label: 'Alergia a dipirona', d: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z', style: chip(t.errSoft, t.errInk) },
+      { label: 'Indicado por Mariana', d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 .01M19 8v6M22 11h-6', style: chip(t.violetSoft, t.violetInk) }
+    ];
+    const tabs = [['Visão geral', 'geral', true], ['Prontuário', 'pront'], ['Orçamentos (2)', 'orc'], ['Financeiro', 'fin'], ['Fotos (14)', 'fotos'], ['Documentos', 'docs'], ['Exames', 'exames'], ['Agendamentos (9)', 'agend']].map(([label, k, a]) => ({
+      label, d: TAB_ICON[k],
+      style: 'display:inline-flex;align-items:center;gap:7px;white-space:nowrap;min-height:50px;padding:0 12px;font-size:13.5px;border-bottom:2.5px solid ' + (a ? t.primary : 'transparent') + ';margin-bottom:-1px;' +
+        (a ? 'color:' + t.primaryDeep + ';font-weight:700;' : 'color:' + t.ink2 + ';font-weight:600;')
+    }));
+    const big = (c) => 'font-size:21px;font-weight:700;letter-spacing:-0.03em;color:' + c + ';';
+    const stats = [
+      { label: 'Em aberto', value: 'R$ 2.340,00', valueStyle: big(t.warnInk) },
+      { label: 'Já pago', value: 'R$ 4.180,00', valueStyle: big(t.primaryDeep) },
+      { label: 'Consultas', value: '9', valueStyle: big(t.ink) },
+      { label: 'Paciente desde', value: 'mar/2024', valueStyle: big(t.ink) }
+    ];
+
+    const state = { 17: 'done', 14: 'done', 27: 'gone', 25: 'warn', 36: 'now', 46: 'plan' };
+    const look = {
+      none: { bg: t.card, bd: '1.5px solid ' + t.lineStrong, label: '' },
+      done: { bg: t.primarySoft, bd: '1.5px solid ' + t.primary, label: 'realizado' },
+      plan: { bg: t.warmSoft, bd: '1.5px solid ' + t.warn, label: 'planejado' },
+      now: { bg: t.infoSoft, bd: '2px solid ' + t.info, label: 'em andamento' },
+      warn: { bg: t.errSoft, bd: '1.5px solid ' + t.err, label: 'observar' },
+      gone: { bg: 'transparent', bd: '1.5px dashed ' + t.lineStrong, label: 'ausente' }
+    };
+    const teeth = [];
+    const cx = 200, rx = 142, ry = 188, cyU = 232, cyL = 292;
+    const side = [1, 2, 3, 4, 5, 6, 7, 8];
+    const gap = 5;
+    const total = side.reduce((s, i) => s + W[i] + gap, 0);
+    const SPAN = Math.PI / 2 * 1.04;
+    const table = [[0, 0]];
+    for (let k = 1; k <= 240; k++) {
+      const a0 = (k - 1) / 240 * SPAN, a1 = k / 240 * SPAN;
+      const dx = rx * (Math.cos(Math.PI / 2 + a1) - Math.cos(Math.PI / 2 + a0)), dy = ry * (Math.sin(Math.PI / 2 + a1) - Math.sin(Math.PI / 2 + a0));
+      table.push([a1, table[k - 1][1] + Math.hypot(dx, dy)]);
+    }
+    const arcLen = table[240][1];
+    const thetaAt = (s) => { for (let k = 1; k <= 240; k++) { if (table[k][1] >= s) { const [a0, s0] = table[k - 1], [a1, s1] = table[k]; return a0 + (a1 - a0) * (s - s0) / (s1 - s0); } } return SPAN; };
+    const place = (quad, upper, dir) => {
+      let acc = 0;
+      side.forEach((i) => {
+        const mid = acc + W[i] / 2; acc += W[i] + gap;
+        const th = Math.PI / 2 - dir * thetaAt(mid / total * arcLen);
+        const x = cx + rx * Math.cos(th);
+        const y = upper ? cyU - ry * Math.sin(th) : cyL + ry * Math.sin(th);
+        const tx = -rx * Math.sin(th), ty = upper ? -ry * Math.cos(th) : ry * Math.cos(th);
+        let ang = Math.atan2(ty, tx) * 180 / Math.PI;
+        if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+        const len = Math.hypot(tx, ty);
+        let nx = ty / len, ny = -tx / len;
+        if ((x - cx) * nx + (y - (upper ? cyU : cyL)) * ny < 0) { nx = -nx; ny = -ny; }
+        const n = quad * 10 + i;
+        const s = look[state[n] || 'none'];
+        const w = W[i], d = D[i];
+        const sel = n === 36;
+        teeth.push({
+          n,
+          aria: 'Dente ' + n + ', ' + NAMES[i] + (s.label ? ', ' + s.label : ''),
+          btn: 'position:absolute;left:' + (x - w / 2 - 4).toFixed(1) + 'px;top:' + (y - d / 2 - 4).toFixed(1) + 'px;width:' + (w + 8) + 'px;height:' + (d + 8) + 'px;padding:4px;border:0;background:transparent;transform:rotate(' + ang.toFixed(1) + 'deg);',
+          shape: 'display:block;width:' + w + 'px;height:' + d + 'px;border-radius:' + (i >= 6 ? '11px' : i >= 4 ? '45%' : '42% 42% 48% 48%') + ';background:' + (state[n] ? s.bg : 'linear-gradient(180deg,' + t.card + ' 0%,' + t.sunk + ' 100%)') + ';border:' + s.bd + ';box-shadow:' + (sel ? '0 0 0 4px ' + t.infoSoft + ',' : '') + '0 2px 4px rgba(13,20,36,0.06);',
+          num: 'position:absolute;left:' + (x + nx * (d / 2 + 15)).toFixed(1) + 'px;top:' + (y + ny * (d / 2 + 15)).toFixed(1) + 'px;transform:translate(-50%,-50%);font-size:11px;font-weight:700;color:' + (state[n] ? t.ink : t.ink3) + ';'
+        });
+      });
+    };
+    place(1, true, -1);
+    place(2, true, 1);
+    place(4, false, -1);
+    place(3, false, 1);
+    const legend = [['Realizado', 'done'], ['Planejado', 'plan'], ['Em andamento', 'now'], ['Observar', 'warn'], ['Ausente', 'gone']].map(([label, k]) => ({
+      label, dot: 'width:16px;height:12px;border-radius:5px;background:' + look[k].bg + ';border:' + look[k].bd + ';'
+    }));
+    const toothHist = [
+      { proc: 'Restauração em resina', status: 'Hoje', pill: pill(t.infoSoft, t.infoInk), meta: 'Dr. Bruno Alves · R$ 380,00' },
+      { proc: 'Sensibilidade ao frio', status: 'Queixa', pill: pill(t.sunk, t.ink2), meta: 'Relatada na avaliação · 28/11/2026' }
+    ];
+    const sit = {
+      now: ['Em andamento', pill(t.infoSoft, t.infoInk)],
+      plan: ['Planejado', pill(t.warmSoft, t.warmInk)],
+      done: ['Realizado', pill(t.primarySoft, t.primaryDeep)]
+    };
+    const plan = [
+      ['36', 'Restauração em resina', 'Dr. Bruno Alves', 'now', 'R$ 380,00'],
+      ['46', 'Tratamento de canal', 'Dr. Bruno Alves', 'plan', 'R$ 1.200,00'],
+      ['Sup', 'Clareamento caseiro', 'Dra. Carla Mendes', 'plan', 'R$ 760,00'],
+      ['17', 'Restauração em resina', 'Dra. Ana Ribeiro', 'done', 'R$ 340,00'],
+      ['27', 'Extração', 'Dra. Ana Ribeiro', 'done', 'R$ 290,00']
+    ].map(([tooth, proc, pro, k, value]) => ({ tooth, proc, pro, value, status: sit[k][0], pill: sit[k][1] }));
+    const health = [
+      { label: 'Alergia a dipirona', style: chip(t.errSoft, t.errInk) },
+      { label: 'Pressão alta controlada', style: chip(t.warnSoft, t.warnInk) },
+      { label: 'Não fumante', style: chip(t.sunk, t.ink2) }
+    ];
+    const av = (bg, ink) => 'width:30px;height:30px;border-radius:10px;flex-shrink:0;background:' + bg + ';color:' + ink + ';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;';
+    const notes = [
+      { ini: 'RS', av: av(t.warmSoft, t.warmInk), text: 'Prefere horários depois das 14h. Avisar com um dia de antecedência.', meta: 'Rita · recepção · 02/12' },
+      { ini: 'BA', av: av(t.infoSoft, t.infoInk), text: 'Acompanhar a sensibilidade no 36 depois da restauração.', meta: 'Dr. Bruno · 28/11' }
+    ];
+    const btnBase = 'display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;font-size:14px;font-weight:700;';
+    return {
+      t, nav: navGroups(t, 'pacientes'), footIcons: FOOT, tags, tabs, stats, teeth, legend, toothHist, plan, health, notes,
+      heroA: (this.props.dark ?? false) ? '#0E9F6E' : '#00915F', heroB: (this.props.dark ?? false) ? '#065F46' : '#035E40',
+      btnPrimary: btnBase + 'border:0;background:' + t.primary + ';color:' + t.primaryText + ';box-shadow:0 10px 22px -12px ' + t.primaryGlow + ';',
+      btnOutline: btnBase + 'border:1px solid ' + t.lineStrong + ';background:' + t.card + ';color:' + t.ink + ';',
+      btnPrimarySm: 'min-height:38px;padding:0 14px;border-radius:99px;border:0;background:' + t.primary + ';color:' + t.primaryText + ';font-size:13px;font-weight:700;',
+      btnOutlineSm: 'display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid ' + t.lineStrong + ';background:' + t.card + ';color:' + t.ink + ';font-size:13px;font-weight:700;'
+    };
+  }
+}
+</script>
+</body>
+</html>

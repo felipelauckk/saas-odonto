@@ -1,5 +1,7 @@
 # Plano de redesign — Arcada (clínico editorial)
 
+> **Substituído:** o visual atual é o **Redesign 3.0**, em `docs/design/REDESIGN-3.md` (com `docs/design/REFERENCIAS.md` e as telas em `docs/design/v3/`). Onde houver conflito, ele prevalece. Este arquivo fica como histórico do Redesign 2.0.
+
 Este documento define o novo visual do sistema e a ordem de implementação. Ele não muda nenhuma regra de negócio, permissão ou banco: é só interface.
 
 **Quando executar:** depois da Fase 2 (`docs/SPEC-FASE2.md`), para redesenhar as telas antigas e as novas de uma vez. A etapa R1 (tokens e componentes) pode ser feita antes, entre duas etapas da Fase 2, para que as telas novas já nasçam no visual novo.
