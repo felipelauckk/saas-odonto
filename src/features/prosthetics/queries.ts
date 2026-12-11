@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
-import { addDays, zonedToUtc } from "@/lib/timezone";
+import { addDays, utcToZoned, zonedToUtc } from "@/lib/timezone";
 
 import type { ProstheticKind, ProstheticStage } from "./labels";
 
@@ -15,6 +15,8 @@ export type ProstheticOrder = {
   professionalId: string | null;
   planItemId: string | null;
   planItemLabel: string | null;
+  /** Valor cobrado do paciente pelo item do plano ligado (0 sem item). */
+  planItemPriceCents: number;
   labId: string | null;
   labName: string | null;
   labPhone: string | null;
@@ -34,10 +36,12 @@ export type ProstheticOrder = {
   alignerStartedOn: string | null;
   notes: string | null;
   stageChangedAt: string;
+  /** Dia (São Paulo) da última mudança de etapa. */
+  stageChangedOn: string;
 };
 
 const SELECT =
-  "id, kind, stage, patient_id, professional_id, plan_item_id, lab_id, lab_service_id, work_type, teeth, shade, material, sent_on, expected_return_on, returned_on, cost_cents, payable_id, aligner_total, aligner_change_days, aligners_delivered, aligner_started_on, notes, stage_changed_at, patients(full_name, whatsapp, phone), labs(name, phone), treatment_items(description, tooth)";
+  "id, kind, stage, patient_id, professional_id, plan_item_id, lab_id, lab_service_id, work_type, teeth, shade, material, sent_on, expected_return_on, returned_on, cost_cents, payable_id, aligner_total, aligner_change_days, aligners_delivered, aligner_started_on, notes, stage_changed_at, patients(full_name, whatsapp, phone), labs(name, phone), treatment_items(description, tooth, price_cents)";
 
 type Row = {
   id: string;
@@ -65,7 +69,7 @@ type Row = {
   stage_changed_at: string;
   patients: { full_name: string; whatsapp: string | null; phone: string | null } | null;
   labs: { name: string; phone: string | null } | null;
-  treatment_items: { description: string; tooth: number | null } | null;
+  treatment_items: { description: string; tooth: number | null; price_cents: number } | null;
 };
 
 function map(r: Row): ProstheticOrder {
@@ -79,6 +83,7 @@ function map(r: Row): ProstheticOrder {
     professionalId: r.professional_id,
     planItemId: r.plan_item_id,
     planItemLabel: r.treatment_items ? `${r.treatment_items.description}${r.treatment_items.tooth ? ` (dente ${r.treatment_items.tooth})` : ""}` : null,
+    planItemPriceCents: r.treatment_items?.price_cents ?? 0,
     labId: r.lab_id,
     labName: r.labs?.name ?? null,
     labPhone: r.labs?.phone ?? null,
@@ -98,6 +103,7 @@ function map(r: Row): ProstheticOrder {
     alignerStartedOn: r.aligner_started_on,
     notes: r.notes,
     stageChangedAt: r.stage_changed_at,
+    stageChangedOn: utcToZoned(r.stage_changed_at).date,
   };
 }
 

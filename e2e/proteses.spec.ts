@@ -36,7 +36,7 @@ test("cadastra laboratório com serviço, cria ordem e move para o laboratório"
   await expect(page.getByText("Coroa de zircônia")).toBeVisible();
 
   await page.goto("/proteses");
-  await page.getByRole("button", { name: "Nova ordem" }).click();
+  await page.getByRole("button", { name: "Nova prótese" }).click();
   dialog = page.getByRole("dialog");
   await dialog.getByLabel("Paciente").fill("Paciente Ag");
   await dialog.getByRole("button", { name: /Paciente Agenda/ }).click();
@@ -48,12 +48,36 @@ test("cadastra laboratório com serviço, cria ordem e move para o laboratório"
   await dialog.getByRole("button", { name: "Criar ordem" }).click();
   await expect(dialog).toBeHidden();
 
-  const moldagem = page.getByRole("region", { name: /^Moldagem, 1 ordens$/ });
-  await moldagem.getByRole("button", { name: /Paciente Agenda/ }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "No laboratório" }).click();
+  // Lista: muda a etapa pela barra de etapas do trabalho.
+  const trabalhos = page.getByRole("region", { name: "Trabalhos" });
+  await expect(trabalhos.getByText("Moldagem feita").filter({ visible: true })).toBeVisible();
+  await trabalhos.getByRole("button", { name: /^Mudar Paciente Agenda.* para Laboratório$/ }).click();
+  await expect(trabalhos.getByRole("button", { name: "Laboratório (etapa atual)" })).toBeVisible();
+  await expect(trabalhos.getByText(/^Volta em /).filter({ visible: true })).toBeVisible();
+
+  await trabalhos.getByRole("button", { name: /^Ver pedido de Paciente Agenda/ }).click();
   await expect(page.getByRole("dialog").getByRole("button", { name: "No laboratório" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("dialog").getByRole("button", { name: "Lançar em contas a pagar" }).click();
   await expect(page.getByRole("dialog").getByText("lançado em contas a pagar")).toBeVisible();
+});
+
+test("lista mostra atrasadas para cobrar e separa as prontas para prova", async ({ page }) => {
+  const { data: lab } = await admin().from("labs").insert({ clinic_id: user.clinicId, name: "Lab Atrasa", phone: "51999990000" }).select("id").single();
+  await admin().from("prosthetic_orders").insert([
+    { clinic_id: user.clinicId, unit_id: seed.unitId, patient_id: seed.patientId, lab_id: lab!.id, work_type: "Ponte fixa", stage: "sent", sent_on: isoDay(-10), expected_return_on: isoDay(-3) },
+    { clinic_id: user.clinicId, unit_id: seed.unitId, patient_id: seed.patientId, lab_id: lab!.id, work_type: "Coroa", stage: "try_in" },
+  ]);
+  await page.goto("/proteses");
+  await expect(page.getByRole("list", { name: "Resumo das próteses" }).getByText("Atrasados")).toBeVisible();
+  const trabalhos = page.getByRole("region", { name: "Trabalhos" });
+  await expect(trabalhos.getByText("Atrasada 3 dias").filter({ visible: true })).toBeVisible();
+  await expect(trabalhos.getByRole("link", { name: /^Cobrar laboratório sobre Paciente Agenda/ })).toHaveAttribute("href", /wa\.me\/5551999990000/);
+  await expect(page.getByRole("complementary").getByText("Lab Atrasa")).toBeVisible();
+
+  await trabalhos.getByRole("tab", { name: /Prova ou entrega/ }).click();
+  await expect(trabalhos.getByText("Pronta para prova").filter({ visible: true })).toBeVisible();
+  await expect(trabalhos.getByRole("link", { name: /^Agendar prova de Paciente Agenda/ })).toHaveAttribute("href", `/agenda?paciente=${seed.patientId}`);
+  await expect(trabalhos.getByText("Atrasada 3 dias")).toHaveCount(0);
 });
 
 test("agenda avisa quando o trabalho ainda está no laboratório", async ({ page }) => {
