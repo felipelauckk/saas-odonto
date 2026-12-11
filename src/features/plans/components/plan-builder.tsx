@@ -184,7 +184,7 @@ export function PlanBuilder(props: Props) {
           <Link
             href={props.backHref}
             aria-label="Fechar"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40"
           >
             <X className="size-4.5" aria-hidden />
           </Link>
@@ -203,7 +203,7 @@ export function PlanBuilder(props: Props) {
                   {patient.detail ? <span className="block truncate text-[0.8125rem] text-muted-foreground">{formatPhone(patient.detail)}</span> : null}
                 </span>
                 {props.planId ? null : (
-                  <Button type="button" variant="outline" size="sm" className="rounded-full bg-card" aria-label="Trocar paciente" onClick={() => setPatient(null)}>
+                  <Button type="button" variant="outline" size="sm" className="bg-card" aria-label="Trocar paciente" onClick={() => setPatient(null)}>
                     Trocar
                   </Button>
                 )}
@@ -364,7 +364,7 @@ export function PlanBuilder(props: Props) {
                               })}
                             </div>
                           </div>
-                          <Button type="button" size="sm" className="self-end rounded-full" onClick={() => setEditing(null)}>
+                          <Button type="button" size="sm" className="self-end" onClick={() => setEditing(null)}>
                             Pronto
                           </Button>
                         </div>
@@ -413,7 +413,7 @@ export function PlanBuilder(props: Props) {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="rounded-full bg-card"
+                    className="bg-card"
                     onClick={() => chooseSuggestion(s)}
                     aria-label={`${s.tooth} · ${conditionLabels[s.condition]}${s.faces.length ? ` (${s.faces.join(", ")})` : ""}: incluir`}
                   >

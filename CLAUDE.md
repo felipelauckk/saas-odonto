@@ -41,7 +41,7 @@ SaaS de gestão para clínicas odontológicas, cobrado por mensalidade. Várias 
 ## Visual
 - Redesign 3.0 (dez/2026): fonte da verdade em `docs/design/REDESIGN-3.md` (etapas, tokens e regras), `docs/design/REFERENCIAS.md` e as telas em `docs/design/v3/`. Resumo do sistema em `DESIGN.md`.
 - Tipografia Manrope em tudo; títulos em 700 (nunca 900). Cor principal verde esmeralda `#00875A`.
-- Fundo gelo, cartões brancos grandes e arredondados (24px) sem borda, com sombra suave; botões e filtros em pílula; item ativo do menu preenchido de verde; indicadores com número grande centralizado. Tons pastel só em detalhes (ícone de indicador, etiqueta, avatar).
+- Fundo gelo, cartões brancos grandes e arredondados (24px) sem borda, com sombra suave; botões com cantos de 16px (12px nos pequenos), não em pílula; filtros e etiquetas em pílula; item ativo do menu preenchido de verde; indicadores com número grande centralizado. Tons pastel só em detalhes (ícone de indicador, etiqueta, avatar).
 - A cor de cada dentista identifica o profissional e nunca indica situação; situação da consulta usa um mapa único de cores.
 - Nenhuma cor solta em componente: só tokens (exceto PDFs e a paleta fixa do profissional).
 - Menu lateral fixo; clínica, usuário e troca de unidade (quando houver mais de uma) no cartão do rodapé do menu.

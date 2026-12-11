@@ -159,12 +159,12 @@ export function PlanDetailView({ plan, items, receivables, paymentMethods, canMa
                       {canMarkDone && item.sessions_planned > 1 && inProgress ? (
                         <>
                           {item.status === "approved" ? (
-                            <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={pending} onClick={() => run(() => registerItemSession(item.id))} aria-label={`Registrar sessão: ${item.description}`}>
+                            <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => run(() => registerItemSession(item.id))} aria-label={`Registrar sessão: ${item.description}`}>
                               Registrar sessão
                             </Button>
                           ) : null}
                           {sessionsDone(item) > 0 ? (
-                            <Button type="button" variant="ghost" size="sm" className="rounded-full" disabled={pending} onClick={() => run(() => undoItemSession(item.id))} aria-label={`Desfazer última sessão: ${item.description}`}>
+                            <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => run(() => undoItemSession(item.id))} aria-label={`Desfazer última sessão: ${item.description}`}>
                               Desfazer
                             </Button>
                           ) : null}

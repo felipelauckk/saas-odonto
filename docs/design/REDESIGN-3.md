@@ -129,7 +129,7 @@ Verde `#00875A`, Azul `#2563EB`, Violeta `#6D28D9`, Rosa `#DB2777`, Âmbar `#D97
 
 - **Fonte:** `Manrope` via `next/font/google` em `src/app/layout.tsx` (variável `--font-sans`, `display: "swap"`). Números tabulares continuam como hoje.
 - **Títulos:** trocar `font-black` (900) por `font-bold` (700) ou `font-extrabold` (800). Utilitários: `type-display` 30px/700/`-0.035em`; `type-title` 17px/700/`-0.015em`; `type-section` 15px/700; `type-label` 11px/700/`0.08em`/maiúsculas; `type-kpi` 32px/700/`-0.04em`.
-- **Raios:** `--radius` 0.75rem (controles 12px); `--radius-card` 1.5rem (cartões 24px); blocos dentro de cartão 16–20px; botões, filtros e etiquetas em pílula (`rounded-full`).
+- **Raios:** `--radius` 0.75rem (controles 12px); `--radius-card` 1.5rem (cartões 24px); blocos dentro de cartão 16–20px; filtros e etiquetas em pílula (`rounded-full`); botões com 16px (`rounded-xl`, 12px nos pequenos) desde 11/12/2026.
 - **Sombras:** `--shadow-card` `0 1px 2px rgb(13 20 36 / 0.03), 0 10px 28px -16px rgb(13 20 36 / 0.14)` (cartão **sem borda**); `--shadow-primary` `0 10px 22px -12px rgb(0 135 90 / 0.55)`.
 - **`bg-hero`:** `linear-gradient(150deg, #00915F 0%, #035E40 100%)`, texto branco. No máximo um por tela.
 - `themeColor` em `layout.tsx`: `#035E40`.
