@@ -219,35 +219,35 @@ export function AgendaGrid({ columns, range, colorFor, tagColors, onSlotClick, o
           {columns.map((col) => (
             <div
               key={col.key}
-              className={cn("flex min-w-0 flex-1 flex-col items-stretch gap-1 border-l border-border-soft px-2 pt-3 pb-2 text-center first:border-l-0", col.isToday && "bg-accent/60")}
+              className="relative flex min-w-0 flex-1 flex-col items-stretch gap-1 border-l border-border-soft px-2 pt-2 pb-2.5 text-center first:border-l-0"
             >
-              <div className="flex min-w-0 flex-col items-center gap-0.5">
-                {col.initials && col.color ? (
-                  <span
-                    aria-hidden
-                    className="mb-0.5 flex size-8 items-center justify-center rounded-full text-[0.6875rem] font-extrabold"
-                    style={{ backgroundColor: col.color.soft, color: col.color.ink ?? col.color.value }}
-                  >
-                    {col.initials}
-                  </span>
-                ) : null}
-                <p className={cn("max-w-full truncate text-[0.8125rem] font-bold first-letter:uppercase", col.isToday && "text-primary")} title={col.label}>
+              {/* Cabeçalho baixo: nome e pacientes. A faixa de baixo tem a cor do dentista e enche conforme a ocupação. */}
+              <div className="flex min-w-0 flex-col items-center">
+                <p className={cn("max-w-full truncate text-[0.8125rem] font-bold first-letter:uppercase", col.isToday && !col.color && "text-primary")} title={col.label}>
                   {col.label}
                 </p>
                 {col.sublabel ? <p className="max-w-full truncate text-xs text-subtle-foreground">{col.sublabel}</p> : null}
                 <p className="text-[0.6875rem] text-subtle-foreground tabular-nums">
                   Pacientes: {new Set(col.appointments.filter((x) => !FREEING_STATUSES.includes(x.status)).map((x) => x.id)).size}
                 </p>
-                {col.occupancy !== null && col.occupancy !== undefined ? (
-                  <span
-                    className="mt-1 block h-1.5 w-full max-w-24 overflow-hidden rounded-full bg-track"
-                    role="img"
-                    aria-label={`Ocupação ${Math.round(col.occupancy * 100)}%`}
-                    title={`Ocupação ${Math.round(col.occupancy * 100)}%`}
-                  >
-                    <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.round(col.occupancy * 100))}%` }} />
-                  </span>
-                ) : null}
+              </div>
+              <span
+                className="absolute inset-x-0 bottom-0 block h-[3px] overflow-hidden"
+                style={{ backgroundColor: col.color?.soft ?? "var(--track)" }}
+                role={col.occupancy !== null && col.occupancy !== undefined ? "img" : undefined}
+                aria-label={col.occupancy !== null && col.occupancy !== undefined ? `Ocupação ${Math.round(col.occupancy * 100)}%` : undefined}
+                aria-hidden={col.occupancy === null || col.occupancy === undefined ? true : undefined}
+                title={col.occupancy !== null && col.occupancy !== undefined ? `Ocupação ${Math.round(col.occupancy * 100)}%` : undefined}
+              >
+                <span
+                  className="block h-full"
+                  style={{
+                    backgroundColor: col.color?.value ?? "var(--primary)",
+                    width: col.occupancy !== null && col.occupancy !== undefined ? `${Math.min(100, Math.round(col.occupancy * 100))}%` : "100%",
+                  }}
+                />
+              </span>
+              <div className="flex min-w-0 flex-col items-center">
                 {/* Dia inteiro: faixa no topo da coluna */}
                 {col.blocks.some((b) => b.allDay) ? (
                   <div className="flex flex-col gap-1 pt-0.5">

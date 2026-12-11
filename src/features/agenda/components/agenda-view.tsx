@@ -17,6 +17,8 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  PanelRightClose,
+  PanelRightOpen,
   Plus,
   Printer,
 } from "lucide-react";
@@ -237,6 +239,28 @@ export function AgendaView({
   aside,
 }: Props) {
   const [hiddenPros, setHidden] = useHiddenProfessionals(unitId);
+  // Painel da direita (calendário, alertas, sala de espera): aberto por padrão; fechar dá a largura toda à grade.
+  const [panelOpen, setPanelOpen] = useState(true);
+  useEffect(() => {
+    let closed = false;
+    try {
+      closed = localStorage.getItem("agenda-painel") === "fechado";
+    } catch {
+      // Sem armazenamento local: fica aberto.
+    }
+    if (!closed) return;
+    const t = setTimeout(() => setPanelOpen(false), 0);
+    return () => clearTimeout(t);
+  }, []);
+  function togglePanel() {
+    const next = !panelOpen;
+    setPanelOpen(next);
+    try {
+      localStorage.setItem("agenda-painel", next ? "aberto" : "fechado");
+    } catch {
+      // Só não lembra da escolha.
+    }
+  }
   const router = useRouter();
   const pathname = usePathname();
   const [dialog, setDialog] = useState<DialogState>(() =>
@@ -664,11 +688,11 @@ export function AgendaView({
     // data-agenda-wide: o layout do app solta a largura máxima nesta tela.
     <div
       data-agenda-wide
-      className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_18.75rem]"
+      className={cn("grid gap-4", panelOpen && "xl:grid-cols-[minmax(0,1fr)_18.75rem]")}
     >
-      {/* Coluna lateral (à direita no computador; embaixo no celular) */}
+      {/* Coluna lateral (à direita no computador, some quando fechada; embaixo no celular) */}
       <aside
-        className="order-last flex min-w-0 flex-col gap-4"
+        className={cn("order-last flex min-w-0 flex-col gap-4", !panelOpen && "xl:hidden")}
         aria-label="Resumo da agenda"
       >
         <div className="hidden xl:block">{newButtons}</div>
@@ -824,12 +848,24 @@ export function AgendaView({
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            <div className="xl:hidden">{newButtons}</div>
+            <div className={cn(panelOpen && "xl:hidden")}>{newButtons}</div>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="hidden xl:inline-flex"
+              aria-label={panelOpen ? "Esconder painel lateral" : "Mostrar painel lateral"}
+              title={panelOpen ? "Esconder painel lateral" : "Mostrar painel lateral"}
+              aria-pressed={panelOpen}
+              onClick={togglePanel}
+            >
+              {panelOpen ? <PanelRightClose aria-hidden /> : <PanelRightOpen aria-hidden />}
+            </Button>
           </div>
         </div>
 
         {/* Filtros: um chip por dentista (liga e desliga a coluna) e as situações com contagem, que servem de legenda. */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {by === "profissional" &&
           view === "dia" &&
           data.professionals.length > 1 ? (
@@ -1136,19 +1172,18 @@ function StatusChips({
     [...unique.values()].filter((x) => x === st).length;
   return (
     <ul
-      className="flex flex-wrap items-center gap-1.5"
+      className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold text-muted-foreground"
       aria-label="Legenda das situações"
     >
       {order.map((st) => (
-        <li
-          key={st}
-          className={cn(
-            "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-bold",
-            APPOINTMENT_STATUS_STYLE[st].badge,
-          )}
-        >
+        <li key={st} className="inline-flex items-center gap-1.5">
+          {/* Amostra igual ao bloco da grade: a legenda explica o que se vê. */}
+          <span
+            aria-hidden
+            className={cn("size-3 rounded-[4px] outline outline-1 -outline-offset-1 outline-foreground/15", APPOINTMENT_STATUS_STYLE[st].block)}
+          />
           {labels[st]}
-          <span className="tabular-nums opacity-75">{count(st)}</span>
+          <span className="font-bold text-foreground tabular-nums">{count(st)}</span>
         </li>
       ))}
     </ul>
@@ -1226,7 +1261,7 @@ function ProfessionalChips({
                   )
             }
             className={cn(
-              "inline-flex h-10 items-center gap-2 rounded-full border pr-3.5 pl-1.5 text-[0.8125rem] font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+              "inline-flex h-9 items-center gap-1.5 rounded-full border pr-3 pl-1 text-[0.8125rem] font-bold pointer-coarse:h-11 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
               shown
                 ? "border-transparent bg-foreground text-background"
                 : "border-input bg-card text-muted-foreground hover:bg-muted",
@@ -1234,7 +1269,7 @@ function ProfessionalChips({
           >
             <span
               aria-hidden
-              className="flex size-7 items-center justify-center rounded-full text-[0.625rem] font-extrabold"
+              className="flex size-7 items-center justify-center rounded-full text-[0.625rem] font-bold"
               style={{ backgroundColor: color.soft, color: color.ink }}
             >
               {initials(p.name)}
