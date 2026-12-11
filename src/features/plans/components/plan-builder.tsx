@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Sparkles, X } from "lucide-react";
+import { MessageCircle, Sparkles, Trash2, X } from "lucide-react";
 import { cn } from "cn";
 
 import { FormMessage } from "@/components/forms/form-message";
@@ -11,25 +12,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { formatIsoDate, todayIso } from "@/lib/dates";
+import { formatPhone } from "@/lib/documents";
 import { formatCurrency } from "@/lib/format";
+import { toWhatsAppNumber } from "@/lib/messaging/render";
 import { centsToInput, parseBRLToCents } from "@/lib/money";
 
 import { ARCHES, conditionLabels, faceLabel, type Face, type ToothCondition } from "@/features/clinical/odontogram";
 import { PatientPicker } from "@/features/agenda/components/patient-picker";
 import type { PatientOption } from "@/features/agenda/actions";
-
 import { VoiceDictation } from "@/features/ai/components/voice-dictation";
 
 import { savePlan } from "../actions";
-import { ProcedureCatalog } from "./procedure-catalog";
-import { uncoveredSuggestions } from "../builder-logic";
+import { addDaysIso, planWhatsAppText, uncoveredSuggestions, VALIDITY_DAYS } from "../builder-logic";
+import { ProcedureSearch, type SearchProcedure } from "./procedure-search";
 
-type Procedure = { id: string; name: string; price_cents: number; applies_to_tooth: boolean; category: string | null };
+type Procedure = SearchProcedure;
 type Item = { key: string; procedureId: string | null; description: string; tooth: number | null; faces: Face[]; priceCents: number; sessions?: number };
 export type Suggestion = { tooth: number; faces: Face[]; condition: ToothCondition };
 
 type Props = {
   planId?: string;
+  title: string;
+  /** Para onde o X volta (lista, ficha ou o próprio orçamento). */
+  backHref: string;
+  clinicName: string;
   patient: PatientOption | null;
   professionalId: string;
   professionals: { id: string; name: string }[];
@@ -38,121 +45,195 @@ type Props = {
   initialItems: Omit<Item, "key">[];
   initialNotes: string;
   initialValidUntil: string | null;
+  initialDiscountCents: number;
 };
 
 const ALL_TEETH = Object.values(ARCHES).flat().sort((a, b) => a - b);
 const FACE_ORDER: Face[] = ["M", "O", "D", "V", "L"];
 let counter = 0;
 const key = () => `i${++counter}`;
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return (parts.length > 1 ? `${parts[0]![0]}${parts.at(-1)![0]}` : name.slice(0, 2)).toUpperCase();
+}
+
 /**
- * Montar orçamento em três colunas: catálogo (busca e categorias), plano
- * proposto (itens e avisos do odontograma) e resumo com o total.
+ * Novo (ou editar) orçamento como uma janela: à esquerda paciente, dentista,
+ * procedimentos, validade e observação; à direita subtotal, desconto, total e
+ * os botões de salvar (com ou sem abrir o WhatsApp do paciente).
  */
 export function PlanBuilder(props: Props) {
   const router = useRouter();
+  const searchRef = useRef<HTMLInputElement>(null);
   const [patient, setPatient] = useState(props.patient);
   const [professionalId, setProfessionalId] = useState(props.professionalId);
   const [items, setItems] = useState<Item[]>(() => props.initialItems.map((i) => ({ ...i, key: key() })));
   const [notes, setNotes] = useState(props.initialNotes);
-  const [validUntil, setValidUntil] = useState(props.initialValidUntil ?? "");
+  const [validity, setValidity] = useState<string>(props.initialValidUntil ? "custom" : props.planId ? "none" : "15");
+  const [customDate, setCustomDate] = useState(props.initialValidUntil ?? "");
+  const [discount, setDiscount] = useState(centsToInput(props.initialDiscountCents));
+  const [editing, setEditing] = useState<string | null>(null);
+  // Aviso do odontograma escolhido: o próximo procedimento por dente vai para este dente.
+  const [target, setTarget] = useState<Suggestion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Formulário de inclusão
-  const [procedureId, setProcedureId] = useState(props.procedures[0]?.id ?? "");
-  const [tooth, setTooth] = useState<number | null>(null);
-  const [faces, setFaces] = useState<Face[]>([]);
-  const [price, setPrice] = useState(props.procedures[0] ? centsToInput(props.procedures[0].price_cents) : "0,00");
-  const procedure = props.procedures.find((p) => p.id === procedureId);
-  const total = useMemo(() => items.reduce((s, i) => s + i.priceCents, 0), [items]);
+  const today = useMemo(() => todayIso(), []);
+  const validUntil = validity === "none" ? null : validity === "custom" ? customDate || null : addDaysIso(today, Number(validity));
+  const subtotal = useMemo(() => items.reduce((s, i) => s + i.priceCents, 0), [items]);
+  const discountCents = parseBRLToCents(discount);
+  const total = subtotal - (discountCents ?? 0);
   const pendingSuggestions = useMemo(() => uncoveredSuggestions(props.suggestions, items), [props.suggestions, items]);
+  const procedureById = useMemo(() => new Map(props.procedures.map((p) => [p.id, p])), [props.procedures]);
+  const phone = toWhatsAppNumber(patient?.detail);
 
-  function chooseProcedure(id: string) {
-    setProcedureId(id);
-    const p = props.procedures.find((x) => x.id === id);
-    if (p) setPrice(centsToInput(p.price_cents));
-    if (p && !p.applies_to_tooth) {
-      setTooth(null);
-      setFaces([]);
-    }
+  function update(itemKey: string, change: Partial<Item>) {
+    setItems((list) => list.map((i) => (i.key === itemKey ? { ...i, ...change } : i)));
   }
 
-  /** Do catálogo: sem dente entra direto; com dente, prepara o formulário para escolher o dente. */
-  function pickFromCatalog(p: Procedure) {
-    chooseProcedure(p.id);
-    if (!p.applies_to_tooth) {
-      setError(null);
-      setItems((list) => [...list, { key: key(), procedureId: p.id, description: p.name, tooth: null, faces: [], priceCents: p.price_cents }]);
-    } else {
-      document.getElementById("plan-tooth")?.focus();
-    }
-  }
-
-  function addItem() {
-    if (!procedure) return;
-    const cents = parseBRLToCents(price);
-    if (cents === null) {
-      setError("Valor inválido. Ex.: 150,00");
-      return;
-    }
-    if (procedure.applies_to_tooth && tooth === null) {
-      setError("Escolha o dente para este procedimento.");
-      return;
-    }
+  function addProcedure(p: Procedure) {
+    const k = key();
+    const tooth = p.applies_to_tooth && target ? target.tooth : null;
+    setItems((list) => [...list, { key: k, procedureId: p.id, description: p.name, tooth, faces: tooth ? target!.faces : [], priceCents: p.price_cents }]);
     setError(null);
-    setItems((list) => [
-      ...list,
-      { key: key(), procedureId: procedure.id, description: procedure.name, tooth: procedure.applies_to_tooth ? tooth : null, faces: procedure.applies_to_tooth ? faces : [], priceCents: cents },
-    ]);
-    setFaces([]);
+    if (p.applies_to_tooth) {
+      setTarget(null);
+      // Sem dente escolhido ainda: abre a escolha na própria linha.
+      if (!tooth) setEditing(k);
+    }
   }
 
-  function applySuggestion(s: Suggestion) {
-    setTooth(s.tooth);
-    setFaces(s.faces);
-    const firstToothProcedure = procedure?.applies_to_tooth ? procedure : props.procedures.find((p) => p.applies_to_tooth);
-    if (firstToothProcedure && firstToothProcedure.id !== procedureId) chooseProcedure(firstToothProcedure.id);
-    document.getElementById("incluir-item")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  function chooseSuggestion(s: Suggestion) {
+    setTarget(s);
+    searchRef.current?.focus();
   }
 
-  function submit() {
+  function submit(send: boolean) {
     if (!patient) {
       setError("Escolha o paciente.");
       return;
     }
+    const missingTooth = items.find((i) => i.procedureId && procedureById.get(i.procedureId)?.applies_to_tooth && i.tooth === null);
+    if (missingTooth) {
+      setError(`Escolha o dente de ${missingTooth.description}.`);
+      setEditing(missingTooth.key);
+      return;
+    }
+    if (discountCents === null || discountCents > subtotal) {
+      setError("Desconto inválido ou maior que o subtotal.");
+      return;
+    }
+    if (validity === "custom" && !customDate) {
+      setError("Escolha a data de validade.");
+      return;
+    }
     setError(null);
+    // A janela do WhatsApp abre já no clique (senão o navegador bloqueia) e recebe o endereço depois de salvar.
+    const tab = send ? window.open("about:blank", "_blank") : null;
+    if (tab) tab.opener = null;
+    const text = planWhatsAppText({
+      patientName: patient.name,
+      clinicName: props.clinicName,
+      items,
+      discountCents,
+      validUntil,
+      money: formatCurrency,
+      date: formatIsoDate,
+    });
     startTransition(async () => {
       const result = await savePlan({
         id: props.planId,
         patientId: patient.id,
         professionalId,
         notes,
-        validUntil: validUntil || null,
+        validUntil,
+        discountCents,
+        present: send,
         items: items.map(({ procedureId: pid, description, tooth: t, faces: f, priceCents, sessions }) => ({ procedureId: pid, description, tooth: t, faces: f, priceCents, sessionsPlanned: sessions ?? 1 })),
       });
-      if (result.error) setError(result.error);
-      else router.push(`/orcamentos/${result.id}`);
+      if (result.error && !result.id) {
+        tab?.close();
+        setError(result.error);
+        return;
+      }
+      if (send) {
+        const url = `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(text)}`;
+        if (tab) tab.location.href = url;
+        else window.open(url, "_blank", "noopener");
+      }
+      router.push(`/orcamentos/${result.id}`);
     });
   }
 
-  return (
-    <div className="space-y-4">
-      {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
+  const validityOptions = [
+    { value: "none", label: "Sem validade" },
+    ...VALIDITY_DAYS.map((d) => ({ value: String(d), label: `${d} dias · até ${formatIsoDate(addDaysIso(today, d)).slice(0, 5)}` })),
+    { value: "custom", label: "Outra data" },
+  ];
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[19rem_minmax(0,1fr)_19rem] xl:items-start">
-        {/* Catálogo e inclusão */}
-        <div className="min-w-0 space-y-4">
-          <section aria-labelledby="catalogo" className="space-y-3 rounded-card bg-card p-4 shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <h2 id="catalogo" className="type-section">
-                Procedimentos
-              </h2>
+  return (
+    <div className="overflow-hidden rounded-[1.75rem] bg-card shadow-card lg:grid lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="min-w-0 space-y-7 p-5 sm:p-8">
+        <header className="flex items-start justify-between gap-4">
+          <div className="min-w-0 space-y-1">
+            <h1 className="type-display">{props.title}</h1>
+            <p className="text-[0.9375rem] text-muted-foreground">Monte o plano de tratamento e envie para o paciente aprovar.</p>
+          </div>
+          <Link
+            href={props.backHref}
+            aria-label="Fechar"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40"
+          >
+            <X className="size-4.5" aria-hidden />
+          </Link>
+        </header>
+
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          {patient ? (
+            <div className="space-y-1.5">
+              <Label>Paciente</Label>
+              <div className="flex min-h-15 items-center gap-3 rounded-2xl bg-muted p-2 pr-2.5">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-tint-sky text-sm font-bold text-tint-sky-foreground" aria-hidden>
+                  {initials(patient.name)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[0.9375rem] font-semibold">{patient.name}</span>
+                  {patient.detail ? <span className="block truncate text-[0.8125rem] text-muted-foreground">{formatPhone(patient.detail)}</span> : null}
+                </span>
+                {props.planId ? null : (
+                  <Button type="button" variant="outline" size="sm" className="rounded-full bg-card" aria-label="Trocar paciente" onClick={() => setPatient(null)}>
+                    Trocar
+                  </Button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <PatientPicker value={null} onChange={setPatient} />
+          )}
+          <SimpleSelect
+            id="plan-professional"
+            label="Dentista responsável"
+            value={professionalId}
+            onChange={setProfessionalId}
+            options={props.professionals.map((p) => ({ value: p.id, label: p.name }))}
+            className="w-full rounded-2xl data-[size=default]:h-15"
+          />
+        </div>
+
+        <section aria-labelledby="itens-orcamento" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="itens-orcamento" className="text-sm font-semibold">
+              Procedimentos
+            </h2>
+            <div className="flex items-center gap-3">
+              <span className="text-[0.8125rem] text-muted-foreground">valores da tabela da clínica · dá para editar</span>
               <VoiceDictation
                 kind="plan"
                 title="Ditar orçamento"
                 context={{ procedures: props.procedures.map((p) => ({ id: p.id, name: p.name })) }}
                 onResult={(r) => {
-                  // Itens entram na lista para revisão; nada é salvo até "Salvar".
+                  // Itens entram na lista para revisão; nada é salvo até salvar.
                   const added: Item[] = r.data.items.map((it) => {
                     const p = props.procedures.find((x) => x.id === it.procedureId);
                     const t = p?.applies_to_tooth && it.tooth && (ALL_TEETH as number[]).includes(it.tooth) ? it.tooth : null;
@@ -163,133 +244,157 @@ export function PlanBuilder(props: Props) {
                 }}
               />
             </div>
-            <ProcedureCatalog
-              procedures={props.procedures}
-              onPick={pickFromCatalog}
-              actionLabel={(p) => `${p.applies_to_tooth ? "Escolher" : "Incluir"} ${p.name}`}
-              meta={(p) => (p.price_cents ? formatCurrency(p.price_cents) : "sem preço")}
-            />
-          </section>
-
-          <section className="space-y-4 rounded-card bg-card p-4 shadow-card" aria-labelledby="incluir-item">
-            <h2 id="incluir-item" className="type-section">
-              Incluir procedimento
-            </h2>
-            <SimpleSelect
-              id="plan-procedure"
-              label="Procedimento"
-              value={procedureId}
-              onChange={chooseProcedure}
-              options={props.procedures.map((p) => ({ value: p.id, label: p.name }))}
-            />
-            {procedure?.applies_to_tooth ? (
-              <>
-                <SimpleSelect
-                  id="plan-tooth"
-                  label="Dente"
-                  value={tooth ? String(tooth) : "none"}
-                  onChange={(v) => setTooth(v === "none" ? null : Number(v))}
-                  options={[{ value: "none", label: "Escolha" }, ...ALL_TEETH.map((t) => ({ value: String(t), label: String(t) }))]}
-                />
-                <div className="space-y-1.5">
-                  <span className="text-sm font-medium" id="plan-faces">
-                    Faces (opcional)
-                  </span>
-                  <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="plan-faces">
-                    {FACE_ORDER.map((f) => (
-                      <button
-                        key={f}
-                        type="button"
-                        disabled={!tooth}
-                        aria-pressed={faces.includes(f)}
-                        onClick={() => setFaces((list) => (list.includes(f) ? list.filter((x) => x !== f) : [...list, f]))}
-                        className={cn(
-                          "h-9 rounded-lg border px-2.5 text-[0.8125rem] transition-colors disabled:opacity-50 pointer-coarse:h-11",
-                          faces.includes(f) ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted",
-                        )}
-                      >
-                        {tooth ? faceLabel(f, tooth) : f}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            ) : null}
-            <div className="space-y-1.5">
-              <Label htmlFor="plan-price">Valor (R$)</Label>
-              <Input id="plan-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
-            </div>
-            <Button type="button" variant="outline" onClick={addItem} disabled={!procedure} className="w-full">
-              <Plus aria-hidden />
-              Incluir no orçamento
-            </Button>
-          </section>
-        </div>
-
-        {/* Plano proposto */}
-        <section aria-labelledby="itens-orcamento" className="min-w-0 space-y-3 rounded-card bg-card p-4 sm:p-5 shadow-card">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="itens-orcamento" className="type-section">
-              Plano proposto
-            </h2>
-            <span className="text-[0.8125rem] text-muted-foreground">{items.length === 1 ? "1 procedimento" : `${items.length} procedimentos`}</span>
           </div>
-          {items.length ? (
-            <ul className="divide-y divide-border-soft">
-              {items.map((item) => (
-                <li key={item.key} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">{item.description}</p>
-                    {item.tooth ? (
-                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                        <span className="rounded-md bg-accent px-1.5 py-0.5 font-semibold text-accent-foreground tabular-nums">{item.tooth}</span>
-                        {item.faces.length ? item.faces.map((f) => faceLabel(f, item.tooth!)).join(", ") : "dente inteiro"}
-                      </p>
-                    ) : null}
-                  </div>
-                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    Sessões
-                    <Input
-                      aria-label={`Sessões de ${item.description}`}
-                      type="number"
-                      min={1}
-                      max={50}
-                      inputMode="numeric"
-                      value={item.sessions ?? 1}
-                      onChange={(e) => {
-                        const n = Math.min(50, Math.max(1, Number(e.target.value) || 1));
-                        setItems((list) => list.map((i) => (i.key === item.key ? { ...i, sessions: n } : i)));
-                      }}
-                      className="w-16 text-right tabular-nums"
-                    />
-                  </label>
-                  <Input
-                    aria-label={`Valor de ${item.description}`}
-                    inputMode="decimal"
-                    defaultValue={centsToInput(item.priceCents)}
-                    onBlur={(e) => {
-                      const cents = parseBRLToCents(e.target.value);
-                      if (cents !== null) setItems((list) => list.map((i) => (i.key === item.key ? { ...i, priceCents: cents } : i)));
-                      else e.target.value = centsToInput(item.priceCents);
-                    }}
-                    className="w-28 text-right tabular-nums"
-                  />
-                  <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${item.description}`} onClick={() => setItems((list) => list.filter((i) => i.key !== item.key))}>
-                    <X />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rounded-xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
-              Nenhum item ainda. Escolha procedimentos no catálogo.
-            </p>
-          )}
+
+          <div className="rounded-2xl border border-border-soft">
+            <div
+              aria-hidden
+              className="hidden grid-cols-[6.5rem_minmax(0,1fr)_5.5rem_8.5rem_2.5rem] gap-3 rounded-t-2xl bg-muted px-4 py-3 type-label text-subtle-foreground sm:grid"
+            >
+              <span>Dente</span>
+              <span>Procedimento</span>
+              <span className="text-center">Sessões</span>
+              <span className="text-right">Valor</span>
+              <span />
+            </div>
+            {items.length ? (
+              <ul aria-label="Procedimentos do orçamento" className="divide-y divide-border-soft">
+                {items.map((item) => {
+                  const proc = item.procedureId ? procedureById.get(item.procedureId) : undefined;
+                  const byTooth = Boolean(proc?.applies_to_tooth || item.tooth);
+                  const open = editing === item.key;
+                  const detail = item.tooth
+                    ? item.faces.length
+                      ? item.faces.map((f) => faceLabel(f, item.tooth!)).join(", ")
+                      : "Dente inteiro"
+                    : byTooth
+                      ? "Falta escolher o dente"
+                      : (proc?.category ?? null);
+                  return (
+                    <li key={item.key} className="px-4 py-3">
+                      <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 gap-y-2 sm:grid-cols-[6.5rem_minmax(0,1fr)_5.5rem_8.5rem_2.5rem]">
+                        {byTooth ? (
+                          <button
+                            type="button"
+                            aria-expanded={open}
+                            aria-label={`Dente de ${item.description}: ${item.tooth ?? "escolher"}`}
+                            onClick={() => setEditing(open ? null : item.key)}
+                            className={cn(
+                              "h-10 rounded-xl px-2 text-[0.8125rem] font-bold tabular-nums outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40",
+                              item.tooth ? "bg-muted hover:bg-border-soft" : "bg-warning-soft text-warning",
+                              open && "ring-2 ring-primary",
+                            )}
+                          >
+                            {item.tooth ?? "Escolher"}
+                          </button>
+                        ) : (
+                          <span className="flex h-10 items-center justify-center rounded-xl bg-muted text-[0.8125rem] font-bold text-muted-foreground" aria-label="Sem dente">
+                            –
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-[0.9375rem] font-semibold sm:truncate">{item.description}</p>
+                          {detail ? <p className={cn("truncate text-[0.8125rem]", byTooth && !item.tooth ? "text-warning" : "text-muted-foreground")}>{detail}</p> : null}
+                        </div>
+                        <Input
+                          aria-label={`Sessões de ${item.description}`}
+                          type="number"
+                          min={1}
+                          max={50}
+                          inputMode="numeric"
+                          value={item.sessions ?? 1}
+                          onChange={(e) => update(item.key, { sessions: Math.min(50, Math.max(1, Number(e.target.value) || 1)) })}
+                          className="col-start-1 row-start-2 text-center tabular-nums sm:col-start-auto sm:row-start-auto"
+                        />
+                        <Input
+                          aria-label={`Valor de ${item.description}`}
+                          inputMode="decimal"
+                          defaultValue={centsToInput(item.priceCents)}
+                          onBlur={(e) => {
+                            const cents = parseBRLToCents(e.target.value);
+                            if (cents !== null) update(item.key, { priceCents: cents });
+                            else e.target.value = centsToInput(item.priceCents);
+                          }}
+                          className="col-span-2 col-start-2 row-start-2 ml-auto w-36 text-right font-semibold tabular-nums sm:col-span-1 sm:col-start-auto sm:row-start-auto sm:ml-0 sm:w-full"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="col-start-3 row-start-1 text-muted-foreground sm:col-start-auto sm:row-start-auto"
+                          aria-label={`Remover ${item.description}`}
+                          onClick={() => setItems((list) => list.filter((i) => i.key !== item.key))}
+                        >
+                          <Trash2 className="size-4.5" />
+                        </Button>
+                      </div>
+                      {open ? (
+                        <div className="mt-3 flex flex-col gap-3 rounded-2xl bg-muted p-3 sm:flex-row sm:items-end">
+                          <SimpleSelect
+                            id={`tooth-${item.key}`}
+                            label="Dente"
+                            value={item.tooth ? String(item.tooth) : "none"}
+                            onChange={(v) => update(item.key, { tooth: v === "none" ? null : Number(v), faces: [] })}
+                            options={[{ value: "none", label: "Escolha" }, ...ALL_TEETH.map((t) => ({ value: String(t), label: String(t) }))]}
+                            className="w-28 bg-card data-[size=default]:h-10"
+                          />
+                          <div className="min-w-0 space-y-1.5 sm:flex-1">
+                            <span className="text-sm font-medium" id={`faces-${item.key}`}>
+                              Faces (opcional)
+                            </span>
+                            <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby={`faces-${item.key}`}>
+                              {FACE_ORDER.map((f) => {
+                                const on = item.faces.includes(f);
+                                return (
+                                  <button
+                                    key={f}
+                                    type="button"
+                                    disabled={!item.tooth}
+                                    aria-pressed={on}
+                                    onClick={() => update(item.key, { faces: on ? item.faces.filter((x) => x !== f) : [...item.faces, f] })}
+                                    className={cn(
+                                      "h-10 rounded-full px-3.5 text-[0.8125rem] font-semibold transition-colors disabled:opacity-50",
+                                      on ? "bg-foreground text-background" : "bg-card hover:bg-border-soft",
+                                    )}
+                                  >
+                                    {item.tooth ? faceLabel(f, item.tooth) : f}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                          <Button type="button" size="sm" className="self-end rounded-full" onClick={() => setEditing(null)}>
+                            Pronto
+                          </Button>
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nenhum procedimento ainda. Busque na tabela logo abaixo.</p>
+            )}
+            <div className="space-y-2 border-t border-border-soft p-3">
+              {target ? (
+                <p className="flex flex-wrap items-center gap-2 px-1 text-[0.8125rem]">
+                  <span>
+                    Para o <strong>dente {target.tooth}</strong>
+                    {target.faces.length ? ` (${target.faces.map((f) => faceLabel(f, target.tooth).toLowerCase()).join(", ")})` : ""}: escolha o procedimento.
+                  </span>
+                  <button type="button" className="font-semibold text-primary hover:underline" onClick={() => setTarget(null)}>
+                    Cancelar
+                  </button>
+                </p>
+              ) : null}
+              <ProcedureSearch ref={searchRef} procedures={props.procedures} onPick={addProcedure} />
+            </div>
+          </div>
 
           {pendingSuggestions.length ? (
             <ul className="space-y-2" aria-label="Avisos do odontograma">
               {pendingSuggestions.map((s) => (
-                <li key={`${s.tooth}-${s.condition}-${s.faces.join("")}`} className="flex items-center gap-3 rounded-lg bg-warning-soft px-3 py-2.5 text-[0.8125rem] text-warning">
+                <li key={`${s.tooth}-${s.condition}-${s.faces.join("")}`} className="flex items-center gap-3 rounded-2xl bg-warning-soft px-3.5 py-2.5 text-[0.8125rem] text-warning">
                   <Sparkles className="size-4 shrink-0" aria-hidden />
                   <span className="min-w-0 flex-1 text-foreground">
                     {s.condition === "missing" ? (
@@ -307,7 +412,8 @@ export function PlanBuilder(props: Props) {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => applySuggestion(s)}
+                    className="rounded-full bg-card"
+                    onClick={() => chooseSuggestion(s)}
                     aria-label={`${s.tooth} · ${conditionLabels[s.condition]}${s.faces.length ? ` (${s.faces.join(", ")})` : ""}: incluir`}
                   >
                     Incluir
@@ -316,48 +422,73 @@ export function PlanBuilder(props: Props) {
               ))}
             </ul>
           ) : null}
-
-          <div className="space-y-1.5 border-t border-border-soft pt-3">
-            <Label htmlFor="plan-notes">Observações</Label>
-            <Textarea id="plan-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
-          </div>
         </section>
 
-        {/* Resumo */}
-        <aside className="min-w-0 space-y-4" aria-label="Resumo do orçamento">
-          <section className="space-y-4 rounded-card bg-card p-4 shadow-card" aria-label="Paciente e profissional">
-            {props.planId ? (
-              <div className="space-y-1.5">
-                <Label>Paciente</Label>
-                <p className="rounded-lg border bg-muted/30 px-3 py-2 text-sm font-medium">{patient?.name}</p>
-              </div>
-            ) : (
-              <PatientPicker value={patient} onChange={setPatient} />
-            )}
-            <SimpleSelect
-              id="plan-professional"
-              label="Profissional"
-              value={professionalId}
-              onChange={setProfessionalId}
-              options={props.professionals.map((p) => ({ value: p.id, label: p.name }))}
-            />
-            <div className="space-y-1.5">
-              <Label htmlFor="plan-valid">Válido até</Label>
-              <Input id="plan-valid" type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
-            </div>
-          </section>
-          <section className="space-y-4 rounded-card bg-hero p-5 text-white shadow-card" aria-label="Total">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm text-white/90">Total</span>
-              <span className="type-title tabular-nums">{formatCurrency(total)}</span>
-            </div>
-            <p className="text-xs text-white/90">Desconto, forma de pagamento e parcelas são definidos na aprovação.</p>
-            <Button type="button" variant="on-dark" onClick={submit} disabled={pending || !items.length} className="w-full">
-              {pending ? "Salvando..." : props.planId ? "Salvar alterações" : "Criar orçamento"}
-            </Button>
-          </section>
-        </aside>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="space-y-2">
+            <SimpleSelect id="plan-validity" label="Validade" value={validity} onChange={setValidity} options={validityOptions} className="w-full data-[size=default]:h-12" />
+            {validity === "custom" ? (
+              <Input type="date" aria-label="Válido até" min={today} value={customDate} onChange={(e) => setCustomDate(e.target.value)} />
+            ) : null}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="plan-notes">Observação para o paciente</Label>
+            <Textarea id="plan-notes" rows={1} placeholder="Opcional" value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-12" />
+          </div>
+        </div>
       </div>
+
+      <aside aria-label="Resumo do orçamento" className="flex flex-col gap-5 bg-muted p-5 sm:p-8">
+        <p className="type-label text-subtle-foreground">Total</p>
+        <dl className="space-y-3 text-[0.9375rem]">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-muted-foreground">Subtotal</dt>
+            <dd className="font-bold tabular-nums">{formatCurrency(subtotal)}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <dt>
+              <Label htmlFor="plan-discount" className="font-normal text-muted-foreground">
+                Desconto (R$)
+              </Label>
+            </dt>
+            <dd>
+              <Input
+                id="plan-discount"
+                inputMode="decimal"
+                value={discount}
+                onChange={(e) => setDiscount(e.target.value)}
+                className="w-36 bg-card text-right font-bold tabular-nums"
+              />
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3 border-t border-border pt-4">
+            <dt className="font-semibold">Total</dt>
+            <dd className="text-[2rem] leading-tight font-bold tracking-tight tabular-nums">{formatCurrency(Math.max(total, 0))}</dd>
+          </div>
+        </dl>
+        {discountCents === null ? (
+          <p className="text-[0.8125rem] font-semibold text-destructive">Desconto inválido. Ex.: 150,00</p>
+        ) : discountCents > subtotal ? (
+          <p className="text-[0.8125rem] font-semibold text-destructive">O desconto é maior que o subtotal.</p>
+        ) : null}
+        <p className="text-[0.8125rem] text-muted-foreground">
+          {items.length === 1 ? "1 procedimento" : `${items.length} procedimentos`}. Forma de pagamento e parcelas são escolhidas na aprovação.
+        </p>
+
+        <div className="mt-auto space-y-2.5 pt-2">
+          {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
+          <Button type="button" size="lg" className="w-full" onClick={() => submit(true)} disabled={pending || !items.length}>
+            <MessageCircle aria-hidden />
+            {pending ? "Salvando..." : "Salvar e enviar no WhatsApp"}
+          </Button>
+          <Button type="button" size="lg" variant="outline" className="w-full bg-card" onClick={() => submit(false)} disabled={pending || !items.length}>
+            {props.planId ? "Salvar alterações" : "Salvar sem enviar"}
+          </Button>
+          {patient && !phone ? (
+            <p className="text-xs text-muted-foreground">Paciente sem celular cadastrado: o WhatsApp abre para você escolher o contato.</p>
+          ) : null}
+        </div>
+      </aside>
     </div>
   );
 }

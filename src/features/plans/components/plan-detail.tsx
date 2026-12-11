@@ -183,10 +183,24 @@ export function PlanDetailView({ plan, items, receivables, paymentMethods, canMa
               </div>
             </>
           ) : (
-            <div className="flex justify-between font-medium">
-              <dt>Total</dt>
-              <dd className="tabular-nums">{formatCurrency(plan.total_cents)}</dd>
-            </div>
+            <>
+              {plan.discount_cents ? (
+                <>
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Subtotal</dt>
+                    <dd className="tabular-nums">{formatCurrency(plan.total_cents)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Desconto</dt>
+                    <dd className="tabular-nums">- {formatCurrency(plan.discount_cents)}</dd>
+                  </div>
+                </>
+              ) : null}
+              <div className="flex justify-between font-medium">
+                <dt>Total</dt>
+                <dd className="tabular-nums">{formatCurrency(plan.total_cents - plan.discount_cents)}</dd>
+              </div>
+            </>
           )}
         </dl>
       </section>
@@ -230,6 +244,7 @@ export function PlanDetailView({ plan, items, receivables, paymentMethods, canMa
               </DialogHeader>
               <ApproveForm
                 planId={plan.id}
+                initialDiscountCents={plan.discount_cents}
                 items={items}
                 paymentMethods={paymentMethods}
                 onDone={() => setDialog(null)}

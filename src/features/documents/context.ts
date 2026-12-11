@@ -50,7 +50,8 @@ export async function buildDocumentContext(input: ContextInput): Promise<{ conte
   const plan = planRes.data;
   const decided = plan && !["draft", "presented"].includes(plan.status);
   const planItems = (plan?.treatment_items ?? []).filter((i) => (decided ? i.status !== "rejected" : true));
-  const planTotal = planItems.reduce((s, i) => s + i.price_cents, 0) - (decided ? (plan?.discount_cents ?? 0) : 0);
+  // O desconto pode vir já do orçamento aberto (dado na criação) ou da aprovação.
+  const planTotal = planItems.reduce((s, i) => s + i.price_cents, 0) - (plan?.discount_cents ?? 0);
   const unitAddress = (unitRes.data?.address ?? null) as Address | null;
 
   const context: DocumentContext = {

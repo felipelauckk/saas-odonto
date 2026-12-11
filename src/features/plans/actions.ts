@@ -26,6 +26,9 @@ const planSchema = z.object({
   notes: z.string().trim().max(2000).optional(),
   validUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   items: z.array(itemSchema).min(1, "Inclua pelo menos um procedimento.").max(100),
+  discountCents: z.number().int().min(0).max(100_000_000).default(0),
+  /** Enviado ao paciente agora (WhatsApp): rascunho passa a "Apresentado". */
+  present: z.boolean().default(false),
 });
 
 export type PlanInput = z.input<typeof planSchema>;
@@ -52,14 +55,15 @@ export async function savePlan(input: PlanInput): Promise<Result> {
   const session = await getSessionContext();
   if (!session?.clinic || !session.activeUnit) return { error: "Sessão expirada. Entre novamente." };
   const supabase = await createClient();
-  const { id, patientId, professionalId, notes, validUntil, items } = parsed.data;
+  const { id, patientId, professionalId, notes, validUntil, items, discountCents, present } = parsed.data;
+  if (discountCents > items.reduce((sum, i) => sum + i.priceCents, 0)) return { error: "O desconto é maior que o total do orçamento." };
   const clinicId = session.clinic.id;
 
   let planId = id;
   if (planId) {
     const { data, error } = await supabase
       .from("treatment_plans")
-      .update({ professional_id: professionalId, notes: notes || null, valid_until: validUntil ?? null })
+      .update({ professional_id: professionalId, notes: notes || null, valid_until: validUntil ?? null, discount_cents: discountCents })
       .eq("id", planId)
       .select("id");
     if (error) return { error: planError(error) };
@@ -77,6 +81,7 @@ export async function savePlan(input: PlanInput): Promise<Result> {
         professional_id: professionalId,
         notes: notes || null,
         valid_until: validUntil ?? null,
+        discount_cents: discountCents,
         created_by: session.user.id,
       })
       .select("id")
@@ -99,6 +104,15 @@ export async function savePlan(input: PlanInput): Promise<Result> {
     })),
   );
   if (itemsError) return { error: planError(itemsError) };
+
+  if (present) {
+    const { error: presentError } = await supabase
+      .from("treatment_plans")
+      .update({ status: "presented", presented_at: new Date().toISOString() })
+      .eq("id", planId)
+      .eq("status", "draft");
+    if (presentError) return { error: planError(presentError), id: planId };
+  }
 
   revalidate(planId, patientId);
   return { id: planId };

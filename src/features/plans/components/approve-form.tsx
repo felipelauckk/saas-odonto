@@ -11,21 +11,23 @@ import { Label } from "@/components/ui/label";
 import { formatIsoDate, todayIso } from "@/lib/dates";
 import { formatCurrency } from "@/lib/format";
 import { splitInstallments } from "@/lib/installments";
-import { parseBRLToCents } from "@/lib/money";
+import { centsToInput, parseBRLToCents } from "@/lib/money";
 
 import { approvePlan } from "../actions";
 
 type Props = {
   planId: string;
+  /** Desconto dado ao montar o orçamento: já vem preenchido, dá para mudar. */
+  initialDiscountCents: number;
   items: { id: string; description: string; tooth: number | null; price_cents: number }[];
   paymentMethods: { id: string; name: string }[];
   onDone: () => void;
   onCancel: () => void;
 };
 
-export function ApproveForm({ planId, items, paymentMethods, onDone, onCancel }: Props) {
+export function ApproveForm({ planId, initialDiscountCents, items, paymentMethods, onDone, onCancel }: Props) {
   const [selected, setSelected] = useState(() => items.map((i) => i.id));
-  const [discount, setDiscount] = useState("0,00");
+  const [discount, setDiscount] = useState(() => centsToInput(initialDiscountCents));
   const [installments, setInstallments] = useState(1);
   const [firstDue, setFirstDue] = useState(todayIso());
   const [method, setMethod] = useState(paymentMethods[0]?.id ?? "none");

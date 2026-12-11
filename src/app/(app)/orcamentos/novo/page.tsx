@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { z } from "zod";
 
-import { SubpageHeader } from "@/components/layout/subpage-header";
 import { PlanBuilder } from "@/features/plans/components/plan-builder";
 import { loadBuilderData } from "@/features/plans/builder-data";
 import { getPatient } from "@/features/patients/queries";
@@ -10,19 +9,17 @@ import { requireClinic } from "@/features/tenancy/guards";
 export const metadata: Metadata = { title: "Novo orçamento" };
 
 export default async function Page({ searchParams }: PageProps<"/orcamentos/novo">) {
-  await requireClinic();
+  const { clinic } = await requireClinic();
   const { paciente } = await searchParams;
   const patientId = z.uuid().safeParse(paciente).success ? (paciente as string) : null;
   const [patient, data] = await Promise.all([patientId ? getPatient(patientId) : null, loadBuilderData(patientId)]);
 
   return (
-    <div className="space-y-6">
-      <SubpageHeader
+    <div className="mx-auto max-w-6xl">
+      <PlanBuilder
         title="Novo orçamento"
         backHref={patient ? `/pacientes/${patient.id}/orcamentos` : "/orcamentos"}
-        backLabel={patient ? patient.full_name : "Orçamentos"}
-      />
-      <PlanBuilder
+        clinicName={clinic.name}
         patient={patient ? { id: patient.id, name: patient.full_name, detail: patient.whatsapp ?? patient.phone } : null}
         professionalId={data.ownProfessionalId ?? data.professionals[0]?.id ?? ""}
         professionals={data.professionals}
@@ -31,6 +28,7 @@ export default async function Page({ searchParams }: PageProps<"/orcamentos/novo
         initialItems={[]}
         initialNotes=""
         initialValidUntil={null}
+        initialDiscountCents={0}
       />
     </div>
   );

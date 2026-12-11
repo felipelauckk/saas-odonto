@@ -165,6 +165,23 @@ describe.skipIf(!hasSupabase)("orçamentos (RLS e aprovação)", () => {
     }
   });
 
+  it("desconto entra na criação do orçamento aberto e não muda depois de aprovado", async () => {
+    const { data: plan, error } = await reception
+      .from("treatment_plans")
+      .insert({ clinic_id: clinicId, unit_id: unitId, patient_id: patientId, professional_id: drBeto, discount_cents: 5000 })
+      .select("id, discount_cents")
+      .single();
+    expect(error).toBeNull();
+    expect(plan?.discount_cents).toBe(5000);
+    const { data: changed } = await reception.from("treatment_plans").update({ discount_cents: 7000 }).eq("id", plan!.id).select("discount_cents");
+    expect(changed?.[0]?.discount_cents).toBe(7000);
+
+    // O primeiro orçamento já foi aprovado: o desconto dele não muda mais por fora da aprovação.
+    const { data: locked } = await reception.from("treatment_plans").update({ discount_cents: 1 }).eq("id", planId).select("id");
+    expect(locked).toEqual([]);
+    await admin.from("treatment_plans").delete().eq("id", plan!.id);
+  });
+
   it("parcela de orçamento só nasce pela aprovação; dentista não lança cobrança", async () => {
     const { error } = await owner.from("receivables").insert({
       clinic_id: clinicId,

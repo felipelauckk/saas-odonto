@@ -53,7 +53,7 @@ export async function renderPlanPdf({ plan, items, receivables }: PlanDetail, cl
   const decided = !["draft", "presented"].includes(plan.status);
   const shownItems = decided ? items.filter((i) => i.status !== "rejected") : items;
   const subtotal = shownItems.reduce((s, i) => s + i.price_cents, 0);
-  const total = subtotal - (decided ? plan.discount_cents : 0);
+  const total = subtotal - plan.discount_cents;
   const schedule = receivables.length
     ? receivables.map((r) => ({ number: r.installment_number, amountCents: r.amount_cents, dueDate: r.due_date }))
     : plan.first_due_date
@@ -113,7 +113,7 @@ export async function renderPlanPdf({ plan, items, receivables }: PlanDetail, cl
               <Text>Subtotal</Text>
               <Text>{formatCurrency(subtotal)}</Text>
             </View>
-            {decided && plan.discount_cents ? (
+            {plan.discount_cents ? (
               <View style={styles.totalRow}>
                 <Text>Desconto</Text>
                 <Text>- {formatCurrency(plan.discount_cents)}</Text>

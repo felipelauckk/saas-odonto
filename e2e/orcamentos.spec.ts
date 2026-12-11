@@ -24,26 +24,35 @@ async function selectOption(page: import("@playwright/test").Page, label: string
   await page.getByRole("option", { name: option, exact: true }).click();
 }
 
+/** Busca na tabela da clínica, inclui e (se pedido) troca o valor da linha. */
+async function addProcedure(page: import("@playwright/test").Page, name: string, value?: string) {
+  await page.getByRole("combobox", { name: "Adicionar procedimento" }).fill(name);
+  await page.getByRole("option").filter({ has: page.getByText(name, { exact: true }) }).click();
+  if (value) {
+    const input = page.getByLabel(`Valor de ${name}`);
+    await input.fill(value);
+    await input.blur();
+  }
+}
+
 test("monta, aprova em parte, gera parcelas, realiza e baixa o PDF", async ({ page }) => {
   await page.goto(`/pacientes/${patientId}/orcamentos`);
   await page.getByRole("link", { name: "Novo orçamento" }).click();
 
-  // Sugestão do odontograma preenche dente e face.
+  // Sugestão do odontograma: o próximo procedimento por dente vai para o 26 (oclusal).
   await page.getByRole("button", { name: /26 · Cárie \(O\)/ }).click();
-  await selectOption(page, "Procedimento", "Restauração em resina - 1 face");
+  await addProcedure(page, "Restauração em resina - 1 face", "250,00");
+  await page.getByRole("button", { name: "Dente de Restauração em resina - 1 face: 26" }).click();
   await expect(page.getByLabel("Dente", { exact: true })).toContainText("26");
   await page.getByRole("button", { name: "Oclusal" }).click();
   await page.getByRole("button", { name: "Oclusal" }).click();
   await expect(page.getByRole("button", { name: "Oclusal" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByLabel("Valor (R$)").fill("250,00");
-  await page.getByRole("button", { name: "Incluir no orçamento" }).click();
+  await page.getByRole("button", { name: "Pronto" }).click();
 
-  await selectOption(page, "Procedimento", "Profilaxia (limpeza)");
-  await page.getByLabel("Valor (R$)").fill("150,00");
-  await page.getByRole("button", { name: "Incluir no orçamento" }).click();
-  await expect(page.getByText("R$ 400,00")).toBeVisible();
+  await addProcedure(page, "Profilaxia (limpeza)", "150,00");
+  await expect(page.getByRole("complementary", { name: "Resumo do orçamento" }).getByText("R$ 400,00").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Criar orçamento" }).click();
+  await page.getByRole("button", { name: "Salvar sem enviar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Orçamento" })).toBeVisible();
   await expect(page.getByText("Rascunho")).toBeVisible();
   await expect(page.getByText("Dente 26 · Oclusal")).toBeVisible();
@@ -73,10 +82,8 @@ test("monta, aprova em parte, gera parcelas, realiza e baixa o PDF", async ({ pa
 
 test("recusar orçamento", async ({ page }) => {
   await page.goto(`/orcamentos/novo?paciente=${patientId}`);
-  await selectOption(page, "Procedimento", "Clareamento de consultório");
-  await page.getByLabel("Valor (R$)").fill("800,00");
-  await page.getByRole("button", { name: "Incluir no orçamento" }).click();
-  await page.getByRole("button", { name: "Criar orçamento" }).click();
+  await addProcedure(page, "Clareamento de consultório", "800,00");
+  await page.getByRole("button", { name: "Salvar sem enviar" }).click();
   await page.getByRole("button", { name: "Recusar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Recusar" }).click();
   await expect(page.getByText("Recusado")).toBeVisible();
@@ -95,11 +102,9 @@ test("recusar orçamento", async ({ page }) => {
 
 test("procedimento em sessões: 1 de 2, depois realizado", async ({ page }) => {
   await page.goto(`/orcamentos/novo?paciente=${patientId}`);
-  await selectOption(page, "Procedimento", "Clareamento de consultório");
-  await page.getByLabel("Valor (R$)").fill("800,00");
-  await page.getByRole("button", { name: "Incluir no orçamento" }).click();
+  await addProcedure(page, "Clareamento de consultório", "800,00");
   await page.getByLabel("Sessões de Clareamento de consultório").fill("2");
-  await page.getByRole("button", { name: "Criar orçamento" }).click();
+  await page.getByRole("button", { name: "Salvar sem enviar" }).click();
   await page.getByRole("button", { name: "Aprovar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Aprovar e gerar parcelas" }).click();
   await expect(page.getByText("0 de 2 sessões")).toBeVisible();
@@ -109,4 +114,30 @@ test("procedimento em sessões: 1 de 2, depois realizado", async ({ page }) => {
   await page.getByRole("button", { name: "Registrar sessão: Clareamento de consultório" }).click();
   await expect(page.getByText("2 de 2 sessões")).toBeVisible();
   await expect(page.getByText("Concluído")).toBeVisible();
+});
+
+test("desconto na criação e envio pelo WhatsApp", async ({ page, context }) => {
+  // O WhatsApp de verdade não abre no teste: a aba nova recebe uma página vazia.
+  await context.route("https://wa.me/**", (route) => route.fulfill({ body: "ok" }));
+  await page.goto(`/orcamentos/novo?paciente=${patientId}`);
+  await addProcedure(page, "Clareamento de consultório", "800,00");
+  await page.getByLabel("Desconto (R$)").fill("50,00");
+  const summary = page.getByRole("complementary", { name: "Resumo do orçamento" });
+  await expect(summary.getByText("R$ 750,00")).toBeVisible();
+
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Salvar e enviar no WhatsApp" }).click();
+  const tab = await popup;
+  await tab.waitForURL(/wa\.me/);
+  const text = new URL(tab.url()).searchParams.get("text") ?? "";
+  expect(text).toContain("Clareamento de consultório: R$\u00a0800,00");
+  expect(text).toContain("Desconto: R$\u00a050,00");
+  expect(text).toContain("Total: R$\u00a0750,00");
+  await tab.close();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Orçamento" })).toBeVisible();
+  await expect(page.getByText("Apresentado")).toBeVisible();
+  await expect(page.getByText("R$ 750,00").first()).toBeVisible();
+  await page.getByRole("button", { name: "Aprovar" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Desconto (R$)")).toHaveValue("50,00");
 });
