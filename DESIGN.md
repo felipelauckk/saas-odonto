@@ -203,7 +203,7 @@ contador. Campos com 16px no celular (evita zoom do iOS). Todo número em `td`,
 Base shadcn/ui (`base-nova`, sobre Base UI), adaptada aos tokens acima. O
 desenho de cada peça está nas prévias `docs/design/v3/`.
 
-- **Botão:** cantos de 16px (`rounded-xl`; 12px nos tamanhos pequenos), não pílula (pedido de 11/12/2026). Primário verde com `shadow-primary`;
+- **Botão:** cantos de 12px (`rounded-lg`; 10px, `rounded-md`, nos tamanhos pequenos), não pílula (pedido de 11/12/2026). Controle segmentado e chips da agenda seguem o mesmo canto. Primário verde com `shadow-primary`;
   secundário branco com borda `--input`; fantasma; destrutivo. Alturas 44px
   (principal) e 36px (compacto). Ícone sempre `aria-hidden`.
 - **Campo** (`Input`, `Select`, `Textarea`): fundo `--muted`, raio 12px, rótulo
@@ -258,7 +258,7 @@ desenho de cada peça está nas prévias `docs/design/v3/`.
   sem o `max-w-6xl` nessas telas.
 - **Espaço:** múltiplos de 4px; entre cartões 16–20px, dentro do cartão 20–24px.
 - **Raios:** controle 12px; bloco interno 16–20px; cartão 24px; janela 28px;
-  botão 16px (12px nos pequenos); filtro e etiqueta em pílula; avatar 22%.
+  botão 12px (10px nos pequenos); etiqueta e filtro de lista em pílula; avatar 22%.
 - **Sombras:** `shadow-card` `0 1px 2px rgb(13 20 36 / 0.03), 0 10px 28px -16px
   rgb(13 20 36 / 0.14)`; `shadow-primary` `0 10px 22px -12px rgb(0 135 90 /
   0.55)`. Nada além disso (mais a sombra grande da janela).

@@ -239,17 +239,17 @@ export function AgendaView({
   aside,
 }: Props) {
   const [hiddenPros, setHidden] = useHiddenProfessionals(unitId);
-  // Painel da direita (calendário, alertas, sala de espera): aberto por padrão; fechar dá a largura toda à grade.
-  const [panelOpen, setPanelOpen] = useState(true);
+  // Painel da direita (calendário, alertas, sala de espera): fechado por padrão, a grade fica com a largura toda.
+  const [panelOpen, setPanelOpen] = useState(false);
   useEffect(() => {
-    let closed = false;
+    let open = false;
     try {
-      closed = localStorage.getItem("agenda-painel") === "fechado";
+      open = localStorage.getItem("agenda-painel") === "aberto";
     } catch {
-      // Sem armazenamento local: fica aberto.
+      // Sem armazenamento local: fica fechado.
     }
-    if (!closed) return;
-    const t = setTimeout(() => setPanelOpen(false), 0);
+    if (!open) return;
+    const t = setTimeout(() => setPanelOpen(true), 0);
     return () => clearTimeout(t);
   }, []);
   function togglePanel() {
@@ -703,7 +703,7 @@ export function AgendaView({
       <div className="min-w-0 space-y-3">
         {/* Barra do topo: navegação, data e visões */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <div className="flex items-center overflow-hidden rounded-full bg-card shadow-card">
+          <div className="flex items-center overflow-hidden rounded-lg bg-card shadow-card">
             <button
               type="button"
               aria-label={
@@ -756,7 +756,7 @@ export function AgendaView({
             onChange={(e) =>
               e.target.value && navigate({ data: e.target.value })
             }
-            className="h-10 w-auto rounded-full pointer-coarse:h-11"
+            className="h-10 w-auto pointer-coarse:h-11"
           />
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <SegmentedControl
@@ -787,7 +787,7 @@ export function AgendaView({
                 value={weekSelected}
                 onChange={(v) => navigate({ id: v })}
                 options={weekOptions}
-                className="w-48 rounded-full data-[size=default]:h-10 pointer-coarse:data-[size=default]:h-11"
+                className="w-48 data-[size=default]:h-10 pointer-coarse:data-[size=default]:h-11"
               />
             ) : null}
             {data.tags.length ? (
@@ -800,7 +800,7 @@ export function AgendaView({
                   { value: "all", label: "Todos os marcadores" },
                   ...data.tags.map((t) => ({ value: t.id, label: t.name })),
                 ]}
-                className="w-48 rounded-full data-[size=default]:h-10 pointer-coarse:data-[size=default]:h-11"
+                className="w-48 data-[size=default]:h-10 pointer-coarse:data-[size=default]:h-11"
               />
             ) : null}
             {view === "mes" ? null : (
@@ -1261,7 +1261,7 @@ function ProfessionalChips({
                   )
             }
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-full border pr-3 pl-1 text-[0.8125rem] font-bold pointer-coarse:h-11 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+              "inline-flex h-9 items-center gap-1.5 rounded-lg border pr-3 pl-1 text-[0.8125rem] font-bold pointer-coarse:h-11 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
               shown
                 ? "border-transparent bg-foreground text-background"
                 : "border-input bg-card text-muted-foreground hover:bg-muted",
@@ -1269,7 +1269,7 @@ function ProfessionalChips({
           >
             <span
               aria-hidden
-              className="flex size-7 items-center justify-center rounded-full text-[0.625rem] font-bold"
+              className="flex size-7 items-center justify-center rounded-md text-[0.625rem] font-bold"
               style={{ backgroundColor: color.soft, color: color.ink }}
             >
               {initials(p.name)}
