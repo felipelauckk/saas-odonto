@@ -172,8 +172,9 @@ export function PlanBuilder(props: Props) {
     { value: "custom", label: "Outra data" },
   ];
 
+  // Sem overflow-hidden no cartão: a lista da busca de procedimentos precisa passar da borda.
   return (
-    <div className="overflow-hidden rounded-[1.75rem] bg-card shadow-card lg:grid lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <div className="rounded-[1.75rem] bg-card shadow-card lg:grid lg:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="min-w-0 space-y-7 p-5 sm:p-8">
         <header className="flex items-start justify-between gap-4">
           <div className="min-w-0 space-y-1">
@@ -438,7 +439,7 @@ export function PlanBuilder(props: Props) {
         </div>
       </div>
 
-      <aside aria-label="Resumo do orçamento" className="flex flex-col gap-5 bg-muted p-5 sm:p-8">
+      <aside aria-label="Resumo do orçamento" className="flex flex-col gap-5 rounded-b-[1.75rem] bg-muted p-5 sm:p-8 lg:rounded-none lg:rounded-r-[1.75rem]">
         <p className="type-label text-subtle-foreground">Total</p>
         <dl className="space-y-3 text-[0.9375rem]">
           <div className="flex items-center justify-between gap-3">

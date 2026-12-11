@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useId, useMemo, useState } from "react";
+import { forwardRef, useId, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { cn } from "cn";
 
@@ -32,6 +32,18 @@ export const ProcedureSearch = forwardRef<HTMLInputElement, Props>(function Proc
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  // Abre para cima quando falta espaço embaixo na tela (campo perto do rodapé).
+  const [above, setAbove] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  function show() {
+    const rect = wrapRef.current?.getBoundingClientRect();
+    if (rect) {
+      const below = window.innerHeight - rect.bottom;
+      setAbove(below < 300 && rect.top > below);
+    }
+    setOpen(true);
+  }
 
   const list = useMemo(() => {
     const q = normalize(query.trim());
@@ -47,7 +59,7 @@ export const ProcedureSearch = forwardRef<HTMLInputElement, Props>(function Proc
   }
 
   return (
-    <div className="relative">
+    <div ref={wrapRef} className="relative">
       <Search className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
       <input
         ref={ref}
@@ -61,17 +73,17 @@ export const ProcedureSearch = forwardRef<HTMLInputElement, Props>(function Proc
         value={query}
         placeholder={placeholder}
         autoComplete="off"
-        onFocus={() => setOpen(true)}
+        onFocus={show}
         onBlur={() => setOpen(false)}
         onChange={(e) => {
           setQuery(e.target.value);
           setActive(0);
-          setOpen(true);
+          if (!open) show();
         }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
             e.preventDefault();
-            setOpen(true);
+            if (!open) show();
             setActive((i) => Math.min(i + 1, list.length - 1));
           } else if (e.key === "ArrowUp") {
             e.preventDefault();
@@ -91,7 +103,7 @@ export const ProcedureSearch = forwardRef<HTMLInputElement, Props>(function Proc
           id={listId}
           role="listbox"
           aria-label="Procedimentos da tabela"
-          className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-72 overflow-y-auto rounded-2xl bg-popover p-1.5 text-popover-foreground shadow-[0_24px_60px_-24px_rgb(13_20_36/0.45)]"
+          className={cn("absolute inset-x-0 z-30 max-h-72", above ? "bottom-full mb-1.5" : "top-full mt-1.5", "overflow-y-auto rounded-2xl bg-popover p-1.5 text-popover-foreground shadow-[0_24px_60px_-24px_rgb(13_20_36/0.45)]")}
         >
           {list.length ? (
             list.map((p, i) => (
