@@ -58,16 +58,16 @@ export function ProstheticsBoard({ orders, options, today, canManage }: Props) {
       </div>
       {error ? <FormMessage state={{ status: "error", message: error }} /> : null}
 
-      {/* Celular: desliza de lado (sem barra). Do tablet para cima: colunas quebram de linha, sem rolagem. */}
-      <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-        <div className="flex gap-3 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] sm:items-start">
+      {/* Kanban: as etapas sempre numa linha só, com a mesma altura. Se não couberem, o quadro desliza de lado. */}
+      <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] sm:mx-0 sm:px-0">
+        <div className="grid grid-flow-col auto-cols-[16rem] gap-3 sm:auto-cols-[minmax(10.5rem,1fr)]">
           {boardStages.map((stage) => {
             const column = visible.filter((o) => o.stage === stage);
             return (
               <section
                 key={stage}
                 aria-label={`${stageLabels[stage]}, ${column.length} ordens`}
-                className={cn("flex w-64 shrink-0 flex-col gap-2 sm:w-auto rounded-card bg-card p-2.5 shadow-card", dragOver === stage && "ring-2 ring-primary")}
+                className={cn("flex min-h-[26rem] flex-col gap-2 rounded-card bg-card p-2.5 shadow-card", dragOver === stage && "ring-2 ring-primary")}
                 onDragOver={(e) => { e.preventDefault(); setDragOver(stage); }}
                 onDragLeave={() => setDragOver((v) => (v === stage ? null : v))}
                 onDrop={(e) => {
@@ -77,10 +77,15 @@ export function ProstheticsBoard({ orders, options, today, canManage }: Props) {
                   if (id && orders.find((o) => o.id === id)?.stage !== stage) run(() => moveOrder(id, stage));
                 }}
               >
-                <h2 className="flex items-center justify-between px-1 text-sm font-medium">
-                  <span>{stageLabels[stage]}</span>
-                  <span className="tabular-nums text-muted-foreground">{column.length}</span>
+                <h2 className="flex items-start justify-between gap-2 px-1 py-0.5 text-sm leading-snug font-semibold">
+                  <span className="min-w-0">{stageLabels[stage]}</span>
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">{column.length}</span>
                 </h2>
+                {column.length ? null : (
+                  <p className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-border px-3 text-center text-xs text-muted-foreground">
+                    Arraste para cá
+                  </p>
+                )}
                 {column.map((o) => {
                   const lateLab = isLabLate(o, today);
                   const aligner = alignerStatus(o, today);
