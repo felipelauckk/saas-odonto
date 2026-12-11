@@ -249,7 +249,7 @@ desenho de cada peça está nas prévias `docs/design/v3/`.
   raio 22px. Marca, seletor de clínica e unidade, busca ⌘K, grupos do menu
   (itens de 36px, ativo preenchido de verde, contadores em pílula âmbar),
   rodapé com notificações e usuário. Modo **recolhido** de 72px (só ícones com
-  tooltip), escolha salva por usuário; **Agenda e CRM abrem recolhidos**.
+  tooltip), escolha salva por usuário; nenhuma tela recolhe ou abre o menu sozinha.
 - **Sem barra no topo no computador:** o cabeçalho da página é a primeira coisa
   da tela. No celular, barra fina com menu, título e busca.
 - **Conteúdo:** padding 18–22px; largura toda onde a prévia usa (agenda, quadros),

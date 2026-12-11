@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { CircleHelp, PanelLeftClose, PanelLeftOpen, Search, Sparkles } from "lucide-react";
 import { cn } from "cn";
 
@@ -93,28 +92,17 @@ export function SidebarContent({
   );
 }
 
-/** Telas de trabalho largas: o menu abre recolhido. */
-const WIDE = (path: string) => path === "/agenda" || path === "/crm" || path.startsWith("/crm/");
-
 /**
  * Moldura do app no computador: menu flutuante (232px, ou 72px recolhido) e o
- * conteúdo ao lado. A escolha de recolher fica salva num cookie; Agenda e CRM
- * abrem recolhidos.
+ * conteúdo ao lado. Recolher ou abrir é sempre escolha da pessoa, salva num
+ * cookie; nenhuma tela muda o menu sozinha.
  */
 export function AppFrame({ initialCollapsed, children, ...props }: SidebarProps & { initialCollapsed: boolean; children: ReactNode }) {
-  const pathname = usePathname();
-  const [pref, setPref] = useState(initialCollapsed);
-  // Na Agenda e no CRM, abrir o menu vale só enquanto a pessoa está na tela.
-  const [override, setOverride] = useState<{ path: string; collapsed: boolean } | null>(null);
-  const collapsed = override?.path === pathname ? override.collapsed : WIDE(pathname) ? true : pref;
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
 
   function toggle() {
     const next = !collapsed;
-    if (WIDE(pathname)) {
-      setOverride({ path: pathname, collapsed: next });
-      return;
-    }
-    setPref(next);
+    setCollapsed(next);
     document.cookie = `sidebar=${next ? "collapsed" : "open"}; path=/; max-age=31536000; samesite=lax`;
   }
 
