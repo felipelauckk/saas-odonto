@@ -571,7 +571,7 @@ export async function createReturn(input: z.input<typeof returnSchema>): Promise
     created_by: ctx.session.user.id,
   });
   if (error) return { error: agendaError(error) };
-  revalidatePath("/agenda/retornos");
+  revalidatePath("/retornos");
   return {};
 }
 
@@ -580,7 +580,7 @@ export async function setReturnStatus(returnId: string, status: "dismissed" | "d
   const supabase = await createClient();
   const { error } = await supabase.from("patient_returns").update({ status }).eq("id", returnId);
   if (error) return { error: agendaError(error) };
-  revalidatePath("/agenda/retornos");
+  revalidatePath("/retornos");
   return {};
 }
 

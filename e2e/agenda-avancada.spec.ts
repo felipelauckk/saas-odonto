@@ -85,10 +85,14 @@ test("concluir a consulta permite agendar alerta de retorno", async ({ page }) =
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   await admin().from("patient_returns").update({ due_date: today }).eq("id", ret!.id);
 
+  // Endereço antigo leva para a tela de Retornos.
   await page.goto("/agenda/retornos");
-  await expect(page.getByText("Paciente Agenda")).toBeVisible();
-  await page.getByRole("button", { name: "Dispensar" }).click();
-  await expect(page.getByText("Paciente Agenda")).toBeHidden();
+  await expect(page).toHaveURL(/\/retornos$/);
+  const list = page.getByRole("region", { name: "Lista de retornos" });
+  await expect(list.getByRole("link", { name: "Paciente Agenda" })).toBeVisible();
+  await list.getByRole("button", { name: "Mais ações para Paciente Agenda" }).click();
+  await page.getByRole("menuitem", { name: "Dispensar retorno" }).click();
+  await expect(list.getByRole("link", { name: "Paciente Agenda" })).toBeHidden();
 });
 
 test("sala de espera mostra quem chegou com o tempo de espera", async ({ page }) => {

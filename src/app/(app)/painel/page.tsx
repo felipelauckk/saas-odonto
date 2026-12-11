@@ -88,7 +88,7 @@ export default async function Page({ searchParams }: PageProps<"/painel">) {
   });
   const summaryActions = [
     unconfirmedTomorrow > 0 ? { href: `/agenda?data=${addDays(today, 1)}`, label: "Confirmar amanhã" } : null,
-    stalledQuotes ? { href: "/crc?fila=open_quotes", label: "Abrir orçamentos parados", primary: true } : null,
+    stalledQuotes ? { href: "/orcamentos", label: "Abrir orçamentos parados", primary: true } : null,
   ].filter((a) => a !== null);
 
   const revenueChange = revenue?.ok && pace ? relativeChange(pace.total, revenue.value.previous) : null;
@@ -249,8 +249,8 @@ export default async function Page({ searchParams }: PageProps<"/painel">) {
             </DashboardCard>
           ) : null}
           {recovery ? (
-            <DashboardCard id="recuperar" title="Para recuperar" link={{ href: "/crc", label: "Abrir CRC" }}>
-              {recovery.ok ? <RecoveryList queues={recovery.value.queues} /> : <BlockError what="as filas da CRC" />}
+            <DashboardCard id="recuperar" title="Para recuperar" link={{ href: "/retornos", label: "Abrir retornos" }}>
+              {recovery.ok ? <RecoveryList queues={recovery.value.queues} /> : <BlockError what="as filas de recuperação" />}
             </DashboardCard>
           ) : null}
         </div>

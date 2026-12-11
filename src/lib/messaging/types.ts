@@ -9,6 +9,10 @@ export type TemplateVariables = {
   data?: string;
   hora?: string;
   profissional?: string;
+  /** Procedimento do retorno (ex.: "Limpeza"). */
+  procedimento?: string;
+  /** Tempo desde a última visita (ex.: "6 meses"). */
+  tempo?: string;
   /** Valor em aberto (mensagens da CRC). */
   valor?: string;
   /** Vencimento da parcela (régua de cobrança). */

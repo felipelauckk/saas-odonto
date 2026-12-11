@@ -56,29 +56,3 @@ export async function getCrcBoard(today: string) {
   const templates = Object.fromEntries((templatesRes.data ?? []).map((t) => [t.queue, t.body])) as Partial<Record<CrcQueue, string>>;
   return { ...buildBoard(items, contacts, today), templates };
 }
-
-/** Indicadores: contatos por dia e recuperação por fila. */
-export async function getCrcStats(from: string, to: string) {
-  const supabase = await createClient();
-  const [statsRes, contactsRes] = await Promise.all([
-    supabase.rpc("crc_stats", { _from: from, _to: to }),
-    fetchAll((a, b) =>
-      supabase
-        .from("crc_contacts")
-        .select("created_at")
-        .gte("created_at", `${addDays(from, -1)}T00:00:00Z`)
-        .lte("created_at", `${addDays(to, 1)}T23:59:59Z`)
-        .order("id")
-        .range(a, b),
-    ).then((data) => ({ data, error: null })),
-  ]);
-  if (statsRes.error) throw statsRes.error;
-  if (contactsRes.error) throw contactsRes.error;
-  const perDay = new Map<string, number>();
-  for (const c of contactsRes.data ?? []) {
-    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(c.created_at));
-    if (day < from || day > to) continue;
-    perDay.set(day, (perDay.get(day) ?? 0) + 1);
-  }
-  return { byQueue: statsRes.data ?? [], perDay };
-}

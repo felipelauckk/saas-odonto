@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Nos testes de ponta a ponta o botão do Next (canto de baixo, só em desenvolvimento) cobria botões no celular.
+  ...(process.env.E2E_DEV ? { devIndicators: false as const } : {}),
   // Cabeçalhos de segurança em todas as respostas.
   async headers() {
     return [
@@ -22,6 +24,13 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
       },
+    ];
+  },
+  // O CRC saiu: quem tinha o endereço salvo cai em Retornos.
+  async redirects() {
+    return [
+      { source: "/crc", destination: "/retornos", permanent: false },
+      { source: "/crc/:path*", destination: "/retornos", permanent: false },
     ];
   },
   // Gera PDFs no servidor (orçamentos, recibos).

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-import { queueLabels, type CrcQueue } from "@/features/crc/labels";
+import { queueHref, queueLabels, type CrcQueue } from "@/features/crc/labels";
 import { PressureBar } from "@/components/app/pressure-bar";
 import { formatCurrency } from "@/lib/format";
 
@@ -16,7 +16,7 @@ function detail(q: QueueSummary) {
   return parts.join(" · ");
 }
 
-/** Filas da CRC com contagem e barra de pressão (tempo parado do item mais antigo). */
+/** Filas de recuperação com contagem e barra de pressão (tempo parado do item mais antigo). */
 export function RecoveryList({ queues }: { queues: QueueSummary[] }) {
   if (!queues.length) return <BlockEmpty>Nada para recuperar agora.</BlockEmpty>;
 
@@ -25,7 +25,7 @@ export function RecoveryList({ queues }: { queues: QueueSummary[] }) {
       {queues.map((q) => (
         <li key={q.queue} className="border-t border-border-soft first:border-t-0">
           <Link
-            href={`/crc?fila=${q.queue}`}
+            href={queueHref[q.queue]}
             className="grid min-h-13 grid-cols-[0.25rem_minmax(0,1fr)_auto_1rem] items-center gap-3 rounded-md py-1.5 outline-none hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <PressureBar days={q.oldestDays ?? 0} className="h-7 self-center" />

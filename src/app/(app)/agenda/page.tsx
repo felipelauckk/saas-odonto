@@ -26,7 +26,7 @@ const shortDay = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numer
 const MORE_LINKS = [
   { href: "/agenda/sala-de-espera", label: "Sala de espera" },
   { href: "/agenda/espera", label: "Lista de espera" },
-  { href: "/agenda/retornos", label: "Retornos" },
+  { href: "/retornos", label: "Retornos" },
   { href: "/agenda/faltas", label: "Faltas e desmarcações" },
 ];
 
@@ -90,7 +90,7 @@ export default async function Page({ searchParams }: PageProps<"/agenda">) {
             <h2 id="alertas-retorno" className="type-section">
               Alertas de retorno
             </h2>
-            <Link href="/agenda/retornos" className="text-xs font-semibold text-primary hover:underline">
+            <Link href="/retornos" className="text-xs font-semibold text-primary hover:underline">
               Ver todos
             </Link>
           </div>

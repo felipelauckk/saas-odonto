@@ -30,6 +30,7 @@ export async function saveMessageTemplate(input: z.input<typeof templateSchema>)
     .select("id");
   if (error || !data.length) return { error: "Não foi possível salvar." };
   revalidatePath("/configuracoes/mensagens");
+  revalidatePath("/retornos");
   return { message: "Mensagem salva." };
 }
 

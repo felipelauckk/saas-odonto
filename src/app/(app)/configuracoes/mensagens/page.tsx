@@ -4,8 +4,8 @@ import { Info, MessageCircle } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { SubpageHeader } from "@/components/layout/subpage-header";
 import { Badge } from "@/components/ui/badge";
-import { CrcTemplatesEditor } from "@/features/crc/components/crc-templates-editor";
 import { TemplatesEditor } from "@/features/messaging/components/templates-editor";
+import { CrcTemplatesEditor } from "@/features/crc/components/crc-templates-editor";
 import { requireManager } from "@/features/tenancy/guards";
 import { formatPhone } from "@/lib/documents";
 import { formatDateTime } from "@/lib/format";
@@ -50,10 +50,10 @@ export default async function Page() {
 
       <TemplatesEditor templates={sorted} />
 
-      <section className="space-y-3" aria-labelledby="crc-mensagens">
+      <section className="space-y-3" aria-labelledby="recuperacao-mensagens">
         <div>
-          <h2 id="crc-mensagens" className="text-base font-medium">Mensagens da CRC</h2>
-          <p className="text-sm text-muted-foreground">Texto que já vem pronto ao abrir o WhatsApp em cada fila da CRC. Variáveis: {"{{paciente}}"}, {"{{clinica}}"} e {"{{valor}}"}.</p>
+          <h2 id="recuperacao-mensagens" className="text-base font-medium">Mensagens de recuperação</h2>
+          <p className="text-sm text-muted-foreground">Texto que o follow-up automático (Inteligência artificial) manda para cada grupo de pacientes. Variáveis: {"{{paciente}}"}, {"{{clinica}}"} e {"{{valor}}"}.</p>
         </div>
         <CrcTemplatesEditor templates={crcTemplates ?? []} />
       </section>

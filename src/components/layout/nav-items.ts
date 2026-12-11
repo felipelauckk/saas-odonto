@@ -1,7 +1,7 @@
 import {
   BarChart3,
   CalendarDays,
-  Headset,
+  History,
   Megaphone,
   MessageCircle,
   FileText,
@@ -39,7 +39,7 @@ export const navGroups: readonly NavGroup[] = [
   {
     title: "Crescimento",
     items: [
-      { href: "/crc", label: "CRC", icon: Headset, frontDeskOnly: true },
+      { href: "/retornos", label: "Retornos", icon: History },
       { href: "/crm", label: "CRM", icon: Megaphone, frontDeskOnly: true },
       { href: "/whatsapp", label: "WhatsApp", icon: MessageCircle, frontDeskOnly: true },
     ],

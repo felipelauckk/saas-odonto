@@ -45,7 +45,7 @@ function CrcTemplateCard({ queue, initial }: { queue: CrcQueue; initial: string 
   );
 }
 
-/** Mensagens prontas de WhatsApp de cada fila da CRC (abertas pelo botão, não enviadas sozinhas). */
+/** Mensagens de recuperação de cada fila (usadas pelo follow-up automático da IA). */
 export function CrcTemplatesEditor({ templates }: { templates: { queue: CrcQueue; body: string }[] }) {
   return (
     <div className="grid gap-3 md:grid-cols-2">

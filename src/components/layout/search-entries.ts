@@ -31,7 +31,7 @@ const SETTINGS_KEYWORDS: Record<string, string[]> = {
 const FUNCTIONS: SearchShortcut[] = [
   { label: "Sala de espera", href: "/agenda/sala-de-espera", keywords: ["chegou", "recepcao", "fila"] },
   { label: "Lista de espera", href: "/agenda/espera", keywords: ["encaixe", "vaga", "desistencia"] },
-  { label: "Retornos", href: "/agenda/retornos", keywords: ["alerta de retorno", "revisao", "voltar"] },
+  { label: "Retornos", href: "/retornos", keywords: ["alerta de retorno", "revisao", "voltar"] },
   { label: "Faltas e desmarcações", href: "/agenda/faltas", keywords: ["faltou", "no-show", "desmarcou"] },
   { label: "Imprimir agenda", href: "/agenda", keywords: ["impressao", "pdf da agenda"] },
   { label: "Caixa do dia", href: "/financeiro/caixa", keywords: ["caixa", "fechamento", "sangria"], frontDeskOnly: true },

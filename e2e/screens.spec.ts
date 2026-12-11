@@ -202,7 +202,7 @@ for (const [name, path] of [
   ["nota-fiscal", "/configuracoes/nota-fiscal"],
   ["agendamento-config", "/configuracoes/agendamento-online"],
   ["orcamento-novo", "/orcamentos/novo?paciente={ficha}"],
-  ["crc", "/crc"],
+  ["retornos", "/retornos"],
   ["crm", "/crm"],
   ["agendar", "/agendar/{slug}"],
   ["captacao", "/captacao/{lead}"],

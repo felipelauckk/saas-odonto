@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ageFromBirthDate, todayIso } from "@/lib/dates";
 import { formatPhone } from "@/lib/documents";
 import { formatCurrencyWhole } from "@/lib/format";
-import { initials } from "@/lib/initials";
+import { avatarTint, initials } from "@/lib/initials";
 import { utcToZoned } from "@/lib/timezone";
 
 import type { PatientSourceOption } from "../sources";
@@ -24,19 +24,6 @@ const GRID_NO_BALANCE =
 /** Colunas que a ficha rápida mostra ao lado: somem da tabela quando ela aparece (xl). */
 const SIDE = "xl:hidden";
 
-/** Cor do avatar: sempre a mesma para o mesmo paciente (tons pastel, só decoração). */
-const AVATAR_TINTS = [
-  "bg-tint-sky text-tint-sky-foreground",
-  "bg-tint-mint text-tint-mint-foreground",
-  "bg-tint-lilac text-tint-lilac-foreground",
-  "bg-tint-peach text-tint-peach-foreground",
-  "bg-tint-rose text-tint-rose-foreground",
-];
-function avatarTint(id: string) {
-  let h = 0;
-  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return AVATAR_TINTS[h % AVATAR_TINTS.length];
-}
 
 function lastVisit(iso: string | null) {
   if (!iso) return null;

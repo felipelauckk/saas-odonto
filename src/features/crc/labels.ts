@@ -46,3 +46,14 @@ export const channelLabels: Record<CrcChannel, string> = {
   whatsapp: "WhatsApp",
   other: "Outro",
 };
+
+/** Onde cada fila é tratada (o CRC saiu do menu; cada fila abre a tela que resolve). */
+export const queueHref: Record<CrcQueue, string> = {
+  open_quotes: "/orcamentos",
+  untreated: "/pacientes?situacao=em-tratamento",
+  no_shows: "/agenda/faltas",
+  first_visit_no_shows: "/agenda/faltas",
+  overdue_returns: "/retornos",
+  overdue_payments: "/financeiro?status=vencidos",
+  birthdays: "/pacientes?situacao=aniversariantes",
+};

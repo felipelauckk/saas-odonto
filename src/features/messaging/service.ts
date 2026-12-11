@@ -6,6 +6,7 @@ import type { MessageKind, TemplateVariables } from "@/lib/messaging/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { addDays, formatLongDate, utcToZoned, zonedToUtc } from "@/lib/timezone";
 import { todayIso } from "@/lib/dates";
+import { spanLabel } from "@/features/returns/logic";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -116,6 +117,46 @@ export async function sendAppointmentReminder(appointmentId: string, { markSent 
   return { status };
 }
 
+/**
+ * Lembrete de um retorno (rotina diária ou botão "Lembrar" na tela de retornos).
+ * Sem `body`, usa o modelo da clínica mesmo desligado: desligar só para o envio automático.
+ */
+export async function sendReturnReminder(returnId: string, { body, now = new Date() }: { body?: string; now?: Date } = {}) {
+  const admin = createAdminClient();
+  const { data: r } = await admin
+    .from("patient_returns")
+    .select(
+      "id, clinic_id, patient_id, created_at, patients(full_name, whatsapp, phone), clinics(name), professionals(name), procedures(name), source:appointments!patient_returns_source_appointment_id_clinic_id_fkey(starts_at)",
+    )
+    .eq("id", returnId)
+    .maybeSingle();
+  if (!r) return { status: "failed" as const, error: "Retorno não encontrado." };
+  let text = body;
+  if (text === undefined) {
+    const { data } = await admin.from("message_templates").select("body").eq("clinic_id", r.clinic_id).eq("kind", "return_reminder").maybeSingle();
+    text = data?.body;
+  }
+  if (!text) return { status: "failed" as const, error: "A clínica não tem mensagem de retorno." };
+  const visit = utcToZoned(r.source?.starts_at ?? r.created_at).date;
+  const days = Math.max(0, Math.round((Date.parse(`${todayIso(now)}T00:00:00Z`) - Date.parse(`${visit}T00:00:00Z`)) / 86_400_000));
+  const status = await deliver(admin, {
+    clinicId: r.clinic_id,
+    patientId: r.patient_id,
+    kind: "return_reminder",
+    phone: r.patients?.whatsapp ?? r.patients?.phone ?? null,
+    body: text,
+    variables: {
+      paciente: firstName(r.patients?.full_name ?? ""),
+      clinica: r.clinics?.name ?? "",
+      profissional: r.professionals?.name ?? "",
+      procedimento: (r.procedures?.name ?? "").toLowerCase(),
+      tempo: spanLabel(days),
+    },
+  });
+  if (status !== "failed") await admin.from("patient_returns").update({ notified_at: now.toISOString() }).eq("id", r.id);
+  return { status, error: status === "failed" ? "Não foi possível enviar (paciente sem WhatsApp válido ou falha no envio)." : undefined };
+}
+
 /** Rotina diária: lembretes das consultas de amanhã e parabéns dos aniversariantes de hoje. */
 export async function runDailyMessages({ now = new Date(), clinicId }: { now?: Date; clinicId?: string } = {}) {
   const admin = createAdminClient();
@@ -176,26 +217,13 @@ export async function runDailyMessages({ now = new Date(), clinicId }: { now?: D
     }
   }
   // Alertas de retorno que vencem hoje (ou venceram e ainda não foram avisados).
-  let returnsQuery = admin
-    .from("patient_returns")
-    .select("id, clinic_id, patient_id, patients(full_name, whatsapp, phone), clinics(name)")
-    .eq("status", "pending")
-    .is("notified_at", null)
-    .lte("due_date", today);
+  let returnsQuery = admin.from("patient_returns").select("id, clinic_id").eq("status", "pending").is("notified_at", null).lte("due_date", today);
   if (clinicId) returnsQuery = returnsQuery.eq("clinic_id", clinicId);
   const { data: dueReturns } = await returnsQuery;
   for (const r of dueReturns ?? []) {
     const body = await templateFor(admin, r.clinic_id, "return_reminder");
     if (!body) continue;
-    const status = await deliver(admin, {
-      clinicId: r.clinic_id,
-      patientId: r.patient_id,
-      kind: "return_reminder",
-      phone: r.patients?.whatsapp ?? r.patients?.phone ?? null,
-      body,
-      variables: { paciente: firstName(r.patients?.full_name ?? ""), clinica: r.clinics?.name ?? "" },
-    });
-    if (status !== "failed") await admin.from("patient_returns").update({ notified_at: new Date().toISOString() }).eq("id", r.id);
+    const { status } = await sendReturnReminder(r.id, { body, now });
     if (status === "failed") summary.failed++;
     else summary.returns++;
   }
