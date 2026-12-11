@@ -44,6 +44,6 @@ SaaS de gestão para clínicas odontológicas, cobrado por mensalidade. Várias 
 - Fundo gelo, cartões brancos grandes e arredondados (24px) sem borda, com sombra suave; botões e filtros em pílula; item ativo do menu preenchido de verde; indicadores com número grande centralizado. Tons pastel só em detalhes (ícone de indicador, etiqueta, avatar).
 - A cor de cada dentista identifica o profissional e nunca indica situação; situação da consulta usa um mapa único de cores.
 - Nenhuma cor solta em componente: só tokens (exceto PDFs e a paleta fixa do profissional).
-- Menu lateral fixo; seletor de unidade no topo só quando houver mais de uma.
+- Menu lateral fixo; clínica, usuário e troca de unidade (quando houver mais de uma) no cartão do rodapé do menu.
 - Estados vazios, carregamento e erro em toda tela. Botões e campos com no mínimo 44px de altura no toque (36px nos compactos).
 - No máximo um destaque com degradê por tela (utilitário `bg-hero`), no número mais importante. Nada de emojis na interface.

@@ -12,24 +12,22 @@ import { CommandMenuTrigger, openCommandMenu } from "./command-menu";
 import { NavLinks } from "./nav-links";
 
 export type SidebarProps = {
-  /** Sino das notificações, ao lado da busca. */
+  /** Sino das notificações, no rodapé ao lado de Ajuda e Novidades. */
   bell?: ReactNode;
   /** Há novidade que a pessoa ainda não viu (ponto no item "Novidades"). */
   hasNews?: boolean;
-  /** Seletor de clínica e unidade, logo abaixo da marca. */
-  top?: ReactNode;
-  /** Menu do usuário, no rodapé. */
+  /** Clínica e usuário, no rodapé. */
   bottom?: ReactNode;
   canManage?: boolean;
   isDentist?: boolean;
 };
 
-const footLink =
-  "flex h-9 items-center gap-2.5 rounded-xl px-3 text-[0.8125rem] font-semibold text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-11";
+/** Ícones do rodapé (Ajuda, Novidades e o sino): o nome vai na dica e no aria-label. */
+const footIcon =
+  "relative flex h-10 items-center justify-center rounded-xl text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-11";
 
 /** Conteúdo do menu lateral, usado no computador e na gaveta do celular. Recolhido: só ícones. */
 export function SidebarContent({
-  top,
   bottom,
   bell,
   hasNews,
@@ -45,47 +43,37 @@ export function SidebarContent({
         {collapsed ? <BrandMark title="Arcada" className="size-9" /> : <Brand />}
         {toggle}
       </div>
-      {collapsed ? null : top}
-      <div className={cn("flex items-center gap-2", collapsed && "flex-col")}>
-        {collapsed ? (
-          <button
-            type="button"
-            onClick={openCommandMenu}
-            aria-label="Buscar ou ir para…"
-            title="Buscar (Ctrl K)"
-            className="flex size-10 items-center justify-center rounded-xl text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-          >
-            <Search className="size-4.5" aria-hidden />
-          </button>
-        ) : (
-          <CommandMenuTrigger className="min-w-0 flex-1" />
-        )}
-        {bell}
-      </div>
+      {collapsed ? (
+        <button
+          type="button"
+          onClick={openCommandMenu}
+          aria-label="Buscar ou ir para…"
+          title="Buscar (Ctrl K)"
+          className="mx-auto flex size-10 items-center justify-center rounded-xl text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          <Search className="size-4.5" aria-hidden />
+        </button>
+      ) : (
+        <CommandMenuTrigger className="w-full" />
+      )}
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <NavLinks canManage={canManage} isDentist={isDentist} onNavigate={onNavigate} collapsed={collapsed} />
       </div>
-      <div className={cn("flex gap-1", collapsed ? "flex-col items-center" : "flex-row")}>
-        <Link href="/ajuda" onClick={onNavigate} className={cn(footLink, collapsed && "w-10 justify-center px-0")} aria-label={collapsed ? "Ajuda" : undefined} title={collapsed ? "Ajuda" : undefined}>
+      <div className={cn("flex gap-1", collapsed ? "flex-col items-center *:w-10" : "flex-row *:flex-1")}>
+        <Link href="/ajuda" onClick={onNavigate} className={footIcon} aria-label="Ajuda" title="Ajuda">
           <CircleHelp className="size-4.5 shrink-0" aria-hidden />
-          {collapsed ? null : "Ajuda"}
         </Link>
         <Link
           href="/novidades"
           onClick={onNavigate}
-          className={cn(footLink, "relative", collapsed && "w-10 justify-center px-0")}
-          aria-label={collapsed ? `Novidades${hasNews ? " (há novidade)" : ""}` : undefined}
-          title={collapsed ? "Novidades" : undefined}
+          className={footIcon}
+          aria-label={`Novidades${hasNews ? " (há novidade)" : ""}`}
+          title="Novidades"
         >
           <Sparkles className="size-4.5 shrink-0" aria-hidden />
-          {collapsed ? null : "Novidades"}
-          {hasNews ? (
-            <>
-              <span className={cn("size-2 rounded-full bg-brand-highlight", collapsed && "absolute top-2 right-2")} aria-hidden />
-              {collapsed ? null : <span className="sr-only">(há novidade)</span>}
-            </>
-          ) : null}
+          {hasNews ? <span className="absolute top-2 left-1/2 ml-1.5 size-2 rounded-full bg-brand-highlight" aria-hidden /> : null}
         </Link>
+        {bell}
       </div>
       {bottom ? <div className={cn("border-t border-border-soft pt-3", collapsed && "w-12 self-center overflow-hidden")}>{bottom}</div> : null}
     </>

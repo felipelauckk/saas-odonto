@@ -18,13 +18,12 @@ import { SidebarContent } from "./sidebar";
 type MobileNavProps = {
   bell?: ReactNode;
   hasNews?: boolean;
-  top?: ReactNode;
   bottom?: ReactNode;
   canManage?: boolean;
   isDentist?: boolean;
 };
 
-export function MobileNav({ top, bottom, bell, hasNews, canManage, isDentist }: MobileNavProps) {
+export function MobileNav({ bottom, bell, hasNews, canManage, isDentist }: MobileNavProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -41,7 +40,6 @@ export function MobileNav({ top, bottom, bell, hasNews, canManage, isDentist }: 
         >
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <SidebarContent
-            top={top}
             bottom={bottom}
             canManage={canManage}
             isDentist={isDentist}

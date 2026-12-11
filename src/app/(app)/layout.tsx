@@ -6,10 +6,9 @@ import { MobileNav } from "@/components/layout/mobile-nav";
 import { SubscriptionBanner } from "@/features/billing/components/subscription-banner";
 import { AppFrame } from "@/components/layout/sidebar";
 import { NoClinicAccess } from "@/features/tenancy/components/no-clinic-access";
-import { UserMenu } from "@/features/auth/components/user-menu";
-import { WorkspaceSwitcher } from "@/features/tenancy/components/workspace-switcher";
+import { AccountMenu } from "@/features/tenancy/components/account-menu";
 import { getSessionContext } from "@/features/tenancy/queries";
-import { canManageClinic, roleLabels } from "@/features/tenancy/roles";
+import { canManageClinic } from "@/features/tenancy/roles";
 import { getNews } from "@/features/help/content";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { createClient } from "@/lib/supabase/server";
@@ -31,11 +30,17 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   const canManage = canManageClinic(clinic.role);
   const isDentist = clinic.role === "dentist";
-  const switcher = (
-    <WorkspaceSwitcher clinics={clinics} currentClinicId={clinic.id} units={units} activeUnitId={activeUnit?.id ?? null} />
+  const userMenu = (
+    <AccountMenu
+      name={user.fullName}
+      email={user.email}
+      cro={clinic.cro}
+      clinics={clinics}
+      currentClinicId={clinic.id}
+      units={units}
+      activeUnitId={activeUnit?.id ?? null}
+    />
   );
-  const userSubtitle = [roleLabels[clinic.role], clinic.cro ? `CRO ${clinic.cro}` : null].filter(Boolean).join(" · ");
-  const userMenu = <UserMenu name={user.fullName} email={user.email} subtitle={userSubtitle} />;
   const hasNews = await hasUnseenNews(user.id);
 
   const collapsed = (await cookies()).get("sidebar")?.value === "collapsed";
@@ -43,14 +48,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <AppFrame
       initialCollapsed={collapsed}
-      top={switcher}
       bottom={userMenu}
-      bell={<NotificationBell clinicId={clinic.id} className="max-lg:hidden" />}
+      bell={<NotificationBell clinicId={clinic.id} variant="sidebar" className="max-lg:hidden" />}
       hasNews={hasNews}
       canManage={canManage}
       isDentist={isDentist}
     >
-      <MobileNav top={switcher} bottom={userMenu} bell={<NotificationBell clinicId={clinic.id} className="lg:hidden" />} hasNews={hasNews} canManage={canManage} isDentist={isDentist} />
+      <MobileNav bottom={userMenu} bell={<NotificationBell clinicId={clinic.id} className="lg:hidden" />} hasNews={hasNews} canManage={canManage} isDentist={isDentist} />
       <CommandMenu canManage={canManage} isDentist={isDentist} />
       <main>
         <SubscriptionBanner

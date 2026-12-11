@@ -246,9 +246,11 @@ desenho de cada peça está nas prévias `docs/design/v3/`.
 ## 5. Layout
 
 - **Menu lateral flutuante:** cartão branco de 232px, 12px de margem da janela,
-  raio 22px. Marca, seletor de clínica e unidade, busca ⌘K, grupos do menu
-  (itens de 36px, ativo preenchido de verde, contadores em pílula âmbar),
-  rodapé com notificações e usuário. Modo **recolhido** de 72px (só ícones com
+  raio 22px. Marca, busca ⌘K na largura toda, grupos do menu (itens de 36px,
+  ativo preenchido de verde, contadores em pílula âmbar), rodapé com Ajuda,
+  Novidades e o sino em ícones (nome na dica) e um cartão só com a clínica (e a
+  unidade, quando há mais de uma) e a pessoa ("Felipe · Proprietário"); trocar
+  de clínica ou unidade, senha e sair ficam no menu desse cartão. Modo **recolhido** de 72px (só ícones com
   tooltip), escolha salva por usuário; nenhuma tela recolhe ou abre o menu sozinha.
 - **Sem barra no topo no computador:** o cabeçalho da página é a primeira coisa
   da tela. No celular, barra fina com menu, título e busca.

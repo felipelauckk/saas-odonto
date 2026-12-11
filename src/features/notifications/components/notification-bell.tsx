@@ -12,8 +12,19 @@ import { formatDateTime } from "@/lib/format";
 
 import { loadNotifications, markAllNotificationsRead, markNotificationRead, type NotificationItem } from "../actions";
 
-/** Sino com contador e painel das notificações, atualizado em tempo real. */
-export function NotificationBell({ clinicId, className }: { clinicId: string; className?: string }) {
+/**
+ * Sino com contador e painel das notificações, atualizado em tempo real.
+ * "header": botão quadrado da barra do celular; "sidebar": item do rodapé do menu.
+ */
+export function NotificationBell({
+  clinicId,
+  className,
+  variant = "header",
+}: {
+  clinicId: string;
+  className?: string;
+  variant?: "header" | "sidebar";
+}) {
   const router = useRouter();
   const channelId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [open, setOpen] = useState(false);
@@ -78,15 +89,18 @@ export function NotificationBell({ clinicId, className }: { clinicId: string; cl
           reload();
         }}
         aria-label={unread ? `Notificações: ${unread} não lidas` : "Notificações"}
+        title={variant === "sidebar" ? "Notificações" : undefined}
         data-live={live || undefined}
         className={cn(
-          "relative flex size-10 shrink-0 items-center justify-center rounded-lg border border-sidebar-border bg-muted/60 text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:size-11",
+          variant === "sidebar"
+            ? "relative flex h-10 items-center justify-center rounded-xl text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-11"
+            : "relative flex size-10 shrink-0 items-center justify-center rounded-lg border border-sidebar-border bg-muted/60 text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:size-11",
           className,
         )}
       >
-        <Bell className="size-4" aria-hidden />
+        <Bell className={variant === "sidebar" ? "size-4.5" : "size-4"} aria-hidden />
         {unread ? (
-          <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[0.625rem] font-bold text-white tabular-nums" aria-hidden>
+          <span className={cn("absolute", variant === "sidebar" ? "top-1 left-1/2 ml-1" : "-top-1 -right-1", "flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[0.625rem] font-bold text-white tabular-nums")} aria-hidden>
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}
