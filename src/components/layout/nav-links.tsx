@@ -35,7 +35,7 @@ export function NavLinks({ canManage = false, isDentist = false, onNavigate, col
                 aria-label={collapsed ? label : undefined}
                 title={collapsed ? label : undefined}
                 className={cn(
-                  "flex h-9 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-sidebar-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-11 [@media(max-height:800px)]:h-8",
+                  "flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-sidebar-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-11 [@media(max-height:800px)]:h-8",
                   collapsed && "mx-auto w-10 justify-center px-0",
                   active
                     ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_8px_18px_-10px_rgb(0_135_90/0.6)]"

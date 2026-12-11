@@ -24,7 +24,7 @@ export type SidebarProps = {
 
 /** Ícones do rodapé (Ajuda, Novidades e o sino): o nome vai na dica e no aria-label. */
 const footIcon =
-  "relative flex h-10 items-center justify-center rounded-xl text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-11";
+  "relative flex h-10 items-center justify-center rounded-lg text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-11";
 
 /** Conteúdo do menu lateral, usado no computador e na gaveta do celular. Recolhido: só ícones. */
 export function SidebarContent({
@@ -49,7 +49,7 @@ export function SidebarContent({
           onClick={openCommandMenu}
           aria-label="Buscar ou ir para…"
           title="Buscar (Ctrl K)"
-          className="mx-auto flex size-10 items-center justify-center rounded-xl text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="mx-auto flex size-10 items-center justify-center rounded-lg text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <Search className="size-4.5" aria-hidden />
         </button>
@@ -100,7 +100,7 @@ export function AppFrame({ initialCollapsed, children, ...props }: SidebarProps 
       onClick={toggle}
       aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
       title={collapsed ? "Expandir menu" : "Recolher menu"}
-      className="flex size-9 shrink-0 items-center justify-center rounded-xl text-subtle-foreground outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+      className="flex size-9 shrink-0 items-center justify-center rounded-lg text-subtle-foreground outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring"
     >
       {collapsed ? <PanelLeftOpen className="size-4.5" aria-hidden /> : <PanelLeftClose className="size-4.5" aria-hidden />}
     </button>

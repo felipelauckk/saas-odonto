@@ -58,7 +58,7 @@ export function AccountMenu({ name, email, cro, clinics, currentClinicId, units,
       <DropdownMenuTrigger
         aria-label="Menu do usuário"
         disabled={pending}
-        className="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:opacity-60 pointer-coarse:min-h-11"
+        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:opacity-60 pointer-coarse:min-h-11"
       >
         <span
           className="flex size-8.5 shrink-0 items-center justify-center rounded-full bg-tint-peach text-xs font-bold text-tint-peach-foreground"
